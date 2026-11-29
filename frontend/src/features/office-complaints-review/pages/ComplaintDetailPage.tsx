@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useAccess } from '@/shared/auth/useAccess'
+import { useToast } from '@/shared/ui/useToast'
 import { DecideControl } from '../components/DecideControl'
 import { ResolveControl } from '../components/ResolveControl'
 import { TriageControl } from '../components/TriageControl'
@@ -21,6 +22,7 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function ComplaintDetailPage() {
   const { t } = useTranslation('officeComplaintReview')
+  const toast = useToast()
   const { hasPermission } = useAccess()
   const { id } = useParams<{ id: string }>()
   const complaintId = id ?? ''
@@ -88,7 +90,7 @@ export default function ComplaintDetailPage() {
             <TriageControl
               isSubmitting={triage.isPending}
               error={errorMessage(triage.error)}
-              onDecide={(v) => triage.mutate(v)}
+              onDecide={(v) => triage.mutate(v, { onSuccess: () => toast.success(t('triageSuccess')) })}
             />
           </div>
         )}
@@ -98,7 +100,12 @@ export default function ComplaintDetailPage() {
             <ResolveControl
               isSubmitting={resolve.isPending}
               error={errorMessage(resolve.error)}
-              onResolve={(outcome, notes) => resolve.mutate({ outcome, resolutionNotes: notes })}
+              onResolve={(outcome, notes) =>
+                resolve.mutate(
+                  { outcome, resolutionNotes: notes },
+                  { onSuccess: () => toast.success(t('resolveSuccess')) },
+                )
+              }
             />
           </div>
         )}
@@ -112,17 +119,22 @@ export default function ComplaintDetailPage() {
                 subjectType={complaint.subjectType}
                 isSubmitting={decide.isPending}
                 error={errorMessage(decide.error)}
-                onDecide={(decisionType, reason) => decide.mutate({ decisionType, reason })}
+                onDecide={(decisionType, reason) =>
+                  decide.mutate(
+                    { decisionType, reason },
+                    {
+                      onSuccess: (data) =>
+                        toast.success(
+                          t('decideSuccess', {
+                            status: t(`decideResultStatus.${data.reviewStatus}`, {
+                              defaultValue: data.reviewStatus,
+                            }),
+                          }),
+                        ),
+                    },
+                  )
+                }
               />
-            )}
-            {decide.isSuccess && decide.data && (
-              <p className="mt-2 text-sm text-success">
-                {t('decideSuccess', {
-                  status: t(`decideResultStatus.${decide.data.reviewStatus}`, {
-                    defaultValue: decide.data.reviewStatus,
-                  }),
-                })}
-              </p>
             )}
           </div>
         )}

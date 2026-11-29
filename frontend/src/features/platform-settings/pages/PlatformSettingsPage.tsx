@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { useToast } from '@/shared/ui/useToast'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
@@ -21,6 +22,7 @@ const CURRENCY_SETTING_KEY = 'advertisement.default_fee_currency'
 
 function SettingRow({ setting }: { setting: PlatformSetting }) {
   const { t } = useTranslation('platformSettings')
+  const toast = useToast()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(setting.value)
   const update = useUpdatePlatformSetting()
@@ -29,7 +31,15 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
   const label = t(`settingLabel.${setting.key}`, { defaultValue: setting.key })
 
   function handleSave() {
-    update.mutate({ key: setting.key, value }, { onSuccess: () => setEditing(false) })
+    update.mutate(
+      { key: setting.key, value },
+      {
+        onSuccess: () => {
+          setEditing(false)
+          toast.success(t('saveSuccess'))
+        },
+      },
+    )
   }
 
   return (
@@ -93,10 +103,6 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
           {update.error instanceof ApiError ? update.error.messages[0] : t('updateError')}
         </p>
       )}
-      {update.isSuccess && !editing && update.variables?.key === setting.key && (
-        <p className="text-sm text-success">{t('saveSuccess')}</p>
-      )}
-
       <p className="text-xs text-content-tertiary">
         {t('savedAt', { date: new Date(setting.updatedAt).toLocaleString('ar-EG') })}
       </p>
@@ -104,27 +110,45 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
   )
 }
 
-export default function PlatformSettingsPage() {
+/** The settings list itself, with no page chrome (no PageHeader/max-width wrapper) — reused as-is
+ * both here (PlatformSettingsPage, SuperAdmin's own dedicated entry point) and embedded as a
+ * section inside OfficeProfilePage (confirmed 2026-11-29: an OfficeAdmin thinks of this as part of
+ * "my office's settings" even though the data itself is platform-wide, not per-office — the
+ * `title`/`subtitle` props let each caller word the section appropriately for its own context). */
+export function PlatformSettingsSection({ title, subtitle }: { title?: string; subtitle?: string }) {
   const { t } = useTranslation('platformSettings')
   const { data: settings, isLoading } = usePlatformSettings()
 
   if (isLoading) return <LoadingState />
 
   return (
+    <div className="flex flex-col gap-4">
+      {(title || subtitle) && (
+        <div>
+          {title && <h2 className="text-lg font-bold text-content-primary">{title}</h2>}
+          {subtitle && <p className="text-sm text-content-tertiary">{subtitle}</p>}
+        </div>
+      )}
+      {settings?.map((setting) => (
+        <SettingRow key={setting.key} setting={setting} />
+      ))}
+      {settings?.length === 0 && (
+        <Card>
+          <p className="text-sm text-content-tertiary">{t('emptyState')}</p>
+        </Card>
+      )}
+    </div>
+  )
+}
+
+export default function PlatformSettingsPage() {
+  const { t } = useTranslation('platformSettings')
+
+  return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader title={t('pageTitle')} />
       <p className="text-sm text-content-tertiary">{t('pageSubtitle')}</p>
-
-      <div className="flex flex-col gap-4">
-        {settings?.map((setting) => (
-          <SettingRow key={setting.key} setting={setting} />
-        ))}
-        {settings?.length === 0 && (
-          <Card>
-            <p className="text-sm text-content-tertiary">{t('emptyState')}</p>
-          </Card>
-        )}
-      </div>
+      <PlatformSettingsSection />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 export const officeDashboardAr = {
   dashboardNav: 'لوحة التحكم',
   dashboardGreeting: 'أهلًا بك، {{name}}',
+  dashboardSubtitle: 'نظرة سريعة على كل حاجة محتاجة متابعتك، وأماكن وصول سريع لباقي المكتب.',
   pendingJobSeekersLabel: 'طلبات طالبي عمل بانتظار المراجعة',
   pendingEmployersLabel: 'طلبات أصحاب عمل بانتظار المراجعة',
   pendingJobAdsLabel: 'إعلانات وظائف بانتظار المراجعة',
@@ -9,5 +10,19 @@ export const officeDashboardAr = {
   newSuggestionsLabel: 'اقتراحات جديدة',
   dueFollowUpsLabel: 'متابعات توظيف مستحقة',
   viewAction: 'عرض',
+  needsAttentionSection: 'يحتاج انتباهك',
+  needsAttentionEmpty: 'مفيش حاجة محتاجة انتباهك دلوقتي — كل شيء تمام.',
   quickLinksSection: 'الوصول السريع',
+  quickNav: {
+    jobAdsReview: 'مراجعة الإعلانات الوظيفية',
+    jobSeekersReview: 'مراجعة الباحثين عن عمل',
+    employersReview: 'مراجعة أصحاب العمل',
+    hiringFollowUps: 'متابعات التوظيف',
+    complaints: 'شكاوى المكتب',
+    suggestions: 'مراجعة الاقتراحات',
+    officeUsers: 'مستخدمو المكتب',
+    accounts: 'الحسابات',
+    banners: 'بانرات الصفحة الرئيسية',
+    officeSettings: 'إعدادات المكتب',
+  },
 }

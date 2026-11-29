@@ -1,9 +1,11 @@
 export const officeProfileAr = {
-  pageTitle: 'ملف المكتب',
+  pageTitle: 'إعدادات المكتب',
   publicPageTitle: 'ملف المكتب',
   editProfile: 'تعديل',
   backToProfile: 'رجوع لملف المكتب',
   profileSection: 'بيانات المكتب',
+  platformSettingsSectionTitle: 'إعدادات المنصة',
+  platformSettingsSectionSubtitle: 'تنطبق على كل المكاتب على المنصة، مش بيانات مكتبك بس.',
   status: {
     Active: 'نشط',
     Inactive: 'غير نشط',

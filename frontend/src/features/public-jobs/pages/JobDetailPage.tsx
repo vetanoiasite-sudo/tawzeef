@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
@@ -6,6 +5,7 @@ import { useSessionStore } from '@/shared/auth/sessionStore'
 import { useApplyToJob } from '@/features/job-seeker-applications'
 import { useJobDetails } from '../api/publicJobs.queries'
 import { env } from '@/shared/config/env'
+import { useToast } from '@/shared/ui/useToast'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -16,7 +16,7 @@ export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>()
   const jobId = id ?? ''
   const user = useSessionStore((s) => s.user)
-  const [applied, setApplied] = useState(false)
+  const toast = useToast()
 
   const { data: job, isLoading } = useJobDetails(jobId)
   const apply = useApplyToJob()
@@ -118,14 +118,14 @@ export default function JobDetailPage() {
 
         {!user && <p className="text-sm text-text-muted">{t('loginToApply')}</p>}
 
-        {user?.role === 'JobSeeker' && !applied && (
+        {user?.role === 'JobSeeker' && !apply.isSuccess && (
           <div className="flex flex-col gap-2">
             <Button
               variant="primary"
               disabled={apply.isPending}
               onClick={() =>
                 apply.mutate(job.id, {
-                  onSuccess: () => setApplied(true),
+                  onSuccess: () => toast.success(t('applySuccess')),
                 })
               }
               className="self-start"
@@ -134,10 +134,6 @@ export default function JobDetailPage() {
             </Button>
             {applyError && <p className="text-sm text-danger">{applyError}</p>}
           </div>
-        )}
-
-        {user?.role === 'JobSeeker' && applied && (
-          <p className="text-sm font-medium text-success">{t('applySuccess')}</p>
         )}
       </Card>
     </div>

@@ -1,0 +1,23 @@
+export const officeUserProfileAr = {
+  pageTitle: 'بياناتي الشخصية',
+  fullNameLabel: 'الاسم الكامل',
+  emailLabel: 'البريد الإلكتروني',
+  emailHint: 'مينفعش يتغيّر — ده نفس البريد اللي بتسجّل دخولك بيه.',
+  roleLabel: 'الدور',
+  officeLabel: 'المكتب',
+  role: {
+    OfficeAdmin: 'مدير مكتب',
+    OfficeStaff: 'موظف مكتب',
+    Viewer: 'مشاهد',
+    FinanceAccounts: 'حسابات مالية',
+    RecruitmentOfficer: 'مسؤول توظيف',
+    SuperAdmin: 'سوبر أدمن',
+  },
+  saveAction: 'حفظ التعديلات',
+  saveSuccess: 'تم حفظ بياناتك.',
+  photoSection: 'الصورة الشخصية',
+  noPhotoUploaded: 'لسه مفيش صورة مرفوعة.',
+  uploadPhoto: 'رفع صورة',
+  replacePhoto: 'تغيير الصورة',
+  photoHint: 'JPG أو PNG، بحد أقصى 2 ميجابايت.',
+}

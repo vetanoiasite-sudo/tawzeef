@@ -20,7 +20,6 @@ export function InviteOfficeUserForm({
 }) {
   const { t } = useTranslation('officeUsers')
   const [fullName, setFullName] = useState('')
-  const [mobileNumber, setMobileNumber] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<OfficeUserRoleCode>('OfficeStaff')
   const [permissionCodes, setPermissionCodes] = useState<string[]>([])
@@ -29,7 +28,6 @@ export function InviteOfficeUserForm({
     e.preventDefault()
     onSubmit({
       fullName: fullName.trim(),
-      mobileNumber: mobileNumber.trim(),
       email: email.trim(),
       role,
       permissionCodes: role === 'OfficeStaff' ? permissionCodes : [],
@@ -44,14 +42,6 @@ export function InviteOfficeUserForm({
           label={t('fullNameLabel')}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-        />
-
-        <TextInput
-          id="mobileNumber"
-          type="tel"
-          label={t('mobileNumberLabel')}
-          value={mobileNumber}
-          onChange={(e) => setMobileNumber(e.target.value)}
         />
 
         <TextInput
@@ -88,7 +78,7 @@ export function InviteOfficeUserForm({
           <Button
             type="submit"
             variant="primary"
-            disabled={isSubmitting || !fullName.trim() || !mobileNumber.trim() || !email.trim()}
+            disabled={isSubmitting || !fullName.trim() || !email.trim()}
           >
             {t('send')}
           </Button>

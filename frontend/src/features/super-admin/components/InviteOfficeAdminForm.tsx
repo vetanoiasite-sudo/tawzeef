@@ -26,14 +26,12 @@ export function InviteOfficeAdminForm({
 }) {
   const { t } = useTranslation('superAdmin')
   const [fullName, setFullName] = useState('')
-  const [mobileNumber, setMobileNumber] = useState('')
   const [email, setEmail] = useState('')
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     onSubmit({
       fullName: fullName.trim(),
-      mobileNumber: mobileNumber.trim(),
       email: email.trim(),
       role: 'OfficeAdmin',
       permissionCodes: [],
@@ -54,15 +52,6 @@ export function InviteOfficeAdminForm({
         />
 
         <TextInput
-          id="inviteMobileNumber"
-          type="tel"
-          dir="ltr"
-          label={t('inviteMobileNumberLabel')}
-          value={mobileNumber}
-          onChange={(e) => setMobileNumber(e.target.value)}
-        />
-
-        <TextInput
           id="inviteEmail"
           type="email"
           label={t('inviteEmailLabel')}
@@ -76,7 +65,7 @@ export function InviteOfficeAdminForm({
           <Button
             type="submit"
             variant="primary"
-            disabled={isSubmitting || !fullName.trim() || !mobileNumber.trim() || !email.trim()}
+            disabled={isSubmitting || !fullName.trim() || !email.trim()}
           >
             {t('sendInviteAction')}
           </Button>

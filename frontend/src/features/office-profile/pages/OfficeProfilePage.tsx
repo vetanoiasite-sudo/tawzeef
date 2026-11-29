@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { useToast } from '@/shared/ui/useToast'
 import { OfficeLogoUploadCard } from '../components/OfficeLogoUploadCard'
 import { OfficeProfileCompletionForm } from '../components/OfficeProfileCompletionForm'
 import { OfficeProfileSummaryCard } from '../components/OfficeProfileSummaryCard'
 import { useMyOffice, useUpdateMyOffice, useUploadMyOfficeLogo } from '../api/officeProfile.queries'
 import type { OfficeProfileFormValues } from '../schemas/officeProfile.schema'
+import { useAccess } from '@/shared/auth/useAccess'
+import { PlatformSettingsSection } from '@/features/platform-settings'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -17,21 +20,14 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function OfficeProfilePage() {
   const { t } = useTranslation('officeProfile')
+  const toast = useToast()
+  const { hasPermission } = useAccess()
   const { data: office, isLoading } = useMyOffice()
   const updateOffice = useUpdateMyOffice()
   const uploadLogo = useUploadMyOfficeLogo()
   // View-first, edit-on-demand — same pattern as every other profile in this app
   // (2026-11-25 product decision).
   const [isEditing, setIsEditing] = useState(false)
-
-  // Flash the "saved" confirmation, then clear it, by resetting the mutation itself rather than
-  // mirroring isSuccess into local state (same reasoning as every other profile page here).
-  useEffect(() => {
-    if (!updateOffice.isSuccess) return
-    const timer = setTimeout(() => updateOffice.reset(), 3000)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updateOffice.isSuccess, updateOffice.reset])
 
   if (isLoading || !office) {
     return <LoadingState />
@@ -47,7 +43,12 @@ export default function OfficeProfilePage() {
         phone: values.phone || undefined,
         email: values.email || undefined,
       },
-      { onSuccess: () => setIsEditing(false) },
+      {
+        onSuccess: () => {
+          setIsEditing(false)
+          toast.success(t('saveSuccess'))
+        },
+      },
     )
   }
 
@@ -81,6 +82,20 @@ export default function OfficeProfilePage() {
               onSubmit={handleSave}
             />
           </Card>
+        </section>
+      )}
+
+      {/* Confirmed 2026-11-29: an office member thinks of this as "my settings" even though the
+       *  data itself is platform-wide (every office shares it) — kept as its own clearly-labeled
+       *  section rather than blended into the office's own profile form above, so the scope stays
+       *  honest. Only rendered for someone who actually holds platformsettings.view (every role
+       *  that can reach this page today does, but this stays correct if that ever changes). */}
+      {hasPermission('platformsettings.view') && (
+        <section className="flex flex-col gap-4 border-t border-border-primary pt-6">
+          <PlatformSettingsSection
+            title={t('platformSettingsSectionTitle')}
+            subtitle={t('platformSettingsSectionSubtitle')}
+          />
         </section>
       )}
     </div>

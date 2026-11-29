@@ -21,6 +21,7 @@ import { officeJobAdsReviewRoutes } from '@/features/office-job-ads-review'
 import { officeJobSeekerReviewRoutes } from '@/features/office-jobseeker-review'
 import { officeProfileRoutes } from '@/features/office-profile'
 import { officeSuggestionsReviewRoutes } from '@/features/office-suggestions-review'
+import { officeUserProfileRoutes } from '@/features/office-user-profile'
 import { officeUsersRoutes } from '@/features/office-users'
 import { platformSettingsRoutes } from '@/features/platform-settings'
 import { publicJobsRoutes } from '@/features/public-jobs'
@@ -47,6 +48,7 @@ export const routeRegistry: AppRouteDef[] = [
   ...complaintsRoutes,
   ...officeComplaintsReviewRoutes,
   ...officeUsersRoutes,
+  ...officeUserProfileRoutes,
   ...publicJobsRoutes,
   ...employerJobAdsRoutes,
   ...officeJobAdsReviewRoutes,

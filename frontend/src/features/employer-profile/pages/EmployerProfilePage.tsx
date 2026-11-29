@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { useToast } from '@/shared/ui/useToast'
 import { EmployerDocumentUploadCard } from '../components/EmployerDocumentUploadCard'
 import { EmployerProfileCompletionForm } from '../components/EmployerProfileCompletionForm'
 import { EmployerProfileSummaryCard } from '../components/EmployerProfileSummaryCard'
@@ -30,6 +31,7 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function EmployerProfilePage() {
   const { t } = useTranslation('employerProfile')
+  const toast = useToast()
   const { data: profile, isLoading } = useMyEmployerProfile()
   const { data: offices } = useMyEmployerOffices()
   const updateProfile = useUpdateMyEmployerProfile()
@@ -39,19 +41,6 @@ export default function EmployerProfilePage() {
   // View-first, edit-on-demand (confirmed 2026-11-25 user report — same gap as the job seeker's
   // own profile: there was no read-only profile page, only the edit form shown straight away).
   const [isEditing, setIsEditing] = useState(false)
-
-  // Flash the "saved" confirmation, then clear it — left on screen forever it reads as still
-  // true after further edits, when really it's just stale (confirmed 2026-11-25 user report).
-  // Resetting the mutation itself (rather than mirroring isSuccess into local state) keeps
-  // `updateProfile.isSuccess` as the single source of truth for whether it's showing.
-  useEffect(() => {
-    if (!updateProfile.isSuccess) return
-    const timer = setTimeout(() => updateProfile.reset(), 3000)
-    return () => clearTimeout(timer)
-    // Only the two properties actually read below belong in the deps — `updateProfile` itself is
-    // a new object every render, so depending on it would re-run this effect on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updateProfile.isSuccess, updateProfile.reset])
 
   if (isLoading || !profile) {
     return <LoadingState />
@@ -68,7 +57,12 @@ export default function EmployerProfilePage() {
         representativeName: values.representativeName || undefined,
         representativeRole: values.representativeRole || undefined,
       },
-      { onSuccess: () => setIsEditing(false) },
+      {
+        onSuccess: () => {
+          setIsEditing(false)
+          toast.success(t('saveSuccess'))
+        },
+      },
     )
   }
 
@@ -143,7 +137,7 @@ export default function EmployerProfilePage() {
         <div className="flex flex-col items-start gap-2">
           <Button
             disabled={!canSubmit || submitForReview.isPending}
-            onClick={() => submitForReview.mutate()}
+            onClick={() => submitForReview.mutate(undefined, { onSuccess: () => toast.success(t('submitSuccess')) })}
           >
             {t('submitForReview')}
           </Button>
@@ -152,9 +146,6 @@ export default function EmployerProfilePage() {
           )}
           {errorMessage(submitForReview.error) && (
             <p className="text-sm text-danger">{errorMessage(submitForReview.error)}</p>
-          )}
-          {submitForReview.isSuccess && (
-            <p className="text-sm text-success">{t('submitSuccess')}</p>
           )}
         </div>
       )}

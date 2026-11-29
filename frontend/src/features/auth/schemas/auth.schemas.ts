@@ -89,7 +89,6 @@ export const employerDetailsSchema = z
 export type EmployerDetailsFormValues = z.infer<typeof employerDetailsSchema>
 
 export const acceptInvitePasswordSchema = z.object({
-  mobileNumber: phoneSchema,
   password: z.string().min(8, 'validation:passwordTooShort'),
 })
 export type AcceptInvitePasswordFormValues = z.infer<typeof acceptInvitePasswordSchema>

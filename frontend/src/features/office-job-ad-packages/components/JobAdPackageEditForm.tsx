@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
+import { Select } from '@/shared/ui/Select'
+import { useSupportedCurrencies } from '@/features/platform-settings'
 import type {
   JobAdvertisementPackage,
   JobAdvertisementPackagePayload,
@@ -21,25 +23,31 @@ export function JobAdPackageEditForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation('officeJobAdPackages')
+  const { data: currencies } = useSupportedCurrencies()
   const [name, setName] = useState(pkg.name)
   const [price, setPrice] = useState(String(pkg.price))
   const [currency, setCurrency] = useState(pkg.currency)
   const [cvViewLimit, setCvViewLimit] = useState(pkg.cvViewLimit === null ? '' : String(pkg.cvViewLimit))
   const [durationDays, setDurationDays] = useState(String(pkg.durationDays))
 
+  // No selection yet (still loading, or the package's own currency isn't in the live list for
+  // some reason) falls back to the first real currency — same pattern used everywhere else a
+  // currency dropdown appears in this app.
+  const effectiveCurrency = currency || currencies?.[0] || ''
+
   function handleSave() {
     onSave({
       name: name.trim(),
       level: pkg.level,
       price: Number(price),
-      currency: currency.trim().toUpperCase(),
+      currency: effectiveCurrency,
       cvViewLimit: cvViewLimit.trim() === '' ? null : Number(cvViewLimit),
       durationDays: Number(durationDays),
     })
   }
 
   const isValid =
-    name.trim().length > 0 && Number(price) > 0 && currency.trim().length > 0 && Number(durationDays) > 0
+    name.trim().length > 0 && Number(price) > 0 && effectiveCurrency.length > 0 && Number(durationDays) > 0
 
   return (
     <div className="flex flex-col gap-3 border-t border-surface-muted pt-3">
@@ -54,13 +62,18 @@ export function JobAdPackageEditForm({
           value={price}
           onChange={(e) => setPrice(e.target.value)}
         />
-        <TextInput
+        <Select
           id={`currency-${pkg.id}`}
           label={t('currencyLabel')}
-          maxLength={3}
-          value={currency}
+          value={effectiveCurrency}
           onChange={(e) => setCurrency(e.target.value)}
-        />
+        >
+          {(currencies ?? []).map((code) => (
+            <option key={code} value={code}>
+              {code}
+            </option>
+          ))}
+        </Select>
         <TextInput
           id={`cvViewLimit-${pkg.id}`}
           label={t('cvViewLimitLabel')}

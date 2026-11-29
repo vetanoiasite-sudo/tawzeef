@@ -10,12 +10,17 @@ import { useSuggestionQueue } from '@/features/office-suggestions-review/api/off
 import { useDueFollowUps } from '@/features/interviews-and-reports/api/interviewsAndReports.queries'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
+import clsx from 'clsx'
+import type { CSSProperties, ReactNode } from 'react'
 
 /** The page any office member (OfficeAdmin or OfficeStaff) lands on right after login — an
- * overview of what needs their attention, instead of dropping straight into one review queue
- * with no context. Each tile only fetches (and only renders) if the signed-in member actually
- * holds that queue's permission, mirroring the exact same gates AppLayout's nav already uses —
- * an OfficeStaff member with a narrow grant set sees fewer tiles, not a 403. */
+ * overview of what needs their attention, plus quick access to the rest of the office area,
+ * instead of dropping straight into one review queue with no context. Each tile/shortcut only
+ * renders if the signed-in member actually holds that queue's permission, mirroring the exact
+ * same gates AppLayout's nav already uses — an OfficeStaff member with a narrow grant set sees
+ * fewer cards, not a 403. Redesigned 2026-11-29: visual hierarchy (attention first, then quick
+ * nav), icons, and a subtle load-in/hover animation — the plain stat-grid this page used to be
+ * read as empty and unfinished on first login. */
 export default function OfficeDashboardPage() {
   const { t } = useTranslation([
     'officeDashboard',
@@ -38,6 +43,10 @@ export default function OfficeDashboardPage() {
     user?.role !== 'Employer' &&
     user?.role !== 'JobSeeker' &&
     hasPermission('hiringfollowupreports.view')
+  const canManageOfficeUsers = hasPermission('officeusers.view')
+  const canViewAccounts = hasPermission('advertisementpayments.view')
+  const canManageBanners = hasPermission('banners.view')
+  const canViewOfficeSettings = hasPermission('offices.view')
 
   // Hooks can't be called conditionally, so every queue is always queried with pageSize: 1 (just
   // enough for the totalCount header) — a tile whose permission check above is false never uses
@@ -70,62 +79,275 @@ export default function OfficeDashboardPage() {
 
   const tiles = [
     canReviewJobSeekers && {
+      id: 'jobSeekers',
       label: t('officeDashboard:pendingJobSeekersLabel'),
       value: pendingJobSeekers.data?.pagination.totalCount,
       to: '/office/job-seekers',
+      icon: <PersonIcon />,
     },
     canReviewEmployers && {
+      id: 'employers',
       label: t('officeDashboard:pendingEmployersLabel'),
       value: pendingEmployers.data?.pagination.totalCount,
       to: '/office/employers',
+      icon: <BuildingIcon />,
     },
     canReviewJobAds && {
+      id: 'jobAds',
       label: t('officeDashboard:pendingJobAdsLabel'),
       value: pendingJobAds.data?.pagination.totalCount,
       to: '/office/job-advertisements',
+      icon: <DocumentIcon />,
     },
     canReviewJobAds && {
+      id: 'awaitingPayment',
       label: t('officeDashboard:awaitingPaymentLabel'),
       value: awaitingPayment.data?.pagination.totalCount,
       to: '/office/job-advertisements',
+      icon: <WalletIcon />,
     },
     canReviewComplaints && {
+      id: 'complaints',
       label: t('officeDashboard:newComplaintsLabel'),
       value: newComplaints.data?.pagination.totalCount,
       to: '/office/complaints',
+      icon: <AlertIcon />,
     },
     canReviewSuggestions && {
+      id: 'suggestions',
       label: t('officeDashboard:newSuggestionsLabel'),
       value: newSuggestions.data?.pagination.totalCount,
       to: '/office/suggestions',
+      icon: <BulbIcon />,
     },
     canViewFollowUps && {
+      id: 'followUps',
       label: t('officeDashboard:dueFollowUpsLabel'),
       value: dueFollowUps.data?.pagination.totalCount,
       to: '/office/hiring-follow-ups',
+      icon: <ClockIcon />,
     },
-  ].filter(Boolean) as { label: string; value: number | undefined; to: string }[]
+  ].filter(Boolean) as { id: string; label: string; value: number | undefined; to: string; icon: ReactNode }[]
+
+  const quickNav = [
+    canReviewJobAds && { label: t('officeDashboard:quickNav.jobAdsReview'), to: '/office/job-advertisements', icon: <DocumentIcon /> },
+    canReviewJobSeekers && { label: t('officeDashboard:quickNav.jobSeekersReview'), to: '/office/job-seekers', icon: <PersonIcon /> },
+    canReviewEmployers && { label: t('officeDashboard:quickNav.employersReview'), to: '/office/employers', icon: <BuildingIcon /> },
+    canViewFollowUps && { label: t('officeDashboard:quickNav.hiringFollowUps'), to: '/office/hiring-follow-ups', icon: <ClockIcon /> },
+    canReviewComplaints && { label: t('officeDashboard:quickNav.complaints'), to: '/office/complaints', icon: <AlertIcon /> },
+    canReviewSuggestions && { label: t('officeDashboard:quickNav.suggestions'), to: '/office/suggestions', icon: <BulbIcon /> },
+    canManageOfficeUsers && { label: t('officeDashboard:quickNav.officeUsers'), to: '/office/users', icon: <UsersIcon /> },
+    canViewAccounts && { label: t('officeDashboard:quickNav.accounts'), to: '/office/accounts', icon: <WalletIcon /> },
+    canManageBanners && { label: t('officeDashboard:quickNav.banners'), to: '/office/banners', icon: <ImageIcon /> },
+    canViewOfficeSettings && { label: t('officeDashboard:quickNav.officeSettings'), to: '/office/profile', icon: <GearIcon /> },
+  ].filter(Boolean) as { label: string; to: string; icon: ReactNode }[]
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <PageHeader title={t('officeDashboard:dashboardGreeting', { name: user?.fullName ?? '' })} />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tiles.map((tile) => (
-          <Link key={tile.label} to={tile.to}>
-            <Card className="flex h-full flex-col gap-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-brand hover:shadow-200">
-              <p className="text-sm font-bold text-content-secondary">{tile.label}</p>
-              <p className="text-3xl font-extrabold text-brand tabular-nums">{tile.value ?? '—'}</p>
-            </Card>
-          </Link>
-        ))}
+    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-1.5">
+        <PageHeader title={t('officeDashboard:dashboardGreeting', { name: user?.fullName ?? '' })} />
+        <p className="text-sm text-content-tertiary">{t('officeDashboard:dashboardSubtitle')}</p>
       </div>
 
-      {tiles.length === 0 && (
+      {tiles.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-base font-bold text-content-primary">{t('officeDashboard:needsAttentionSection')}</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tiles.map((tile, i) => (
+              <StatCard key={tile.id} index={i} {...tile} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {quickNav.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-base font-bold text-content-primary">{t('officeDashboard:quickLinksSection')}</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {quickNav.map((item, i) => (
+              <QuickNavCard key={item.to} index={tiles.length + i} {...item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {tiles.length === 0 && quickNav.length === 0 && (
         <Card>
-          <p className="text-sm text-content-secondary">{t('officeDashboard:quickLinksSection')}</p>
+          <p className="text-sm text-content-secondary">{t('officeDashboard:needsAttentionEmpty')}</p>
         </Card>
       )}
     </div>
+  )
+}
+
+function StatCard({
+  label,
+  value,
+  to,
+  icon,
+  index,
+}: {
+  label: string
+  value: number | undefined
+  to: string
+  icon: ReactNode
+  index: number
+}) {
+  const hasCount = typeof value === 'number' && value > 0
+  return (
+    <Link
+      to={to}
+      className="animate-fade-in-up motion-reduce:animate-none"
+      style={{ '--fade-delay': `${index * 40}ms` } as CSSProperties}
+    >
+      <Card
+        className={clsx(
+          'flex h-full flex-col gap-3 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-200',
+          hasCount ? 'border-warning/40 hover:border-warning' : 'hover:border-brand',
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={clsx(
+              'flex size-10 items-center justify-center rounded-200',
+              hasCount ? 'bg-orange-50 text-warning' : 'bg-surface-muted text-content-tertiary',
+            )}
+          >
+            {icon}
+          </span>
+          <p
+            className={clsx(
+              'text-3xl font-extrabold tabular-nums',
+              hasCount ? 'text-warning' : 'text-content-tertiary',
+            )}
+          >
+            {value ?? '—'}
+          </p>
+        </div>
+        <p className="text-sm font-bold text-content-secondary">{label}</p>
+      </Card>
+    </Link>
+  )
+}
+
+function QuickNavCard({ label, to, icon, index }: { label: string; to: string; icon: ReactNode; index: number }) {
+  return (
+    <Link
+      to={to}
+      className="animate-fade-in-up motion-reduce:animate-none"
+      style={{ '--fade-delay': `${index * 40}ms` } as CSSProperties}
+    >
+      <Card className="flex h-full flex-col items-center gap-2 p-4 text-center transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand hover:shadow-200">
+        <span className="flex size-10 items-center justify-center rounded-200 bg-brand-soft text-brand">
+          {icon}
+        </span>
+        <p className="text-[13px] font-bold text-content-secondary">{label}</p>
+      </Card>
+    </Link>
+  )
+}
+
+function PersonIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function BuildingIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="4" y="3" width="16" height="18" rx="1" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8 8h2M14 8h2M8 12h2M14 12h2M8 16h2M14 16h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function DocumentIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M7 3h7l4 4v14H7V3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M14 3v4h4" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9.5 12h5M9.5 15.5h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function WalletIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M3 10h18" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="16.5" cy="14" r="1.3" fill="currentColor" />
+    </svg>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M12 3 2 20h20L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M12 10v4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="12" cy="17" r="1" fill="currentColor" />
+    </svg>
+  )
+}
+
+function BulbIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M9 18h6M10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ClockIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function UsersIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="9" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M3 20c0-2.9 2.7-5.2 6-5.2s6 2.3 6 5.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M15.5 5.5a3.2 3.2 0 0 1 0 6.3M18.5 20c0-2.4-1.9-4.4-4.5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ImageIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="8.5" cy="9.5" r="1.5" stroke="currentColor" strokeWidth="1.7" />
+      <path d="m3 17 5-5 4 4 3-3 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function GearIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3H9.8l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.5h4.4l.4-2.5a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.6c.067-.395.1-.796.1-1.2Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }

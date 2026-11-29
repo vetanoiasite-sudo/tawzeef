@@ -47,6 +47,8 @@ export const officeComplaintReviewAr = {
   decideReinstate: 'إعادة تفعيل ملف الباحث عن عمل',
   reasonPlaceholder: 'اكتب السبب...',
   decideSuccess: 'تم تنفيذ القرار — الحالة الجديدة: {{status}}',
+  triageSuccess: 'تم تحديد حالة الشكوى',
+  resolveSuccess: 'تم إغلاق الشكوى',
   decideResultStatus: {
     Approved: 'تمت الموافقة',
     Suspended: 'موقوف',

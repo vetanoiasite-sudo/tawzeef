@@ -5,6 +5,7 @@ export const notificationsAr = {
   emptyList: 'لا توجد إشعارات',
   markAllRead: 'تحديد الكل كمقروء',
   markRead: 'تحديد كمقروء',
+  openAction: 'فتح',
   prevPage: 'السابق',
   nextPage: 'التالي',
   pageOf: 'صفحة {{current}} من {{total}}',

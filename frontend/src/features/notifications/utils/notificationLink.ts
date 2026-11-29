@@ -1,0 +1,92 @@
+/** Maps a notification to the page it's about, mirroring the relatedType/relatedId each backend
+ * call site sends (Tawzeef.Application's various *Service.cs files — see each eventType's own
+ * notificationService.CreateAsync/CreateForOfficeAdminsAsync/CreateForAllOfficeStaffAsync call for
+ * the source of truth). eventType alone picks the right destination in every case except
+ * 'Interview.ReminderDayBefore', which the backend sends with the exact same eventType/relatedType
+ * to both the job seeker and the employer — `viewerRole` breaks that one tie.
+ *
+ * Three self-report event types (JobSeekerEmployment.CheckIn, HiringFollowUp.CheckIn,
+ * Interview.SeekerFeedbackRequest) return null on purpose — NotificationResponseActions already
+ * renders the real action for those inline, a navigation link would just be a second, confusing
+ * way to do the same thing. Anything else unrecognized also returns null (no link) rather than a
+ * guessed route — a wrong link is worse than no link. */
+export function getNotificationLink(
+  notification: { eventType: string; relatedType: string | null; relatedId: string | null },
+  viewerRole: string | null,
+): string | null {
+  const { eventType, relatedType, relatedId } = notification
+  if (!relatedId) return null
+
+  switch (eventType) {
+    // --- Job seeker recipient ---
+    case 'JobApplication.StatusChanged':
+    case 'Interview.Scheduled':
+    case 'Interview.StatusChanged':
+      return '/my-applications'
+    case 'JobAdvertisement.NewInCategory':
+      return `/jobs/${relatedId}`
+    case 'JobSeekerDocument.Approved':
+    case 'JobSeekerDocument.Rejected':
+    case 'JobSeekerProfile.Approved':
+    case 'JobSeekerProfile.Rejected':
+    case 'JobSeekerProfile.Suspended':
+    case 'JobSeekerProfile.Reinstated':
+      return '/profile'
+
+    // --- Employer recipient ---
+    case 'HiringFollowUp.EmployerCheckIn':
+      return '/employer/dashboard'
+    case 'JobApplication.PendingReminder':
+    case 'JobApplication.Submitted':
+      return `/employer/job-advertisements/${relatedId}/applicants`
+    case 'JobAdvertisement.ExpiringSoon':
+    case 'JobAdvertisement.Approved':
+    case 'JobAdvertisement.Rejected':
+    case 'JobAdvertisement.Published':
+      return `/employer/job-advertisements/${relatedId}`
+    case 'EmployerDocument.Approved':
+    case 'EmployerDocument.Rejected':
+    case 'EmployerProfile.Approved':
+    case 'EmployerProfile.Rejected':
+    case 'EmployerCooperation.Stopped':
+    case 'EmployerCooperation.Resumed':
+      return '/company-profile'
+
+    // --- Shared (either role can be the submitter, same destination either way) ---
+    case 'Suggestion.Responded':
+      return '/suggestions'
+    case 'Complaint.Resolved':
+    case 'Complaint.Rejected':
+      return '/complaints'
+
+    // --- Office recipient ---
+    case 'JobAdvertisement.Submitted':
+    case 'JobAdvertisement.ReSubmitted':
+      return `/office/job-advertisements/${relatedId}`
+    case 'JobSeeker.Submitted':
+    case 'JobSeeker.ReSubmitted':
+    case 'JobSeekerEmployment.Started':
+    case 'JobSeekerEmployment.LeftJob':
+      return `/office/job-seekers/${relatedId}`
+    case 'Employer.Submitted':
+    case 'Employer.ReSubmitted':
+      return `/office/employers/${relatedId}`
+    case 'Suggestion.Submitted':
+      return `/office/suggestions/${relatedId}`
+    case 'Complaint.ThresholdReached':
+      return relatedType === 'Employer' ? `/office/employers/${relatedId}` : `/office/job-seekers/${relatedId}`
+    case 'OfficeReview.PendingBacklog':
+      return '/office/dashboard'
+    case 'HiringFollowUp.Overdue':
+      return '/office/hiring-follow-ups'
+    case 'OfficeAccounts.MonthlyReview':
+      return '/office/accounts'
+
+    // --- Ambiguous eventType (same string sent to two different roles) ---
+    case 'Interview.ReminderDayBefore':
+      return viewerRole === 'JobSeeker' ? '/my-applications' : '/employer/job-advertisements'
+
+    default:
+      return null
+  }
+}

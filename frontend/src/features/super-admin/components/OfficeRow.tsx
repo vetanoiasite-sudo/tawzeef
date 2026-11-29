@@ -16,7 +16,6 @@ export function OfficeRow({
   isTogglingStatus,
   isInviting,
   inviteError,
-  inviteSuccess,
   isUploadingLogo,
   onSave,
   onToggleStatus,
@@ -29,7 +28,6 @@ export function OfficeRow({
   isTogglingStatus: boolean
   isInviting: boolean
   inviteError?: string
-  inviteSuccess: boolean
   isUploadingLogo: boolean
   onSave: (payload: UpdateOfficePayload) => void
   onToggleStatus: () => void
@@ -83,7 +81,6 @@ export function OfficeRow({
           <p className="text-sm text-text-muted">
             {office.code} · {office.city ?? '—'}
           </p>
-          {inviteSuccess && <p className="text-sm text-success">{t('inviteOfficeAdminSuccess')}</p>}
         </div>
       </div>
 

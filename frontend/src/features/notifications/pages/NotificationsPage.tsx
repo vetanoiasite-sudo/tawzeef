@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useMyNotifications,
 } from '../api/notifications.queries'
 import { NotificationResponseActions } from '../components/NotificationResponseActions'
+import { getNotificationLink } from '../utils/notificationLink'
+import { useSessionStore } from '@/shared/auth/sessionStore'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -21,6 +24,7 @@ export default function NotificationsPage() {
   const { t } = useTranslation('notifications')
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [pageIndex, setPageIndex] = useState(0)
+  const viewerRole = useSessionStore((s) => s.user?.role ?? null)
 
   const { data, isLoading } = useMyNotifications({ unreadOnly, pageIndex, pageSize: PAGE_SIZE })
   const markRead = useMarkNotificationRead()
@@ -62,42 +66,52 @@ export default function NotificationsPage() {
 
       {!isLoading && data && data.items.length > 0 && (
         <div className="flex flex-col gap-2">
-          {data.items.map((n) => (
-            <Card
-              key={n.id}
-              className={clsx(
-                'flex items-start justify-between gap-3',
-                !n.readAt && 'border-primary bg-primary/5',
-              )}
-            >
-              <div className="flex flex-col gap-2">
-                <p className="text-sm text-text">{n.message}</p>
-                <p className="text-xs text-text-muted">
-                  {new Date(n.createdAt).toLocaleString('ar')}
-                </p>
-                {!respondedIds.has(n.id) && (
-                  <NotificationResponseActions
-                    eventType={n.eventType}
-                    relatedId={n.relatedId}
-                    onResponded={() => {
-                      setRespondedIds((prev) => new Set(prev).add(n.id))
-                      if (!n.readAt) markRead.mutate(n.id)
-                    }}
-                  />
+          {data.items.map((n) => {
+            const link = getNotificationLink(n, viewerRole)
+            return (
+              <Card
+                key={n.id}
+                className={clsx(
+                  'flex items-start justify-between gap-3',
+                  !n.readAt && 'border-primary bg-primary/5',
                 )}
-              </div>
-              {!n.readAt && (
-                <Button
-                  variant="ghost"
-                  disabled={markRead.isPending}
-                  onClick={() => markRead.mutate(n.id)}
-                  className="shrink-0 px-2"
-                >
-                  {t('markRead')}
-                </Button>
-              )}
-            </Card>
-          ))}
+              >
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm text-text">{n.message}</p>
+                  <p className="text-xs text-text-muted">
+                    {new Date(n.createdAt).toLocaleString('ar')}
+                  </p>
+                  {!respondedIds.has(n.id) && (
+                    <NotificationResponseActions
+                      eventType={n.eventType}
+                      relatedId={n.relatedId}
+                      onResponded={() => {
+                        setRespondedIds((prev) => new Set(prev).add(n.id))
+                        if (!n.readAt) markRead.mutate(n.id)
+                      }}
+                    />
+                  )}
+                  {link && (
+                    <Link to={link} onClick={() => !n.readAt && markRead.mutate(n.id)} className="self-start">
+                      <Button variant="secondary" size="sm">
+                        {t('openAction')}
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+                {!n.readAt && (
+                  <Button
+                    variant="ghost"
+                    disabled={markRead.isPending}
+                    onClick={() => markRead.mutate(n.id)}
+                    className="shrink-0 px-2"
+                  >
+                    {t('markRead')}
+                  </Button>
+                )}
+              </Card>
+            )
+          })}
         </div>
       )}
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { useToast } from '@/shared/ui/useToast'
 import { InviteOfficeUserForm } from '../components/InviteOfficeUserForm'
 import { OfficeUserRow } from '../components/OfficeUserRow'
 import {
@@ -20,6 +21,7 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function OfficeUsersPage() {
   const { t } = useTranslation('officeUsers')
+  const toast = useToast()
   const [showInvite, setShowInvite] = useState(false)
 
   const { data: users, isLoading } = useOfficeUsers()
@@ -45,13 +47,15 @@ export default function OfficeUsersPage() {
           isSubmitting={inviteUser.isPending}
           error={errorMessage(inviteUser.error)}
           onSubmit={(payload) =>
-            inviteUser.mutate(payload, { onSuccess: () => setShowInvite(false) })
+            inviteUser.mutate(payload, {
+              onSuccess: () => {
+                setShowInvite(false)
+                toast.success(t('inviteSuccess'))
+              },
+            })
           }
           onCancel={() => setShowInvite(false)}
         />
-      )}
-      {inviteUser.isSuccess && !showInvite && (
-        <p className="text-sm text-success">{t('inviteSuccess')}</p>
       )}
 
       {isLoading && <LoadingState />}
@@ -72,7 +76,10 @@ export default function OfficeUsersPage() {
               }
               isRevoking={deactivateUser.isPending}
               onSavePermissions={(permissionCodes) =>
-                updatePermissions.mutate({ membershipId: user.membershipId, permissionCodes })
+                updatePermissions.mutate(
+                  { membershipId: user.membershipId, permissionCodes },
+                  { onSuccess: () => toast.success(t('permissionsSaveSuccess')) },
+                )
               }
               onRevoke={() => deactivateUser.mutate(user.membershipId)}
             />

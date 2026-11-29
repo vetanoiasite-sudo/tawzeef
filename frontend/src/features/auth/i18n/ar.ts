@@ -40,9 +40,9 @@ export const authAr = {
   loginPasswordLabel: 'كلمة المرور',
   loginSubmit: 'تسجيل الدخول',
   acceptInviteTitle: 'تفعيل دعوة انضمام للمكتب',
-  acceptInviteMobileHint: 'اكتب رقم الهاتف اللي اتبعتلك عليه دعوة الانضمام.',
+  acceptInvitePasswordHint: 'حدد كلمة مرور لحسابك — هتدخل بها وبنفس البريد الإلكتروني اللي وصلتك عليه الدعوة.',
   acceptInviteSubmit: 'تفعيل الحساب',
-  acceptInviteLink: 'عندك دعوة انضمام لمكتب؟ فعّل حسابك هنا',
+  acceptInviteMissingToken: 'رابط الدعوة غير صالح — افتح الرابط اللي وصلك على بريدك الإلكتروني.',
 
   // Step 4 of job-seeker registration — document upload inside the wizard itself, not a redirect
   // to a separate page (confirmed 2026-11-24).

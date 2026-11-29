@@ -115,13 +115,6 @@ export default function LoginPage() {
             {t('auth:registerEmployerLink')}
           </AuthLinkButton>
         </div>
-        <Link
-          to="/accept-invite"
-          className="mt-1 inline-flex items-center justify-center gap-1.5 text-[14px] font-bold text-brand hover:text-brand-hover hover:underline"
-        >
-          <InviteIcon />
-          <span>{t('auth:acceptInviteLink')}</span>
-        </Link>
       </div>
     </AuthScaffold>
   )
@@ -167,20 +160,6 @@ function EmployerIcon() {
       <rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="1.8" />
       <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" strokeWidth="1.8" />
       <path d="M3 12h18" stroke="currentColor" strokeWidth="1.8" />
-    </svg>
-  )
-}
-
-function InviteIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M4 8l8 5 8-5M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M4 8l2-3h12l2 3"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }

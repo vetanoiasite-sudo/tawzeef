@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { httpClient } from '@/shared/api/httpClient'
+import { useToast } from '@/shared/ui/useToast'
 import { useInviteOfficeUser } from '@/features/office-users/api/officeUser.queries'
 import { OfficeForm } from '../components/OfficeForm'
 import { OfficeRow } from '../components/OfficeRow'
@@ -25,6 +26,7 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function SuperAdminOfficesPage() {
   const { t } = useTranslation('superAdmin')
+  const toast = useToast()
   const [showCreate, setShowCreate] = useState(false)
   const [exporting, setExporting] = useState(false)
 
@@ -75,14 +77,14 @@ export default function SuperAdminOfficesPage() {
           error={errorMessage(createOffice.error)}
           onSubmit={(payload) =>
             createOffice.mutate(payload as CreateOfficePayload, {
-              onSuccess: () => setShowCreate(false),
+              onSuccess: () => {
+                setShowCreate(false)
+                toast.success(t('createSuccess'))
+              },
             })
           }
           onCancel={() => setShowCreate(false)}
         />
-      )}
-      {createOffice.isSuccess && !showCreate && (
-        <p className="text-sm text-success">{t('createSuccess')}</p>
       )}
 
       {isLoading && <LoadingState />}
@@ -108,16 +110,22 @@ export default function SuperAdminOfficesPage() {
                   ? errorMessage(inviteOfficeAdmin.error)
                   : undefined
               }
-              inviteSuccess={
-                inviteOfficeAdmin.isSuccess && inviteOfficeAdmin.variables?.officeId === office.id
+              onSave={(payload) =>
+                updateOffice.mutate(
+                  { id: office.id, payload },
+                  { onSuccess: () => toast.success(t('updateSuccess')) },
+                )
               }
-              onSave={(payload) => updateOffice.mutate({ id: office.id, payload })}
               onToggleStatus={() =>
                 office.status === 'Active'
                   ? deactivateOffice.mutate(office.id)
                   : activateOffice.mutate(office.id)
               }
-              onInviteAdmin={(payload) => inviteOfficeAdmin.mutate(payload)}
+              onInviteAdmin={(payload) =>
+                inviteOfficeAdmin.mutate(payload, {
+                  onSuccess: () => toast.success(t('inviteOfficeAdminSuccess')),
+                })
+              }
               isUploadingLogo={uploadLogo.isPending && uploadLogo.variables?.id === office.id}
               onUploadLogo={(file) => uploadLogo.mutate({ id: office.id, file })}
             />

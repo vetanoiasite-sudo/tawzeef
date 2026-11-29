@@ -7,6 +7,7 @@ import { usePublicOffices } from '@/features/auth/api/auth.queries'
 import { useMyJobSeekerProfile } from '@/features/jobseeker-profile/api/jobSeekerProfile.queries'
 import { jobSeekerProfileApi } from '@/features/jobseeker-profile/api/jobSeekerProfile.api'
 import { useMyEmployerProfile } from '@/features/employer-profile/api/employerProfile.queries'
+import { useMyOfficeUserProfile, officeUserProfileApi } from '@/features/office-user-profile'
 import { useAccess } from '@/shared/auth/useAccess'
 import { useSessionStore, type SessionUser } from '@/shared/auth/sessionStore'
 import { useScrolled } from '@/shared/hooks/useScrolled'
@@ -66,6 +67,7 @@ function AppLayoutChrome() {
     'officeProfile',
     'officeAccounts',
     'officeEmployedJobSeekers',
+    'officeUserProfile',
   ])
   const { isAuthenticated, hasPermission } = useAccess()
   const user = useSessionStore((s) => s.user)
@@ -124,7 +126,36 @@ function AppLayoutChrome() {
   // Only ever rendered for a signed-in user now — the drawer itself doesn't exist for an
   // anonymous visitor (every one of these links duplicates something already on the home page:
   // jobs via the hero/latest-jobs sections, registration via the bottom CTA cards).
+  // Confirmed 2026-11-29: grouped by an office member's own mental model — dashboard, then the
+  // day-to-day work queues, then communication, then office administration, then personal last
+  // (بياناتي الشخصية moved out of its old spot right after the dashboard link) — instead of the
+  // accumulated "whichever feature got built when" order this list used to have.
   function renderNavLinks(linkClassName: string) {
+    // Confirmed 2026-11-29: a flat reordered list still read as one undifferentiated block once
+    // it reached ~15 items for an office role — these labels give each group a visible heading
+    // instead of just a code comment, so the grouping is actually visible while scrolling the
+    // drawer. Each label's own visibility mirrors the OR of every hasPermission()/role check its
+    // group's links already use, so a group with zero visible links never shows an orphaned
+    // heading.
+    const showWorkQueuesGroup =
+      hasPermission('jobadvertisements.review') ||
+      hasPermission('jobseekers.view') ||
+      hasPermission('employers.view') ||
+      (user?.role !== 'Employer' && user?.role !== 'JobSeeker' && hasPermission('hiringfollowupreports.view'))
+    const showCommunicationGroup =
+      hasPermission('complaints.viewown') ||
+      hasPermission('complaints.view') ||
+      hasPermission('suggestions.viewown') ||
+      hasPermission('suggestions.view')
+    const showAdminGroup =
+      hasPermission('officeusers.view') ||
+      hasPermission('offices.view') ||
+      hasPermission('banners.view') ||
+      hasPermission('advertisementpayments.view') ||
+      hasPermission('auditlogs.view') ||
+      (user?.role === 'SuperAdmin' && hasPermission('platformsettings.view'))
+    const showPersonalGroup = hasPermission('officeuserprofile.view')
+
     return (
       <>
         {user?.role === 'JobSeeker' && (
@@ -147,6 +178,7 @@ function AppLayoutChrome() {
             {t('superAdmin:dashboardNav')}
           </Link>
         )}
+
         <Link to="/jobs" className={linkClassName}>
           الوظائف
         </Link>
@@ -175,22 +207,14 @@ function AppLayoutChrome() {
             {t('employerJobAds:pageTitle')}
           </Link>
         )}
+
+        {/* --- Office work queues --- */}
+        {showWorkQueuesGroup && <NavGroupLabel>مراجعة الطلبات</NavGroupLabel>}
         {hasPermission('jobadvertisements.review') && (
           <Link to="/office/job-advertisements" className={linkClassName}>
             {t('officeJobAdsReview:queueTitle')}
           </Link>
         )}
-        {/* hiringfollowupreports.view is also granted to Employer (own ads, per-application
-            read — RBAC_PERMISSIONS.md §3), so this office-only queue link needs the role
-            check too, not just the permission: an Employer legitimately has the code but
-            not an OfficeId, and /api/office/hiring-follow-ups/due requires one. */}
-        {user?.role !== 'Employer' &&
-          user?.role !== 'JobSeeker' &&
-          hasPermission('hiringfollowupreports.view') && (
-            <Link to="/office/hiring-follow-ups" className={linkClassName}>
-              {t('interviewsAndReports:dueFollowUpsTitle')}
-            </Link>
-          )}
         {hasPermission('jobseekers.view') && (
           <Link to="/office/job-seekers" className={linkClassName}>
             {t('officeJobSeekerReview:queueTitle')}
@@ -206,6 +230,20 @@ function AppLayoutChrome() {
             {t('officeEmployerReview:queueTitle')}
           </Link>
         )}
+        {/* hiringfollowupreports.view is also granted to Employer (own ads, per-application
+            read — RBAC_PERMISSIONS.md §3), so this office-only queue link needs the role
+            check too, not just the permission: an Employer legitimately has the code but
+            not an OfficeId, and /api/office/hiring-follow-ups/due requires one. */}
+        {user?.role !== 'Employer' &&
+          user?.role !== 'JobSeeker' &&
+          hasPermission('hiringfollowupreports.view') && (
+            <Link to="/office/hiring-follow-ups" className={linkClassName}>
+              {t('interviewsAndReports:dueFollowUpsTitle')}
+            </Link>
+          )}
+
+        {/* --- Communication --- */}
+        {showCommunicationGroup && <NavGroupLabel>التواصل</NavGroupLabel>}
         {hasPermission('complaints.viewown') && (
           <Link to="/complaints" className={linkClassName}>
             {t('complaints:pageTitle')}
@@ -226,6 +264,9 @@ function AppLayoutChrome() {
             {t('officeSuggestionsReview:queueTitle')}
           </Link>
         )}
+
+        {/* --- Office administration --- */}
+        {showAdminGroup && <NavGroupLabel>إدارة المكتب</NavGroupLabel>}
         {hasPermission('officeusers.view') && (
           <Link to="/office/users" className={linkClassName}>
             {t('officeUsers:pageTitle')}
@@ -251,9 +292,21 @@ function AppLayoutChrome() {
             {t('auditLog:pageTitle')}
           </Link>
         )}
-        {hasPermission('platformsettings.view') && (
+        {/* Platform-wide settings (currencies, advertisement defaults — shared by every office,
+            not this office's own data) now also appears as a section inside /office/profile for
+            an office member's convenience (OfficeProfilePage), so the standalone link here stays
+            SuperAdmin-only — an OfficeAdmin would otherwise see it twice. */}
+        {user?.role === 'SuperAdmin' && hasPermission('platformsettings.view') && (
           <Link to="/super-admin/settings" className={linkClassName}>
             {t('platformSettings:nav')}
+          </Link>
+        )}
+
+        {/* --- Personal --- */}
+        {showPersonalGroup && <NavGroupLabel>حسابي</NavGroupLabel>}
+        {hasPermission('officeuserprofile.view') && (
+          <Link to="/office/my-profile" className={linkClassName}>
+            {t('officeUserProfile:pageTitle')}
           </Link>
         )}
       </>
@@ -364,16 +417,12 @@ function AppLayoutChrome() {
               </button>
             </div>
 
-            {/* Profile header — the account's own photo (job seeker photo / company logo / office
-             *  photo), name and role, always first, with the link list below it. */}
+            {/* Profile header — the account's own photo (personal photo / job seeker photo /
+             *  company logo), name and role, always first, with the link list below it. Clickable
+             *  through to /office/my-profile for an office member (confirmed 2026-11-29) — every
+             *  other role's header stays a plain display block, same as before. */}
             {user && (
-              <div className="flex shrink-0 items-center gap-3 border-b border-border-primary bg-gradient-to-b from-brand-soft/70 to-transparent px-4 py-5">
-                <DrawerAvatar user={user} />
-                <div className="flex min-w-0 flex-col">
-                  <p className="truncate text-[16px] font-bold text-content-primary">{user.fullName}</p>
-                  <p className="text-[13px] font-medium text-brand">{ROLE_LABELS[user.role] ?? user.role}</p>
-                </div>
-              </div>
+              <ProfileHeader user={user} onNavigate={() => setMenuOpen(false)} hasOwnProfile={hasPermission('officeuserprofile.view')} />
             )}
 
             <div className="flex-1 overflow-y-auto px-4 py-3">
@@ -396,6 +445,49 @@ function AppLayoutChrome() {
         </div>
       </main>
     </div>
+  )
+}
+
+function ProfileHeader({
+  user,
+  onNavigate,
+  hasOwnProfile,
+}: {
+  user: SessionUser
+  onNavigate: () => void
+  hasOwnProfile: boolean
+}) {
+  const content = (
+    <>
+      <DrawerAvatar user={user} />
+      <div className="flex min-w-0 flex-col">
+        <p className="truncate text-[16px] font-bold text-content-primary">{user.fullName}</p>
+        <p className="text-[13px] font-medium text-brand">{ROLE_LABELS[user.role] ?? user.role}</p>
+      </div>
+    </>
+  )
+  const className =
+    'flex shrink-0 items-center gap-3 border-b border-border-primary bg-gradient-to-b from-brand-soft/70 to-transparent px-4 py-5'
+
+  if (!hasOwnProfile) {
+    return <div className={className}>{content}</div>
+  }
+
+  return (
+    <Link to="/office/my-profile" onClick={onNavigate} className={clsx(className, 'transition-colors duration-150 hover:from-brand-soft')}>
+      {content}
+    </Link>
+  )
+}
+
+/** A small heading inside the drawer's link list, separating it into the groups renderNavLinks'
+ * own doc comment describes — a thin top border (except visually right after the profile header,
+ * where the border would double up) reads as a section break without a heavy divider line. */
+function NavGroupLabel({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-3 border-t border-border-primary px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-content-secondary/70 first:mt-0 first:border-t-0 first:pt-0">
+      {children}
+    </p>
   )
 }
 
@@ -470,12 +562,38 @@ function EmployerAvatar() {
   )
 }
 
+/** Prefers the individual's own personal photo (office-user-profile, built 2026-11-29) over the
+ * office's shared logo — falls back to the logo, then the generic building icon, exactly in that
+ * order, so an office member who hasn't uploaded one yet still sees something familiar. */
 function OfficeAvatar({ officeId }: { officeId: string | null }) {
   const { data: offices } = usePublicOffices()
+  const { data: myProfile } = useMyOfficeUserProfile()
   const office = offices?.find((o) => o.id === officeId)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!myProfile?.hasPhoto) {
+      setPhotoUrl(null)
+      return
+    }
+    let objectUrl: string | null = null
+    let cancelled = false
+    void officeUserProfileApi.getPhoto().then(({ blob }) => {
+      if (cancelled) return
+      objectUrl = URL.createObjectURL(blob)
+      setPhotoUrl(objectUrl)
+    })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [myProfile?.hasPhoto])
+
   return (
     <AvatarFrame>
-      {office?.logoUrl ? (
+      {photoUrl ? (
+        <img src={photoUrl} alt="" className="size-full object-cover" />
+      ) : office?.logoUrl ? (
         <img src={`${env.apiBaseUrl}${office.logoUrl}`} alt="" className="size-full object-cover" />
       ) : (
         <BuildingIcon />

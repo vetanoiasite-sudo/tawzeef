@@ -28,7 +28,7 @@ export type VerifyEmailOtpPayload = {
 }
 
 export type AcceptStaffInvitePayload = {
-  mobileNumber: string
+  inviteToken: string
   password: string
 }
 
