@@ -11,6 +11,7 @@ export const publicJobsApi = {
   search: (filter: JobSearchFilter) =>
     httpClient.getPaged<JobListItem[]>('/api/jobs', {
       keyword: filter.keyword,
+      governorate: filter.governorate,
       city: filter.city,
       category: filter.category,
       employerName: filter.employerName,

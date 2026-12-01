@@ -45,6 +45,7 @@ export function ProfileSummaryCard({
 
   const infoRows: { label: string; value: string | null }[] = [
     { label: t('emailLabel'), value: profile.email },
+    { label: t('governorateLabel'), value: profile.governorate },
     { label: t('cityLabel'), value: profile.city },
     { label: t('addressLabel'), value: profile.address },
     { label: t('dateOfBirthLabel'), value: profile.dateOfBirth },
@@ -53,6 +54,26 @@ export function ProfileSummaryCard({
       value: profile.yearsOfExperience != null ? String(profile.yearsOfExperience) : null,
     },
     { label: t('educationLabel'), value: profile.education },
+    {
+      label: t('socialStatusLabel'),
+      value: profile.socialStatus ? t(`socialStatus.${profile.socialStatus}`) : null,
+    },
+    {
+      label: t('careerLevelLabel'),
+      value: profile.careerLevel ? t(`careerLevel.${profile.careerLevel}`) : null,
+    },
+    {
+      label: t('detailedCareerLevelLabel'),
+      value: profile.detailedCareerLevel ? t(`detailedCareerLevel.${profile.detailedCareerLevel}`) : null,
+    },
+    {
+      label: t('conscriptionStatusLabel'),
+      value: profile.conscriptionStatus ? t(`conscriptionStatus.${profile.conscriptionStatus}`) : null,
+    },
+    {
+      label: t('hasComputerSkillsLabel'),
+      value: profile.hasComputerSkills ? profile.computerSkillsDetail || t('yesLabel') : null,
+    },
   ]
 
   return (

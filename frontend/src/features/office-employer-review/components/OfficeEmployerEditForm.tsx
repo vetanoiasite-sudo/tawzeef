@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 
 /** Office-side correction of a company profile's own fields — a quick-fix tool for a typo the
  * employer got wrong, plain useState like OfficeJobAdEditForm.tsx's sibling pattern. */
@@ -26,7 +27,10 @@ export function OfficeEmployerEditForm({
   const { data: governorates } = useGovernorates()
   const [businessActivity, setBusinessActivity] = useState(employer.businessActivity ?? '')
   const [address, setAddress] = useState(employer.address ?? '')
+  const [governorate, setGovernorate] = useState(employer.governorate ?? '')
   const [city, setCity] = useState(employer.city ?? '')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
   const [companyEmail, setCompanyEmail] = useState(employer.companyEmail ?? '')
   const [companyPhone, setCompanyPhone] = useState(employer.companyPhone ?? '')
   const [representativeName, setRepresentativeName] = useState(employer.representativeName ?? '')
@@ -37,6 +41,7 @@ export function OfficeEmployerEditForm({
     onSubmit({
       businessActivity: businessActivity.trim() || undefined,
       address: address.trim() || undefined,
+      governorate: governorate || undefined,
       city: city || undefined,
       companyEmail: companyEmail.trim() || undefined,
       companyPhone: companyPhone.trim() || undefined,
@@ -65,11 +70,34 @@ export function OfficeEmployerEditForm({
             onChange={(e) => setRepresentativeRole(e.target.value)}
           />
 
-          <Select id="editCity" label={t('cityLabel')} value={city} onChange={(e) => setCity(e.target.value)}>
+          <Select
+            id="editGovernorate"
+            label={t('governorateLabel')}
+            value={governorate}
+            onChange={(e) => {
+              setGovernorate(e.target.value)
+              setCity('')
+            }}
+          >
             <option value="">—</option>
             {(governorates ?? []).map((g) => (
               <option key={g.id} value={g.name}>
                 {g.name}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            id="editCity"
+            label={t('cityLabel')}
+            value={city}
+            disabled={!selectedGovernorateId}
+            onChange={(e) => setCity(e.target.value)}
+          >
+            <option value="">—</option>
+            {(cities ?? []).map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
               </option>
             ))}
           </Select>

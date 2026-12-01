@@ -117,6 +117,10 @@ export default function ReviewDetailPage() {
             </div>
           )}
           <div>
+            <p className="text-text-muted">{t('governorateLabel')}</p>
+            <p className="text-text">{ad.governorate ?? '—'}</p>
+          </div>
+          <div>
             <p className="text-text-muted">{t('columnCity')}</p>
             <p className="text-text">{ad.city ?? '—'}</p>
           </div>

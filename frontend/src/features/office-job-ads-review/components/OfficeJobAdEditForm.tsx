@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/Button'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 
 /** Office-side correction of a job ad's fields — the employer's own JobAdForm (a different
  * feature folder) isn't reused here to avoid coupling the two features' types together; this is
@@ -32,7 +33,10 @@ export function OfficeJobAdEditForm({
   const [workingHours, setWorkingHours] = useState(ad.workingHours ?? '')
   const [address, setAddress] = useState(ad.address ?? '')
   const [category, setCategory] = useState(ad.category ?? '')
+  const [governorate, setGovernorate] = useState(ad.governorate ?? '')
   const [city, setCity] = useState(ad.city ?? '')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
   const [employmentType, setEmploymentType] = useState(ad.employmentType ?? '')
   const [salaryMin, setSalaryMin] = useState(ad.salaryMin?.toString() ?? '')
   const [salaryMax, setSalaryMax] = useState(ad.salaryMax?.toString() ?? '')
@@ -47,6 +51,7 @@ export function OfficeJobAdEditForm({
       workingHours: workingHours.trim() || undefined,
       address: address.trim() || undefined,
       category: category.trim() || undefined,
+      governorate: governorate || undefined,
       city: city || undefined,
       employmentType: employmentType || undefined,
       salaryMin: salaryMin ? Number(salaryMin) : undefined,
@@ -78,11 +83,34 @@ export function OfficeJobAdEditForm({
             onChange={(e) => setCategory(e.target.value)}
           />
 
-          <Select id="editCity" label={t('columnCity')} value={city} onChange={(e) => setCity(e.target.value)}>
+          <Select
+            id="editGovernorate"
+            label={t('governorateLabel')}
+            value={governorate}
+            onChange={(e) => {
+              setGovernorate(e.target.value)
+              setCity('')
+            }}
+          >
             <option value="">—</option>
             {(governorates ?? []).map((g) => (
               <option key={g.id} value={g.name}>
                 {g.name}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            id="editCity"
+            label={t('columnCity')}
+            value={city}
+            disabled={!selectedGovernorateId}
+            onChange={(e) => setCity(e.target.value)}
+          >
+            <option value="">—</option>
+            {(cities ?? []).map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
               </option>
             ))}
           </Select>

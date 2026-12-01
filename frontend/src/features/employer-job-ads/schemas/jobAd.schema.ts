@@ -16,10 +16,29 @@ export const jobAdFormSchema = z.object({
   /** Set when the typed category matched an existing one exactly — CategoryAutocomplete's own
    * doc comment. Empty string (not selected) is normalized to undefined before the API call. */
   suggestedCategoryId: z.string(),
+  governorate: z.string().trim().max(100, 'validation:tooLong'),
   city: z.string().trim().max(100, 'validation:tooLong'),
   employmentType: z.union([z.literal(''), z.enum(['FullTime', 'PartTime', 'Contract'])]),
   salaryMin: z.union([z.literal(''), z.coerce.number().nonnegative('validation:invalid')]),
   salaryMax: z.union([z.literal(''), z.coerce.number().nonnegative('validation:invalid')]),
   vacancyCount: z.coerce.number().int().min(1, 'validation:invalid'),
+  requiredCareerLevel: z.union([
+    z.literal(''),
+    z.enum(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified']),
+  ]),
+  requiredDetailedCareerLevel: z.union([
+    z.literal(''),
+    z.enum([
+      'Intern',
+      'Junior',
+      'MidLevel',
+      'Senior',
+      'TeamLead',
+      'SectionHead',
+      'Manager',
+      'Consultant',
+    ]),
+  ]),
+  requiredComputerSkills: z.boolean(),
 })
 export type JobAdFormValues = z.infer<typeof jobAdFormSchema>

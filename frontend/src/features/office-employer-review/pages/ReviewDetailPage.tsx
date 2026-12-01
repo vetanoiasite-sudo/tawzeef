@@ -131,6 +131,10 @@ export default function ReviewDetailPage() {
             <p className="text-text">{employer.representativeName ?? '—'}</p>
           </div>
           <div>
+            <p className="text-text-muted">{t('governorateLabel')}</p>
+            <p className="text-text">{employer.governorate ?? '—'}</p>
+          </div>
+          <div>
             <p className="text-text-muted">{t('cityLabel')}</p>
             <p className="text-text">{employer.city ?? '—'}</p>
           </div>

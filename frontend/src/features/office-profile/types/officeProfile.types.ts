@@ -6,6 +6,7 @@ export type OfficeProfile = {
   arName: string | null
   code: string
   address: string | null
+  governorate: string | null
   city: string | null
   phone: string | null
   email: string | null
@@ -21,6 +22,7 @@ export type UpdateOfficeProfilePayload = {
   name: string
   arName?: string
   address?: string
+  governorate?: string
   city?: string
   phone?: string
   email?: string

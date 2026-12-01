@@ -2,6 +2,13 @@
 
 export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
 
+/** Mirrors the same enums on JobSeekerProfile — informational requirement fields on the ad, never
+ * checked against the viewing job seeker's own profile. */
+export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
+
+export type RequiredDetailedCareerLevelCode =
+  'Intern' | 'Junior' | 'MidLevel' | 'Senior' | 'TeamLead' | 'SectionHead' | 'Manager' | 'Consultant'
+
 export type JobListItem = {
   id: string
   title: string
@@ -25,6 +32,7 @@ export type JobDetails = {
   experienceRequirement: string | null
   workingHours: string | null
   address: string | null
+  governorate: string | null
   city: string | null
   category: string | null
   employmentType: EmploymentTypeCode | null
@@ -32,6 +40,9 @@ export type JobDetails = {
   salaryMax: number | null
   // No vacancyCount — never shown to a job seeker (employer/office only), per explicit product
   // decision; the backend DTO doesn't carry it at all.
+  requiredCareerLevel: RequiredCareerLevelCode | null
+  requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
+  requiredComputerSkills: boolean
   employerDisplayName: string
   employerLogoUrl: string | null
   officeId: string
@@ -60,6 +71,7 @@ export type PublicCity = {
 
 export type JobSearchFilter = {
   keyword?: string
+  governorate?: string
   city?: string
   category?: string
   employerName?: string

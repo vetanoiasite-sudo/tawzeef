@@ -17,6 +17,14 @@ export type JobAdvertisementStatusCode =
 
 export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
 
+/** Mirrors the same enums just added to the job seeker's own profile (JobSeekerProfile.CareerLevel
+ * / DetailedCareerLevel) — informational requirement fields on the ad, never enforced against an
+ * applicant's own profile. */
+export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
+
+export type RequiredDetailedCareerLevelCode =
+  'Intern' | 'Junior' | 'MidLevel' | 'Senior' | 'TeamLead' | 'SectionHead' | 'Manager' | 'Consultant'
+
 export type AdvertisementPayment = {
   paymentStatus: 'Pending' | 'Paid' | 'Failed' | 'Refunded'
   amount: number
@@ -47,6 +55,7 @@ export type JobAdListItem = {
   category: string | null
   status: JobAdvertisementStatusCode
   vacancyCount: number
+  requiredCareerLevel: RequiredCareerLevelCode | null
   submittedAt: string | null
   publishedAt: string | null
   expiresAt: string | null
@@ -70,11 +79,15 @@ export type JobAdDetail = {
    * CategoryAutocomplete's own doc comment. */
   suggestedCategoryId: string | null
   suggestedCategoryName: string | null
+  governorate: string | null
   city: string | null
   employmentType: EmploymentTypeCode | null
   salaryMin: number | null
   salaryMax: number | null
   vacancyCount: number
+  requiredCareerLevel: RequiredCareerLevelCode | null
+  requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
+  requiredComputerSkills: boolean
   status: JobAdvertisementStatusCode
   submittedAt: string | null
   approvedAt: string | null

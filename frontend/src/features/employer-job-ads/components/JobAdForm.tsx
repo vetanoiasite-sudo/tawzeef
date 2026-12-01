@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -11,6 +11,7 @@ import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 import { CategoryAutocomplete } from '@/features/job-categories'
 
 export function JobAdForm({
@@ -47,17 +48,34 @@ export function JobAdForm({
       address: ad?.address ?? '',
       category: ad?.category ?? '',
       suggestedCategoryId: ad?.suggestedCategoryId ?? '',
+      governorate: ad?.governorate ?? '',
       city: ad?.city ?? '',
       employmentType: ad?.employmentType ?? '',
       salaryMin: ad?.salaryMin ?? '',
       salaryMax: ad?.salaryMax ?? '',
       vacancyCount: ad?.vacancyCount ?? 1,
+      requiredCareerLevel: ad?.requiredCareerLevel ?? '',
+      requiredDetailedCareerLevel: ad?.requiredDetailedCareerLevel ?? '',
+      requiredComputerSkills: ad?.requiredComputerSkills ?? false,
     },
   })
   const category = watch('category')
   const suggestedCategoryId = watch('suggestedCategoryId')
   const officeId = watch('officeId')
   const jobAdvertisementPackageId = watch('jobAdvertisementPackageId')
+
+  // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
+  // was (confusingly) populated from the governorate list itself.
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      previousGovernorateNameRef.current = governorateName
+      setValue('city', '', { shouldDirty: true })
+    }
+  }, [governorateName, setValue])
 
   // Auto-select the employer's only Approved office once it loads — on create only, and only
   // while nothing has been chosen yet (never overrides an explicit pick or an existing ad's fixed
@@ -149,13 +167,27 @@ export function JobAdForm({
           error={errors.category ? t(errors.category.message ?? '') : undefined}
         />
 
-        {/* A governorate dropdown, not free text — the real Governorates table (api/governorates),
-         *  so a typed city name here can never silently fail to match a search. */}
-        <Select id="city" label={t('employerJobAds:cityLabel')} {...register('city')}>
+        {/* Real lookup tables (api/governorates, api/cities), not free text — a typed value here
+         *  can never silently fail to match a search. City cascades on the chosen governorate. */}
+        <Select id="governorate" label={t('employerJobAds:governorateLabel')} {...register('governorate')}>
           <option value="">—</option>
           {(governorates ?? []).map((g) => (
             <option key={g.id} value={g.name}>
               {g.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="city"
+          label={t('employerJobAds:cityLabel')}
+          disabled={!selectedGovernorateId}
+          {...register('city')}
+        >
+          <option value="">—</option>
+          {(cities ?? []).map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
             </option>
           ))}
         </Select>
@@ -212,6 +244,56 @@ export function JobAdForm({
           error={errors.vacancyCount ? t(errors.vacancyCount.message ?? '') : undefined}
           {...register('vacancyCount')}
         />
+
+        <Select
+          id="requiredCareerLevel"
+          label={t('employerJobAds:requiredCareerLevelLabel')}
+          error={errors.requiredCareerLevel ? t(errors.requiredCareerLevel.message ?? '') : undefined}
+          {...register('requiredCareerLevel')}
+        >
+          <option value="">—</option>
+          {(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`employerJobAds:requiredCareerLevel.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="requiredDetailedCareerLevel"
+          label={t('employerJobAds:requiredDetailedCareerLevelLabel')}
+          error={
+            errors.requiredDetailedCareerLevel
+              ? t(errors.requiredDetailedCareerLevel.message ?? '')
+              : undefined
+          }
+          {...register('requiredDetailedCareerLevel')}
+        >
+          <option value="">—</option>
+          {(
+            [
+              'Intern',
+              'Junior',
+              'MidLevel',
+              'Senior',
+              'TeamLead',
+              'SectionHead',
+              'Manager',
+              'Consultant',
+            ] as const
+          ).map((v) => (
+            <option key={v} value={v}>
+              {t(`employerJobAds:requiredDetailedCareerLevel.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        <div className="sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-text">
+            <input type="checkbox" className="size-4 accent-primary" {...register('requiredComputerSkills')} />
+            {t('employerJobAds:requiredComputerSkillsLabel')}
+          </label>
+        </div>
       </div>
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}

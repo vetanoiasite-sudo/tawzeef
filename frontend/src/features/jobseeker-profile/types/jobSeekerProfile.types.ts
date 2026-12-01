@@ -36,12 +36,26 @@ export type JobSeekerOfficeStatus = {
   leftJobAt: string | null
 }
 
+export type SocialStatusCode = 'Single' | 'Married' | 'MarriedWithDependents'
+
+export type ConscriptionStatusCode = 'Completed' | 'Exempted' | 'Deferred'
+
+export type ConscriptionServiceRatingCode = 'Acceptable' | 'Good' | 'VeryGood' | 'Excellent'
+
+export type CareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
+
+export type DetailedCareerLevelCode =
+  'Intern' | 'Junior' | 'MidLevel' | 'Senior' | 'TeamLead' | 'SectionHead' | 'Manager' | 'Consultant'
+
 export type JobSeekerProfile = {
   id: string
   fullName: string
   mobileNumber: string
   email: string | null
   address: string | null
+  /** Confirmed 2026-12-02: now a real governorate->city cascade (shared/features/cities), not a
+   * second copy of the governorate list. */
+  governorate: string | null
   city: string | null
   dateOfBirth: string | null
   education: string | null
@@ -53,6 +67,17 @@ export type JobSeekerProfile = {
    * notification, set separately via useUpdateDesiredCategory (never through UpdateMyProfile, so
    * it never reverts an Approved office application). */
   desiredCategoryId: string | null
+  socialStatus: SocialStatusCode | null
+  conscriptionStatus: ConscriptionStatusCode | null
+  /** Only meaningful when conscriptionStatus is 'Completed'. */
+  conscriptionServiceRating: ConscriptionServiceRatingCode | null
+  /** Only meaningful when conscriptionStatus is 'Exempted'. */
+  conscriptionExemptionReason: string | null
+  hasComputerSkills: boolean
+  /** Only meaningful when hasComputerSkills is true. */
+  computerSkillsDetail: string | null
+  careerLevel: CareerLevelCode | null
+  detailedCareerLevel: DetailedCareerLevelCode | null
   /** No raw URL — the photo is private, fetched through the authenticated
    * GET /api/jobseekers/me/photo (see photoApi). */
   hasPhoto: boolean
@@ -72,6 +97,7 @@ export type SubmitJobSeekerOfficesPayload = {
 export type UpdateJobSeekerProfilePayload = {
   email?: string
   address?: string
+  governorate?: string
   city?: string
   dateOfBirth?: string
   education?: string
@@ -79,6 +105,14 @@ export type UpdateJobSeekerProfilePayload = {
   skills?: string
   careerSummary?: string
   jobTitle?: string
+  socialStatus?: SocialStatusCode
+  conscriptionStatus?: ConscriptionStatusCode
+  conscriptionServiceRating?: ConscriptionServiceRatingCode
+  conscriptionExemptionReason?: string
+  hasComputerSkills: boolean
+  computerSkillsDetail?: string
+  careerLevel?: CareerLevelCode
+  detailedCareerLevel?: DetailedCareerLevelCode
 }
 
 /** The documents a job seeker's profile must have before it can be submitted for review — fixed,

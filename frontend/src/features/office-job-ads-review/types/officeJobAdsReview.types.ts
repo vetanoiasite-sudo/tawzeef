@@ -71,6 +71,7 @@ export type OfficeJobAdDetail = {
    * lets this screen pre-fill the assignment picker and show "already matched" vs "new" at a glance. */
   suggestedCategoryId: string | null
   suggestedCategoryName: string | null
+  governorate: string | null
   city: string | null
   employmentType: string | null
   salaryMin: number | null
@@ -102,6 +103,7 @@ export type UpdateJobAdPayload = {
   workingHours?: string
   address?: string
   category?: string
+  governorate?: string
   city?: string
   employmentType?: string
   salaryMin?: number

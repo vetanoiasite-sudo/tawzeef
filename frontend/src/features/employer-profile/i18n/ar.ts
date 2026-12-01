@@ -44,6 +44,7 @@ export const employerProfileAr = {
   representativeRoleLabel: 'صفة الممثل',
   businessActivityLabel: 'النشاط التجاري',
   addressLabel: 'العنوان',
+  governorateLabel: 'المحافظة',
   cityLabel: 'المدينة',
   companyEmailLabel: 'البريد الإلكتروني للشركة',
   companyPhoneLabel: 'رقم هاتف الشركة',

@@ -6,6 +6,7 @@ import { useJobSearch } from '../api/publicJobs.queries'
 import type { EmploymentTypeCode } from '../types/publicJobs.types'
 import { useJobCategories } from '@/features/job-categories'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 import { CommercialAdSlot } from '@/features/commercial-ads'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -26,6 +27,7 @@ export default function JobListPage() {
   // /jobs?category=... or /jobs?city=...) — read once on mount, same as every other filter here.
   const [searchParams] = useSearchParams()
   const [keyword, setKeyword] = useState(searchParams.get('keyword') ?? '')
+  const [governorate, setGovernorate] = useState(searchParams.get('governorate') ?? '')
   const [city, setCity] = useState(searchParams.get('city') ?? '')
   const [category, setCategory] = useState(searchParams.get('category') ?? '')
   const [employerName, setEmployerName] = useState('')
@@ -40,9 +42,12 @@ export default function JobListPage() {
 
   const { data: categories } = useJobCategories()
   const { data: governorates } = useGovernorates()
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
 
   const { data, isLoading } = useJobSearch({
     keyword: debouncedKeyword.trim() || undefined,
+    governorate: governorate || undefined,
     city: city || undefined,
     category: category || undefined,
     employerName: debouncedEmployerName.trim() || undefined,
@@ -73,20 +78,38 @@ export default function JobListPage() {
             startIcon={<SearchIcon />}
             className="border-brand/30 bg-brand-soft/40 focus:border-brand"
           />
-          {/* Governorates come from the real Governorates table (api/governorates), not free
-           *  text — a dropdown is the only way to keep the value matchable. */}
+          {/* Governorates come from the real Governorates table (api/governorates), the city
+           *  select cascades on it from the real Cities table (api/cities) — confirmed 2026-12-02:
+           *  previously "city" here was (confusingly) populated from the governorate list itself. */}
+          <Select
+            label={t('governoratePlaceholder')}
+            value={governorate}
+            onChange={(e) => {
+              setGovernorate(e.target.value)
+              setCity('')
+              setPageIndex(0)
+            }}
+          >
+            <option value="">{t('governorateAll')}</option>
+            {(governorates ?? []).map((g) => (
+              <option key={g.id} value={g.name}>
+                {g.name}
+              </option>
+            ))}
+          </Select>
           <Select
             label={t('cityPlaceholder')}
             value={city}
+            disabled={!selectedGovernorateId}
             onChange={(e) => {
               setCity(e.target.value)
               setPageIndex(0)
             }}
           >
             <option value="">{t('cityAll')}</option>
-            {(governorates ?? []).map((g) => (
-              <option key={g.id} value={g.name}>
-                {g.name}
+            {(cities ?? []).map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
               </option>
             ))}
           </Select>

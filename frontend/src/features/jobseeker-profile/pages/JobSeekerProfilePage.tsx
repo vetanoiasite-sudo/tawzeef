@@ -57,6 +57,7 @@ export default function JobSeekerProfilePage() {
       {
         email: values.email || undefined,
         address: values.address || undefined,
+        governorate: values.governorate || undefined,
         city: values.city || undefined,
         dateOfBirth: values.dateOfBirth || undefined,
         education: values.education || undefined,
@@ -64,6 +65,14 @@ export default function JobSeekerProfilePage() {
         skills: values.skills || undefined,
         careerSummary: values.careerSummary || undefined,
         jobTitle: values.jobTitle || undefined,
+        socialStatus: values.socialStatus || undefined,
+        conscriptionStatus: values.conscriptionStatus || undefined,
+        conscriptionServiceRating: values.conscriptionServiceRating || undefined,
+        conscriptionExemptionReason: values.conscriptionExemptionReason || undefined,
+        hasComputerSkills: values.hasComputerSkills,
+        computerSkillsDetail: values.computerSkillsDetail || undefined,
+        careerLevel: values.careerLevel || undefined,
+        detailedCareerLevel: values.detailedCareerLevel || undefined,
       },
       {
         onSuccess: () => {

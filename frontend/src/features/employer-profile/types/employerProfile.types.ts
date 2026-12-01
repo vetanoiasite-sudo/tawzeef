@@ -39,6 +39,7 @@ export type EmployerProfile = {
   displayName: string
   businessActivity: string | null
   address: string | null
+  governorate: string | null
   city: string | null
   companyEmail: string | null
   companyPhone: string | null
@@ -57,6 +58,7 @@ export type SubmitEmployerOfficesPayload = {
 export type UpdateEmployerProfilePayload = {
   businessActivity?: string
   address?: string
+  governorate?: string
   city?: string
   companyEmail?: string
   companyPhone?: string

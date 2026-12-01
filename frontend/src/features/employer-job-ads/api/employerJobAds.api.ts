@@ -21,11 +21,15 @@ function toRequestDto(values: JobAdFormValues) {
     address: values.address || null,
     category: values.category || null,
     suggestedCategoryId: values.suggestedCategoryId || null,
+    governorate: values.governorate || null,
     city: values.city || null,
     employmentType: values.employmentType || null,
     salaryMin: values.salaryMin === '' ? null : values.salaryMin,
     salaryMax: values.salaryMax === '' ? null : values.salaryMax,
     vacancyCount: values.vacancyCount,
+    requiredCareerLevel: values.requiredCareerLevel || null,
+    requiredDetailedCareerLevel: values.requiredDetailedCareerLevel || null,
+    requiredComputerSkills: values.requiredComputerSkills,
   }
 }
 

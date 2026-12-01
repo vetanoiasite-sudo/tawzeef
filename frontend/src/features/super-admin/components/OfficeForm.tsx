@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 import type { CreateOfficePayload, Office, UpdateOfficePayload } from '../types/superAdmin.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -28,7 +29,10 @@ export function OfficeForm({
   const [arName, setArName] = useState(office?.arName ?? '')
   const [code, setCode] = useState(office?.code ?? '')
   const [address, setAddress] = useState(office?.address ?? '')
+  const [governorate, setGovernorate] = useState(office?.governorate ?? '')
   const [city, setCity] = useState(office?.city ?? '')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
   const [phone, setPhone] = useState(office?.phone ?? '')
   const [email, setEmail] = useState(office?.email ?? '')
 
@@ -38,6 +42,7 @@ export function OfficeForm({
       name: name.trim(),
       arName: arName.trim() || undefined,
       address: address.trim() || undefined,
+      governorate: governorate || undefined,
       city: city || undefined,
       phone: phone.trim() || undefined,
       email: email.trim() || undefined,
@@ -81,10 +86,13 @@ export function OfficeForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
-            id="officeCity"
-            label={t('cityLabel')}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
+            id="officeGovernorate"
+            label={t('governorateLabel')}
+            value={governorate}
+            onChange={(e) => {
+              setGovernorate(e.target.value)
+              setCity('')
+            }}
           >
             <option value="">—</option>
             {(governorates ?? []).map((g) => (
@@ -93,14 +101,29 @@ export function OfficeForm({
               </option>
             ))}
           </Select>
-          <TextInput
-            id="officePhone"
-            type="tel"
-            label={t('phoneLabel')}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+          <Select
+            id="officeCity"
+            label={t('cityLabel')}
+            value={city}
+            disabled={!selectedGovernorateId}
+            onChange={(e) => setCity(e.target.value)}
+          >
+            <option value="">—</option>
+            {(cities ?? []).map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
         </div>
+
+        <TextInput
+          id="officePhone"
+          type="tel"
+          label={t('phoneLabel')}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
 
         <TextInput
           id="officeEmail"

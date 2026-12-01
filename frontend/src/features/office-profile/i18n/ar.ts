@@ -12,6 +12,7 @@ export const officeProfileAr = {
   },
   nameLabel: 'اسم المكتب (بالإنجليزية)',
   arNameLabel: 'اسم المكتب',
+  governorateLabel: 'المحافظة',
   cityLabel: 'المدينة',
   addressLabel: 'العنوان',
   phoneLabel: 'رقم الهاتف',

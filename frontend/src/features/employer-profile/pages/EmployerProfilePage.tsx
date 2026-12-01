@@ -52,6 +52,7 @@ export default function EmployerProfilePage() {
       {
         businessActivity: values.businessActivity || undefined,
         address: values.address || undefined,
+        governorate: values.governorate || undefined,
         city: values.city || undefined,
         companyEmail: values.companyEmail || undefined,
         companyPhone: values.companyPhone || undefined,

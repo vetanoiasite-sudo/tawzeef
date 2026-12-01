@@ -50,6 +50,7 @@ export const officeEmployerReviewAr = {
   resumeCooperation: 'استئناف التعاون',
   emailLabel: 'البريد الإلكتروني',
   addressLabel: 'العنوان',
+  governorateLabel: 'المحافظة',
   cityLabel: 'المدينة',
   phoneLabel: 'رقم الهاتف',
   representativeLabel: 'ممثل الشركة',

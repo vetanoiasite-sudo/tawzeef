@@ -34,7 +34,7 @@ export default function HomePage() {
 function HeroSearch() {
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState('')
-  const [city, setCity] = useState('')
+  const [governorate, setGovernorate] = useState('')
 
   // Read the total open-jobs count for the hero "X open jobs" badge.
   const countQuery = useJobSearch({ pageIndex: 0, pageSize: 1 })
@@ -44,7 +44,11 @@ function HeroSearch() {
     e.preventDefault()
     const params = new URLSearchParams()
     if (keyword.trim()) params.set('keyword', keyword.trim())
-    if (city.trim()) params.set('city', city.trim())
+    // Confirmed 2026-12-02: this hero field is governorate-level (placeholder/aria-label say
+    // "المحافظة"), same fix as everywhere else "city" was actually sourced from the governorate
+    // list — must go to /jobs as `governorate`, not `city` (JobAdvertisement.City now holds a
+    // real city name, so a governorate value would no longer match it).
+    if (governorate.trim()) params.set('governorate', governorate.trim())
     void navigate(`/jobs${params.toString() ? `?${params.toString()}` : ''}`)
   }
 
@@ -98,7 +102,7 @@ function HeroSearch() {
             />
           </div>
 
-          <CityAutocomplete value={city} onChange={setCity} />
+          <GovernorateAutocomplete value={governorate} onChange={setGovernorate} />
 
           {/* Open-jobs count lives inside the bar, between the city field and the
            *  submit button — like the Wuzzuf-style "X Open Jobs" badge. */}
@@ -140,10 +144,10 @@ function ChevronDownIcon() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* City autocomplete — type-ahead picker for the hero search                  */
+/* Governorate autocomplete — type-ahead picker for the hero search           */
 /* -------------------------------------------------------------------------- */
 
-function CityAutocomplete({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function GovernorateAutocomplete({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)

@@ -100,6 +100,10 @@ export default function JobAdDetailPage() {
               <p className="text-text">{ad.officeName ?? '—'}</p>
             </div>
             <div>
+              <p className="text-text-muted">{t('governorateLabel')}</p>
+              <p className="text-text">{ad.governorate ?? '—'}</p>
+            </div>
+            <div>
               <p className="text-text-muted">{t('cityLabel')}</p>
               <p className="text-text">{ad.city ?? '—'}</p>
             </div>
@@ -111,6 +115,26 @@ export default function JobAdDetailPage() {
               <p className="text-text-muted">{t('vacancyCountLabel')}</p>
               <p className="text-text">{ad.vacancyCount}</p>
             </div>
+            {ad.requiredCareerLevel && (
+              <div>
+                <p className="text-text-muted">{t('requiredCareerLevelLabel')}</p>
+                <p className="text-text">{t(`requiredCareerLevel.${ad.requiredCareerLevel}`)}</p>
+              </div>
+            )}
+            {ad.requiredDetailedCareerLevel && (
+              <div>
+                <p className="text-text-muted">{t('requiredDetailedCareerLevelLabel')}</p>
+                <p className="text-text">
+                  {t(`requiredDetailedCareerLevel.${ad.requiredDetailedCareerLevel}`)}
+                </p>
+              </div>
+            )}
+            {ad.requiredComputerSkills && (
+              <div>
+                <p className="text-text-muted">{t('requiredComputerSkillsLabel')}</p>
+                <p className="text-text">{t('yesLabel', { defaultValue: 'نعم' })}</p>
+              </div>
+            )}
           </section>
 
           {ad.status === 'Published' && !ad.payment && ad.officePaymentContactPhone && (

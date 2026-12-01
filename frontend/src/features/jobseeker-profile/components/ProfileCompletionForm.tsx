@@ -11,6 +11,7 @@ import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 
 export function ProfileCompletionForm({
   profile,
@@ -36,12 +37,14 @@ export function ProfileCompletionForm({
     setValue,
     getValues,
     reset,
+    watch,
     formState: { errors, isDirty },
   } = useForm<JobSeekerProfileFormValues>({
     resolver: zodResolver(jobSeekerProfileFormSchema),
     defaultValues: {
       email: profile.email ?? '',
       address: profile.address ?? '',
+      governorate: profile.governorate ?? '',
       city: profile.city ?? '',
       dateOfBirth: profile.dateOfBirth ?? '',
       education: profile.education ?? '',
@@ -49,8 +52,33 @@ export function ProfileCompletionForm({
       skills: profile.skills ?? '',
       careerSummary: profile.careerSummary ?? '',
       jobTitle: profile.jobTitle ?? '',
+      socialStatus: profile.socialStatus ?? '',
+      conscriptionStatus: profile.conscriptionStatus ?? '',
+      conscriptionServiceRating: profile.conscriptionServiceRating ?? '',
+      conscriptionExemptionReason: profile.conscriptionExemptionReason ?? '',
+      hasComputerSkills: profile.hasComputerSkills,
+      computerSkillsDetail: profile.computerSkillsDetail ?? '',
+      careerLevel: profile.careerLevel ?? '',
+      detailedCareerLevel: profile.detailedCareerLevel ?? '',
     },
   })
+
+  const conscriptionStatus = watch('conscriptionStatus')
+  const hasComputerSkills = watch('hasComputerSkills')
+
+  // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
+  // was (confusingly) populated from the governorate list itself; now it's a real city/markaz list
+  // scoped to whichever governorate is selected (shared/features/cities).
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      previousGovernorateNameRef.current = governorateName
+      setValue('city', '', { shouldDirty: true })
+    }
+  }, [governorateName, setValue])
 
   const [suggestedFields, setSuggestedFields] = useState<Set<'jobTitle' | 'yearsOfExperience'>>(new Set())
 
@@ -95,15 +123,30 @@ export function ProfileCompletionForm({
         />
 
         <Select
-          id="city"
-          label={t('jobSeekerProfile:cityLabel')}
-          error={errors.city ? t(errors.city.message ?? '') : undefined}
-          {...register('city')}
+          id="governorate"
+          label={t('jobSeekerProfile:governorateLabel')}
+          error={errors.governorate ? t(errors.governorate.message ?? '') : undefined}
+          {...register('governorate')}
         >
           <option value="">—</option>
           {(governorates ?? []).map((g) => (
             <option key={g.id} value={g.name}>
               {g.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="city"
+          label={t('jobSeekerProfile:cityLabel')}
+          error={errors.city ? t(errors.city.message ?? '') : undefined}
+          disabled={!selectedGovernorateId}
+          {...register('city')}
+        >
+          <option value="">—</option>
+          {(cities ?? []).map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
             </option>
           ))}
         </Select>
@@ -197,6 +240,130 @@ export function ProfileCompletionForm({
             error={errors.careerSummary ? t(errors.careerSummary.message ?? '') : undefined}
             {...register('careerSummary')}
           />
+        </div>
+
+        <Select
+          id="socialStatus"
+          label={t('jobSeekerProfile:socialStatusLabel')}
+          error={errors.socialStatus ? t(errors.socialStatus.message ?? '') : undefined}
+          {...register('socialStatus')}
+        >
+          <option value="">—</option>
+          {(['Single', 'Married', 'MarriedWithDependents'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerProfile:socialStatus.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="careerLevel"
+          label={t('jobSeekerProfile:careerLevelLabel')}
+          error={errors.careerLevel ? t(errors.careerLevel.message ?? '') : undefined}
+          {...register('careerLevel')}
+        >
+          <option value="">—</option>
+          {(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerProfile:careerLevel.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        <div className="sm:col-span-2">
+          <Select
+            id="detailedCareerLevel"
+            label={t('jobSeekerProfile:detailedCareerLevelLabel')}
+            helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
+            error={errors.detailedCareerLevel ? t(errors.detailedCareerLevel.message ?? '') : undefined}
+            {...register('detailedCareerLevel')}
+          >
+            <option value="">—</option>
+            {(
+              [
+                'Intern',
+                'Junior',
+                'MidLevel',
+                'Senior',
+                'TeamLead',
+                'SectionHead',
+                'Manager',
+                'Consultant',
+              ] as const
+            ).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:detailedCareerLevel.${v}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div>
+          <Select
+            id="conscriptionStatus"
+            label={t('jobSeekerProfile:conscriptionStatusLabel')}
+            error={errors.conscriptionStatus ? t(errors.conscriptionStatus.message ?? '') : undefined}
+            {...register('conscriptionStatus')}
+          >
+            <option value="">—</option>
+            {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        {conscriptionStatus === 'Completed' && (
+          <Select
+            id="conscriptionServiceRating"
+            label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
+            error={
+              errors.conscriptionServiceRating
+                ? t(errors.conscriptionServiceRating.message ?? '')
+                : undefined
+            }
+            {...register('conscriptionServiceRating')}
+          >
+            <option value="">—</option>
+            {(['Acceptable', 'Good', 'VeryGood', 'Excellent'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:conscriptionServiceRating.${v}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+
+        {conscriptionStatus === 'Exempted' && (
+          <TextInput
+            id="conscriptionExemptionReason"
+            type="text"
+            label={t('jobSeekerProfile:conscriptionExemptionReasonLabel')}
+            error={
+              errors.conscriptionExemptionReason
+                ? t(errors.conscriptionExemptionReason.message ?? '')
+                : undefined
+            }
+            {...register('conscriptionExemptionReason')}
+          />
+        )}
+
+        <div className="sm:col-span-2 flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-text">
+            <input type="checkbox" className="size-4 accent-primary" {...register('hasComputerSkills')} />
+            {t('jobSeekerProfile:hasComputerSkillsLabel')}
+          </label>
+          {hasComputerSkills && (
+            <TextInput
+              id="computerSkillsDetail"
+              type="text"
+              label={t('jobSeekerProfile:computerSkillsDetailLabel')}
+              error={
+                errors.computerSkillsDetail ? t(errors.computerSkillsDetail.message ?? '') : undefined
+              }
+              {...register('computerSkillsDetail')}
+            />
+          )}
         </div>
       </div>
 

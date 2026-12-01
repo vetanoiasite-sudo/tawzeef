@@ -11,6 +11,7 @@ import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 
 export function EmployerProfileCompletionForm({
   profile,
@@ -30,6 +31,8 @@ export function EmployerProfileCompletionForm({
     handleSubmit,
     getValues,
     reset,
+    watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<EmployerProfileFormValues>({
     resolver: zodResolver(employerProfileFormSchema),
@@ -39,6 +42,7 @@ export function EmployerProfileCompletionForm({
     defaultValues: {
       businessActivity: profile.businessActivity ?? '',
       address: profile.address ?? '',
+      governorate: profile.governorate ?? '',
       city: profile.city ?? '',
       companyEmail: profile.companyEmail ?? '',
       companyPhone: profile.companyPhone ?? '',
@@ -46,6 +50,19 @@ export function EmployerProfileCompletionForm({
       representativeRole: profile.representativeRole ?? '',
     },
   })
+
+  // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
+  // was (confusingly) populated from the governorate list itself.
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      previousGovernorateNameRef.current = governorateName
+      setValue('city', '', { shouldDirty: true })
+    }
+  }, [governorateName, setValue])
 
   // Re-baseline the form once a save actually lands, so the Save button goes back to disabled
   // until the next real edit — isSubmitting going true→false with no error is the only signal
@@ -88,15 +105,30 @@ export function EmployerProfileCompletionForm({
         </div>
 
         <Select
-          id="city"
-          label={t('employerProfile:cityLabel')}
-          error={errors.city ? t(errors.city.message ?? '') : undefined}
-          {...register('city')}
+          id="governorate"
+          label={t('employerProfile:governorateLabel')}
+          error={errors.governorate ? t(errors.governorate.message ?? '') : undefined}
+          {...register('governorate')}
         >
           <option value="">—</option>
           {(governorates ?? []).map((g) => (
             <option key={g.id} value={g.name}>
               {g.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="city"
+          label={t('employerProfile:cityLabel')}
+          error={errors.city ? t(errors.city.message ?? '') : undefined}
+          disabled={!selectedGovernorateId}
+          {...register('city')}
+        >
+          <option value="">—</option>
+          {(cities ?? []).map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
             </option>
           ))}
         </Select>

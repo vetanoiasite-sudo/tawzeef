@@ -8,7 +8,10 @@ import {
 } from '../schemas/officeProfile.schema'
 import type { OfficeProfile } from '../types/officeProfile.types'
 import { TextInput } from '@/shared/ui/TextInput'
+import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
+import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
 
 export function OfficeProfileCompletionForm({
   office,
@@ -22,11 +25,14 @@ export function OfficeProfileCompletionForm({
   onSubmit: (values: OfficeProfileFormValues) => void
 }) {
   const { t } = useTranslation(['officeProfile', 'validation'])
+  const { data: governorates } = useGovernorates()
   const {
     register,
     handleSubmit,
     getValues,
     reset,
+    watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<OfficeProfileFormValues>({
     resolver: zodResolver(officeProfileFormSchema),
@@ -36,12 +42,26 @@ export function OfficeProfileCompletionForm({
       name: office.name,
       arName: office.arName ?? '',
       address: office.address ?? '',
+      governorate: office.governorate ?? '',
       city: office.city ?? '',
       phone: office.phone ?? '',
       email: office.email ?? '',
       paymentContactPhone: office.paymentContactPhone ?? '',
     },
   })
+
+  // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
+  // was (confusingly) populated from the governorate list itself.
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      previousGovernorateNameRef.current = governorateName
+      setValue('city', '', { shouldDirty: true })
+    }
+  }, [governorateName, setValue])
 
   // Save button disabled until a real edit happens, then re-disabled once the save lands
   // (2026-11-25 product decision, applied project-wide to every profile edit form).
@@ -72,13 +92,34 @@ export function OfficeProfileCompletionForm({
           {...register('arName')}
         />
 
-        <TextInput
+        <Select
+          id="governorate"
+          label={t('officeProfile:governorateLabel')}
+          error={errors.governorate ? t(errors.governorate.message ?? '') : undefined}
+          {...register('governorate')}
+        >
+          <option value="">—</option>
+          {(governorates ?? []).map((g) => (
+            <option key={g.id} value={g.name}>
+              {g.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
           id="city"
-          type="text"
           label={t('officeProfile:cityLabel')}
           error={errors.city ? t(errors.city.message ?? '') : undefined}
+          disabled={!selectedGovernorateId}
           {...register('city')}
-        />
+        >
+          <option value="">—</option>
+          {(cities ?? []).map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
 
         <TextInput
           id="phone"

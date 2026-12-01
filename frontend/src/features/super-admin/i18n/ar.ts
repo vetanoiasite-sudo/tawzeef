@@ -29,6 +29,7 @@ export const superAdminAr = {
   codeLabel: 'كود المكتب',
   codeHelp: 'لا يمكن تعديل الكود بعد إنشاء المكتب',
   addressLabel: 'العنوان',
+  governorateLabel: 'المحافظة',
   cityLabel: 'المدينة',
   phoneLabel: 'رقم الهاتف',
   emailLabel: 'البريد الإلكتروني',

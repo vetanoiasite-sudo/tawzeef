@@ -58,6 +58,11 @@ export default function JobDetailPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {job.governorate && (
+            <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
+              {job.governorate}
+            </span>
+          )}
           {job.city && (
             <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
               {job.city}
@@ -106,6 +111,26 @@ export default function JobDetailPage() {
               <p className="text-text">
                 {job.salaryMin ?? '—'} - {job.salaryMax ?? '—'}
               </p>
+            </div>
+          )}
+          {job.requiredCareerLevel && (
+            <div>
+              <p className="text-text-muted">{t('requiredCareerLevelLabel')}</p>
+              <p className="text-text">{t(`requiredCareerLevel.${job.requiredCareerLevel}`)}</p>
+            </div>
+          )}
+          {job.requiredDetailedCareerLevel && (
+            <div>
+              <p className="text-text-muted">{t('requiredDetailedCareerLevelLabel')}</p>
+              <p className="text-text">
+                {t(`requiredDetailedCareerLevel.${job.requiredDetailedCareerLevel}`)}
+              </p>
+            </div>
+          )}
+          {job.requiredComputerSkills && (
+            <div>
+              <p className="text-text-muted">{t('requiredComputerSkillsLabel')}</p>
+              <p className="text-text">{t('yesLabel')}</p>
             </div>
           )}
         </section>

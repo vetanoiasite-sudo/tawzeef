@@ -4,6 +4,7 @@ export const officeJobAdsReviewAr = {
   emptyQueue: 'لا توجد إعلانات',
   columnTitle: 'العنوان',
   columnEmployer: 'الشركة',
+  governorateLabel: 'المحافظة',
   columnCity: 'المدينة',
   columnStatus: 'الحالة',
   columnSubmittedAt: 'تاريخ الإرسال',

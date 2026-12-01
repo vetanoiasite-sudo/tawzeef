@@ -48,6 +48,7 @@ export type OfficeEmployerDetail = {
   displayName: string
   businessActivity: string | null
   address: string | null
+  governorate: string | null
   city: string | null
   companyEmail: string | null
   companyPhone: string | null
@@ -63,6 +64,7 @@ export type OfficeEmployerDetail = {
 export type UpdateEmployerPayload = {
   businessActivity?: string
   address?: string
+  governorate?: string
   city?: string
   companyEmail?: string
   companyPhone?: string

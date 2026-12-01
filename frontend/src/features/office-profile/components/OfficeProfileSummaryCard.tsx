@@ -19,6 +19,7 @@ export function OfficeProfileSummaryCard({
   const { t } = useTranslation('officeProfile')
 
   const infoRows: { label: string; value: string | null }[] = [
+    { label: t('governorateLabel'), value: office.governorate },
     { label: t('cityLabel'), value: office.city },
     { label: t('addressLabel'), value: office.address },
     { label: t('phoneLabel'), value: office.phone },
