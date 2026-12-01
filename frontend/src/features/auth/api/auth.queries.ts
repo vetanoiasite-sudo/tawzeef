@@ -33,6 +33,10 @@ export function useRegisterEmployer() {
   return useMutation({ mutationFn: authApi.registerEmployer })
 }
 
+export function useRegisterAdvertiser() {
+  return useMutation({ mutationFn: authApi.registerAdvertiser })
+}
+
 export function useAcceptStaffInvite() {
   return useMutation({ mutationFn: authApi.acceptStaffInvite })
 }

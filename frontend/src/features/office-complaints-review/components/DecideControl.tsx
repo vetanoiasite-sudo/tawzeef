@@ -60,6 +60,8 @@ export function DecideControl({
             <Button
               variant="danger"
               disabled={isSubmitting || !reason.trim()}
+              loading={isSubmitting}
+              loadingText={decisionType === 'Suspend' ? 'جارِ الإيقاف...' : 'جارِ إعادة التفعيل...'}
               onClick={() => onDecide(decisionType, reason.trim())}
             >
               {decisionType === 'Suspend' ? t('decideSuspend') : t('decideReinstate')}

@@ -57,6 +57,8 @@ export function HiringFollowUpPanel({
         <Button
           variant="primary"
           disabled={markHired.isPending}
+          loading={markHired.isPending}
+          loadingText="جارِ الحفظ..."
           onClick={() => markHired.mutate(undefined)}
           className="self-start"
         >
@@ -140,6 +142,8 @@ export function HiringFollowUpPanel({
             <Button
               variant="primary"
               disabled={complete.isPending}
+              loading={complete.isPending}
+              loadingText="جارِ الحفظ..."
               onClick={() =>
                 complete.mutate({ stillEmployed, employerSatisfied, jobSeekerSatisfied, notes })
               }

@@ -8,4 +8,5 @@ export const employerJobAdsKeys = {
     [...employerJobAdsKeys.all, 'applicants', adId, filter] as const,
   applicantProfile: (applicationId: string) =>
     [...employerJobAdsKeys.all, 'applicantProfile', applicationId] as const,
+  activePackages: (officeId: string) => [...employerJobAdsKeys.all, 'activePackages', officeId] as const,
 }

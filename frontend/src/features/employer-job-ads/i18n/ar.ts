@@ -26,6 +26,9 @@ export const employerJobAdsAr = {
   editAction: 'تعديل',
   cancelAction: 'إلغاء',
   backToList: 'عودة للإعلانات',
+  packageLabel: 'الباقة',
+  packagePriceSuffix: '/ {{days}} يوم',
+  noActivePackages: 'المكتب ده لسه معندوش باقات إعلانات وظيفية متاحة.',
   titleLabel: 'عنوان الوظيفة',
   descriptionLabel: 'الوصف',
   categoryLabel: 'التخصص المقترح (هيتأكد منه المكتب)',
@@ -51,6 +54,10 @@ export const employerJobAdsAr = {
   closeConfirm: 'هل تريد إغلاق هذا الإعلان؟',
   renewAction: 'تجديد الإعلان',
   renewSuccess: 'تم إنشاء إعلان جديد كمسودة',
+  // Confirmed 2026-12-01: shown on a Published, not-yet-paid ad when the office has set a
+  // payment-contact number — mirrors the approval notification's own wording.
+  paymentDueBannerTitle: 'برجاء سداد مستحقات الإعلان',
+  paymentDueBannerBody: 'للتواصل: {{phone}}',
   paymentSection: 'بيانات السداد',
   paymentAmount: 'المبلغ',
   paymentStatus: 'حالة السداد',

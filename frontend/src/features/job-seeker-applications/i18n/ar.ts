@@ -21,4 +21,10 @@ export const jobSeekerApplicationsAr = {
   applySuccess: 'تم تقديم طلبك بنجاح',
   alreadyApplied: 'لقد تقدمت لهذه الوظيفة من قبل',
   viewApplication: 'عرض طلبي',
+
+  // Application detail page — confirmed 2026-12-02 (real complaint): clicking an application
+  // used to go straight to the public job ad page, losing all application-specific context.
+  backToList: 'عودة لطلباتي',
+  notFound: 'طلب التقديم ده مش موجود.',
+  viewJobAd: 'عرض إعلان الوظيفة',
 }

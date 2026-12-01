@@ -28,6 +28,7 @@ export const publicJobsAr = {
   notFound: 'هذه الوظيفة غير متاحة حاليًا',
   applyAction: 'تقديم على الوظيفة',
   applySuccess: 'تم تقديم طلبك بنجاح',
+  alreadyAppliedAction: 'تم التقديم — عرض طلبك',
   loginToApply: 'سجّل دخولك كباحث عن عمل للتقديم على هذه الوظيفة',
   mustBeApprovedToApply: 'يجب أن يكون ملفك الشخصي معتمدًا من المكتب قبل التقديم',
 }

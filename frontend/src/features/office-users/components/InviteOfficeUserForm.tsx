@@ -79,6 +79,8 @@ export function InviteOfficeUserForm({
             type="submit"
             variant="primary"
             disabled={isSubmitting || !fullName.trim() || !email.trim()}
+            loading={isSubmitting}
+            loadingText="جارِ الإرسال..."
           >
             {t('send')}
           </Button>

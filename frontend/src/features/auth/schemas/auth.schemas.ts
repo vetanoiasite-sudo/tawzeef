@@ -88,6 +88,28 @@ export const employerDetailsSchema = z
   })
 export type EmployerDetailsFormValues = z.infer<typeof employerDetailsSchema>
 
+// Advertiser registration — no LegalName (not a company-vetting flow, just an identity + optional
+// representative), otherwise mirrors employerDetailsSchema exactly (same office-choice reasoning).
+export const advertiserDetailsSchema = z
+  .object({
+    displayName: z.string().trim().min(2, 'validation:required').max(250, 'validation:tooLong'),
+    representativeName: z.string().trim().max(200, 'validation:tooLong').optional(),
+    mobileNumber: phoneSchema,
+    password: z.string().min(8, 'validation:passwordTooShort'),
+    confirmPassword: z.string().min(1, 'validation:required'),
+    officeIds: z.array(z.string()),
+    allOffices: z.boolean(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'validation:passwordMismatch',
+    path: ['confirmPassword'],
+  })
+  .refine((v) => v.allOffices || v.officeIds.length > 0, {
+    message: 'validation:required',
+    path: ['officeIds'],
+  })
+export type AdvertiserDetailsFormValues = z.infer<typeof advertiserDetailsSchema>
+
 export const acceptInvitePasswordSchema = z.object({
   password: z.string().min(8, 'validation:passwordTooShort'),
 })

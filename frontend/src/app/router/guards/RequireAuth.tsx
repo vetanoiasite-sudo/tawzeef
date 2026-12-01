@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAccess } from '@/shared/auth/useAccess'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAccess()
-  const location = useLocation()
 
+  // Confirmed 2026-11-30: login always lands on the role's own first screen (LoginPage.tsx), never
+  // back on whatever page triggered this redirect — so there's no point carrying one.
   if (!isAuthenticated) {
-    // Same-origin relative path only (PROJECT_ARCHITECTURE_FRONTEND.md §13.1) — location.pathname
-    // + search is always relative, never an absolute/external URL.
-    const redirect = encodeURIComponent(`${location.pathname}${location.search}`)
-    return <Navigate to={`/login?redirect=${redirect}`} replace />
+    return <Navigate to="/login" replace />
   }
 
   return children

@@ -19,6 +19,16 @@ export function useMyJobAdDetail(id: string) {
   })
 }
 
+/** The create/edit-ad form's package picker — active packages for whichever office the employer
+ * currently has selected. */
+export function useActiveJobAdPackages(officeId: string) {
+  return useQuery({
+    queryKey: employerJobAdsKeys.activePackages(officeId),
+    queryFn: () => employerJobAdsApi.listActivePackagesForOffice(officeId),
+    enabled: officeId.length > 0,
+  })
+}
+
 export function useCreateJobAd() {
   const queryClient = useQueryClient()
   return useMutation({

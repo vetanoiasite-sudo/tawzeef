@@ -2,13 +2,14 @@ import clsx from 'clsx'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { NotificationBell } from '@/features/notifications'
+import { NewActivityPopup, NotificationBell } from '@/features/notifications'
 import { usePublicOffices } from '@/features/auth/api/auth.queries'
 import { useMyJobSeekerProfile } from '@/features/jobseeker-profile/api/jobSeekerProfile.queries'
 import { jobSeekerProfileApi } from '@/features/jobseeker-profile/api/jobSeekerProfile.api'
 import { useMyEmployerProfile } from '@/features/employer-profile/api/employerProfile.queries'
 import { useMyOfficeUserProfile, officeUserProfileApi } from '@/features/office-user-profile'
 import { useAccess } from '@/shared/auth/useAccess'
+import { roleLandingPath } from '@/shared/auth/roleLandingPath'
 import { useSessionStore, type SessionUser } from '@/shared/auth/sessionStore'
 import { useScrolled } from '@/shared/hooks/useScrolled'
 import { env } from '@/shared/config/env'
@@ -18,6 +19,7 @@ import { TawzeefLogo } from '@/shared/ui/TawzeefLogo'
 const ROLE_LABELS: Record<string, string> = {
   JobSeeker: 'باحث عن عمل',
   Employer: 'صاحب عمل',
+  Advertiser: 'معلن',
   OfficeAdmin: 'مدير مكتب',
   OfficeStaff: 'موظف مكتب',
   SuperAdmin: 'سوبر أدمن',
@@ -25,7 +27,13 @@ const ROLE_LABELS: Record<string, string> = {
 
 // Auth screens are full-canvas (own headline, hero, chrome) — the app header
 // would compete with them, so we skip it on these routes.
-const BARE_ROUTES = ['/login', '/register/job-seeker', '/register/employer', '/accept-invite']
+const BARE_ROUTES = [
+  '/login',
+  '/register/job-seeker',
+  '/register/employer',
+  '/register/advertiser',
+  '/accept-invite',
+]
 
 // Routes whose top section is a dark hero image — the header starts transparent
 // over the image and solidifies once the user scrolls past it.
@@ -68,26 +76,35 @@ function AppLayoutChrome() {
     'officeAccounts',
     'officeEmployedJobSeekers',
     'officeUserProfile',
+    'advertiserDashboard',
+    'officeCommercialAdsReview',
+    'officeCommercialAdPackages',
   ])
   const { isAuthenticated, hasPermission } = useAccess()
   const user = useSessionStore((s) => s.user)
   const location = useLocation()
+  // Confirmed 2026-12-01 (real bug reported): the logo used to always go to "/" (the public
+  // homepage), even for a signed-in member — jarring since it reads as "logged out" when it
+  // hasn't. Mirrors the post-login redirect (roleLandingPath, also used by LoginPage.tsx) so the
+  // logo always means "my own home screen", for every role.
+  const homeLink = user ? roleLandingPath(user.role) : '/'
 
   // Confirmed 2026-11-24 (real bug): clearSession alone left the user on whatever protected page
   // they were viewing; RequireAuth then redirected to /login?redirect=<that-same-page>, so logging
   // in again — even with a completely different account/role — landed back on the previous
   // account's page.
   //
-  // Neither a plain clearSession() nor clearSession() + SPA navigate('/') actually fixes this
-  // (confirmed by live testing, not just reasoning): calling clearSession() flips isAuthenticated
-  // synchronously, while a client-side navigate — even with replace: true — does not commit the
-  // new location synchronously, so RequireAuth still renders against the OLD location first and
-  // wins with its own /login?redirect=<old page>, reproducing the bug even with navigate('/') in
-  // the handler. A hard redirect with NO clearSession() call sidesteps the whole race: the token
-  // only lives in memory (sessionStore, never localStorage), so the full page unload this triggers
-  // wipes it on its own — nothing flips isAuthenticated while the old page (and its RequireAuth)
-  // is still mounted, so there's no stale instance left to redirect anywhere.
+  // A plain clearSession() + SPA navigate('/') doesn't fix this (confirmed by live testing, not
+  // just reasoning): calling clearSession() flips isAuthenticated synchronously, while a
+  // client-side navigate — even with replace: true — does not commit the new location
+  // synchronously, so RequireAuth still renders against the OLD location first and wins with its
+  // own /login?redirect=<old page>, reproducing the bug even with navigate('/') in the handler. A
+  // hard redirect sidesteps that race (it never goes through RequireAuth/React Router at all), so
+  // it's kept — but clearSession() must still run first now: the session persists to localStorage
+  // (confirmed 2026-12-01, sessionStore.ts's own doc comment), so relying on the page unload alone
+  // to wipe it — as this used to — would silently leave the user logged in on their next visit.
   function handleLogout() {
+    useSessionStore.getState().clearSession()
     window.location.href = '/'
   }
   const scrolled = useScrolled(24)
@@ -139,6 +156,7 @@ function AppLayoutChrome() {
     // heading.
     const showWorkQueuesGroup =
       hasPermission('jobadvertisements.review') ||
+      hasPermission('commercialads.review') ||
       hasPermission('jobseekers.view') ||
       hasPermission('employers.view') ||
       (user?.role !== 'Employer' && user?.role !== 'JobSeeker' && hasPermission('hiringfollowupreports.view'))
@@ -153,6 +171,7 @@ function AppLayoutChrome() {
       hasPermission('banners.view') ||
       hasPermission('advertisementpayments.view') ||
       hasPermission('auditlogs.view') ||
+      hasPermission('commercialadpackages.manage') ||
       (user?.role === 'SuperAdmin' && hasPermission('platformsettings.view'))
     const showPersonalGroup = hasPermission('officeuserprofile.view')
 
@@ -166,6 +185,11 @@ function AppLayoutChrome() {
         {user?.role === 'Employer' && (
           <Link to="/employer/dashboard" className={linkClassName}>
             {t('employerProfile:dashboardNav')}
+          </Link>
+        )}
+        {user?.role === 'Advertiser' && (
+          <Link to="/advertiser/dashboard" className={linkClassName}>
+            {t('advertiserDashboard:dashboardNav')}
           </Link>
         )}
         {(user?.role === 'OfficeAdmin' || user?.role === 'OfficeStaff') && (
@@ -213,6 +237,11 @@ function AppLayoutChrome() {
         {hasPermission('jobadvertisements.review') && (
           <Link to="/office/job-advertisements" className={linkClassName}>
             {t('officeJobAdsReview:queueTitle')}
+          </Link>
+        )}
+        {hasPermission('commercialads.review') && (
+          <Link to="/office/commercial-ads" className={linkClassName}>
+            {t('officeCommercialAdsReview:queueTitle')}
           </Link>
         )}
         {hasPermission('jobseekers.view') && (
@@ -282,6 +311,11 @@ function AppLayoutChrome() {
             {t('officeBanners:pageTitle')}
           </Link>
         )}
+        {hasPermission('commercialadpackages.manage') && (
+          <Link to="/office/commercial-ad-packages" className={linkClassName}>
+            {t('officeCommercialAdPackages:pageTitle')}
+          </Link>
+        )}
         {hasPermission('advertisementpayments.view') && (
           <Link to="/office/accounts" className={linkClassName}>
             {t('officeAccounts:pageTitle')}
@@ -339,7 +373,7 @@ function AppLayoutChrome() {
           {/* Logo (start) · session controls + hamburger (end) — the nav link list itself
            *  always lives in the side drawer, never inline here (see drawerLinkClasses above). */}
           <div className="flex flex-1 items-center">
-            <Link to="/" className="shrink-0">
+            <Link to={homeLink} className="shrink-0">
               <TawzeefLogo
                 height={28}
                 color={overHero ? '#FFFFFF' : '#1A23C3'}
@@ -354,6 +388,7 @@ function AppLayoutChrome() {
             {/* Notification bell (when signed in) stays visible next to the toggle, on every
              *  screen size — the welcome text / logout combo moved into the drawer footer. */}
             {isAuthenticated && <NotificationBell />}
+            {isAuthenticated && <NewActivityPopup />}
 
             {/* The drawer itself only exists for a signed-in user (see renderNavLinks' own
              *  comment) — an anonymous visitor gets just the logo and sign-in button above,
@@ -404,7 +439,7 @@ function AppLayoutChrome() {
             )}
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-border-primary px-4">
-              <Link to="/" className="shrink-0" onClick={() => setMenuOpen(false)}>
+              <Link to={homeLink} className="shrink-0" onClick={() => setMenuOpen(false)}>
                 <TawzeefLogo height={26} color="#1A23C3" accentColor="#FFE343" />
               </Link>
               <button

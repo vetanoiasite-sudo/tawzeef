@@ -71,6 +71,8 @@ export default function SuggestionDetailPage() {
             <Button
               variant="primary"
               disabled={respond.isPending || !officeNotes.trim()}
+              loading={respond.isPending}
+              loadingText="جارِ الإرسال..."
               onClick={() => respond.mutate(officeNotes.trim())}
               className="self-start"
             >

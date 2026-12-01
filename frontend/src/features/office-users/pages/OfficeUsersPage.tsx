@@ -10,6 +10,7 @@ import {
   useOfficeUsers,
   useUpdateOfficeUserPermissions,
 } from '../api/officeUser.queries'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -31,6 +32,7 @@ export default function OfficeUsersPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
+      <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
@@ -68,13 +70,17 @@ export default function OfficeUsersPage() {
             <OfficeUserRow
               key={user.membershipId}
               user={user}
-              isSavingPermissions={updatePermissions.isPending}
+              // Both mutations are shared across every row (confirmed 2026-12-02, same bug class
+              // as MyApplicationsPage's withdraw button) — scope to this row's own membership the
+              // same way `permissionsError` below already does, or acting on one user would show
+              // every other row as busy too.
+              isSavingPermissions={updatePermissions.isPending && updatePermissions.variables?.membershipId === user.membershipId}
               permissionsError={
                 updatePermissions.variables?.membershipId === user.membershipId
                   ? errorMessage(updatePermissions.error)
                   : undefined
               }
-              isRevoking={deactivateUser.isPending}
+              isRevoking={deactivateUser.isPending && deactivateUser.variables === user.membershipId}
               onSavePermissions={(permissionCodes) =>
                 updatePermissions.mutate(
                   { membershipId: user.membershipId, permissionCodes },

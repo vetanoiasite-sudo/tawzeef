@@ -66,6 +66,8 @@ export function InviteOfficeAdminForm({
             type="submit"
             variant="primary"
             disabled={isSubmitting || !fullName.trim() || !email.trim()}
+            loading={isSubmitting}
+            loadingText="جارِ الإرسال..."
           >
             {t('sendInviteAction')}
           </Button>

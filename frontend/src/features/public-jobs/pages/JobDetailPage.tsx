@@ -118,11 +118,19 @@ export default function JobDetailPage() {
 
         {!user && <p className="text-sm text-text-muted">{t('loginToApply')}</p>}
 
-        {user?.role === 'JobSeeker' && !apply.isSuccess && (
+        {user?.role === 'JobSeeker' && job.myApplicationId && (
+          <Link to={`/my-applications/${job.myApplicationId}`} className="self-start">
+            <Button variant="secondary">{t('alreadyAppliedAction')}</Button>
+          </Link>
+        )}
+
+        {user?.role === 'JobSeeker' && !job.myApplicationId && (
           <div className="flex flex-col gap-2">
             <Button
               variant="primary"
               disabled={apply.isPending}
+              loading={apply.isPending}
+              loadingText="جارِ التقديم..."
               onClick={() =>
                 apply.mutate(job.id, {
                   onSuccess: () => toast.success(t('applySuccess')),

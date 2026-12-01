@@ -93,7 +93,7 @@ export function CourseForm({
         {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting}>
+          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الحفظ...">
             {t('jobSeekerCourses:save')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

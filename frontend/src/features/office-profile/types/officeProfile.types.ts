@@ -9,6 +9,10 @@ export type OfficeProfile = {
   city: string | null
   phone: string | null
   email: string | null
+  /** A number specifically for ad-payment inquiries, separate from the general `phone` above
+   * (front desk vs. accounts) — shown to the employer/advertiser once their ad is approved and
+   * awaiting payment, both in the approval notification and on the ad's own detail page. */
+  paymentContactPhone: string | null
   status: 'Active' | 'Inactive'
   logoUrl: string | null
 }
@@ -20,4 +24,5 @@ export type UpdateOfficeProfilePayload = {
   city?: string
   phone?: string
   email?: string
+  paymentContactPhone?: string
 }

@@ -97,14 +97,21 @@ export default function SuperAdminOfficesPage() {
             <OfficeRow
               key={office.id}
               office={office}
-              isSaving={updateOffice.isPending}
+              // All three mutations are shared across every office row (confirmed 2026-12-02,
+              // same bug class as MyApplicationsPage's withdraw button) — scope each to this
+              // row's own office the same way `saveError`/`inviteError`/`isUploadingLogo` below
+              // already do, or acting on one office would show every other row as busy too.
+              isSaving={updateOffice.isPending && updateOffice.variables?.id === office.id}
               saveError={
                 updateOffice.variables?.id === office.id
                   ? errorMessage(updateOffice.error)
                   : undefined
               }
-              isTogglingStatus={activateOffice.isPending || deactivateOffice.isPending}
-              isInviting={inviteOfficeAdmin.isPending}
+              isTogglingStatus={
+                (activateOffice.isPending && activateOffice.variables === office.id) ||
+                (deactivateOffice.isPending && deactivateOffice.variables === office.id)
+              }
+              isInviting={inviteOfficeAdmin.isPending && inviteOfficeAdmin.variables?.officeId === office.id}
               inviteError={
                 inviteOfficeAdmin.variables?.officeId === office.id
                   ? errorMessage(inviteOfficeAdmin.error)

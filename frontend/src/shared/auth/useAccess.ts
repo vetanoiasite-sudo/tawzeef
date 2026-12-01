@@ -42,6 +42,14 @@ const EMPLOYER_OWN_PERMISSIONS = [
   'applicantevaluationreports.view',
 ]
 
+// Mirrors PermissionChecker's AdvertiserOwnPermissions.
+const ADVERTISER_OWN_PERMISSIONS = [
+  'commercialads.view',
+  'commercialads.create',
+  'commercialads.editown',
+  'commercialads.submit',
+]
+
 // Mirrors PermissionChecker's SharedOwnPermissions — granted to either a JobSeeker or an
 // Employer simply by holding that role.
 const SHARED_OWN_PERMISSIONS = [
@@ -66,8 +74,10 @@ export function useAccess() {
     if (user.role === 'JobSeeker' && JOB_SEEKER_OWN_PERMISSIONS.includes(permissionCode))
       return true
     if (user.role === 'Employer' && EMPLOYER_OWN_PERMISSIONS.includes(permissionCode)) return true
+    if (user.role === 'Advertiser' && ADVERTISER_OWN_PERMISSIONS.includes(permissionCode))
+      return true
     if (
-      (user.role === 'JobSeeker' || user.role === 'Employer') &&
+      (user.role === 'JobSeeker' || user.role === 'Employer' || user.role === 'Advertiser') &&
       SHARED_OWN_PERMISSIONS.includes(permissionCode)
     )
       return true

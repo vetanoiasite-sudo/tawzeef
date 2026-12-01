@@ -10,16 +10,16 @@ import { CompanyCard, useCooperatingCompanies } from '@/features/cooperating-com
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { Button } from '@/shared/ui/Button'
 import { Reveal } from '@/shared/ui/Reveal'
-import { BannerSlider } from '../components/BannerSlider'
+import { HomeAdCarousel } from '../components/HomeAdCarousel'
 
 export default function HomePage() {
   return (
     <div className="flex flex-col">
       <HeroSearch />
       <LatestJobs />
-      {/* Office-authored promotional banners — a plain in-page block between sections, never a
-       *  popup, so a visitor scrolling past it is never interrupted (renders nothing if empty). */}
-      <BannerSlider />
+      {/* Free office banners + paid commercial ads, merged into one rotating slider — never two
+       *  blocks stacked under each other (confirmed 2026-11-30). Renders nothing if both are empty. */}
+      <HomeAdCarousel />
       <BrowseByCooperatingCompanies />
       <BrowseByCategory />
       <JoinTawzeefCTA />

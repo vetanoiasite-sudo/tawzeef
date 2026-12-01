@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOfficeEmployedJobSeekers } from '../api/officeEmployedJobSeekers.queries'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -17,6 +18,7 @@ export default function OfficeEmployedJobSeekersPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
 
       {isLoading && <LoadingState />}

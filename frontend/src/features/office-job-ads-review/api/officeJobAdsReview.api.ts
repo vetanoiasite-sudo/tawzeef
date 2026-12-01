@@ -12,6 +12,7 @@ export const officeJobAdsReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
     httpClient.getPaged<OfficeJobAdListItem[]>('/api/office/job-advertisements', {
       status: filter.status,
+      awaitingPaymentOnly: filter.awaitingPaymentOnly,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),
@@ -40,17 +41,10 @@ export const officeJobAdsReviewApi = {
     httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/pause`),
   resume: (id: string) =>
     httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/resume`),
-  confirmPayment: ({
-    id,
-    jobAdvertisementPackageId,
-    file,
-  }: {
-    id: string
-    jobAdvertisementPackageId: string
-    file: File
-  }) => {
+  // Confirmed 2026-11-30: no package field anymore — the employer already picked one at
+  // ad-creation time, this just records the payment against it.
+  confirmPayment: ({ id, file }: { id: string; file: File }) => {
     const form = new FormData()
-    form.append('JobAdvertisementPackageId', jobAdvertisementPackageId)
     form.append('File', file)
     return httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/payment/confirm`, form)
   },

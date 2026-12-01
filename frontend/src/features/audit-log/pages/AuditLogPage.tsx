@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuditLog } from '../api/auditLog.queries'
 import type { AuditLogDecisionTypeCode, AuditLogTargetTypeCode } from '../types/auditLog.types'
 import { useAccess } from '@/shared/auth/useAccess'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -38,6 +39,7 @@ export default function AuditLogPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

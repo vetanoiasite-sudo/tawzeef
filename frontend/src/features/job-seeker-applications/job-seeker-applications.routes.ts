@@ -9,4 +9,9 @@ export const jobSeekerApplicationsRoutes: AppRouteDef[] = [
     access: { permission: 'jobapplications.viewown' },
     nav: { labelKey: 'jobSeekerApplications:pageTitle' },
   },
+  {
+    path: '/my-applications/:id',
+    Component: lazy(() => import('./pages/MyApplicationDetailPage')),
+    access: { permission: 'jobapplications.viewown' },
+  },
 ]

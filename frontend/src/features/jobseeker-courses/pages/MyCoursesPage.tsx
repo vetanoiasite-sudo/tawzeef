@@ -9,6 +9,7 @@ import {
   useMyCourses,
   useUploadCourseCertificate,
 } from '../api/jobSeekerCourse.queries'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -29,6 +30,7 @@ export default function MyCoursesPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
@@ -76,13 +78,17 @@ export default function MyCoursesPage() {
             <CourseCard
               key={course.id}
               course={course}
-              isUploadingCertificate={uploadCertificate.isPending}
+              // Each mutation is shared across every course card (confirmed 2026-12-02, same bug
+              // class as MyApplicationsPage's withdraw button) — scope to this card's own course
+              // the same way `certificateError` below already does, or acting on one course would
+              // show every other card as busy too.
+              isUploadingCertificate={uploadCertificate.isPending && uploadCertificate.variables?.id === course.id}
               certificateError={
                 uploadCertificate.variables?.id === course.id
                   ? errorMessage(uploadCertificate.error)
                   : undefined
               }
-              isDeleting={deleteCourse.isPending}
+              isDeleting={deleteCourse.isPending && deleteCourse.variables === course.id}
               onUploadCertificate={(file) => uploadCertificate.mutate({ id: course.id, file })}
               onDelete={() => {
                 if (window.confirm(t('deleteConfirm'))) deleteCourse.mutate(course.id)

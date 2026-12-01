@@ -1,0 +1,25 @@
+export const officeCommercialAdPackagesAr = {
+  pageTitle: 'باقات الإعلان التجاري',
+  pageSubtitle: 'حدد سعر ومدة كل باقة — الباقات دي خاصة بمكتبك بس، وكل مستوى بيفتح أماكن ظهور أكتر.',
+  emptyList: 'لا توجد باقات بعد.',
+  nameLabel: 'اسم الباقة',
+  priceLabel: 'السعر',
+  currencyLabel: 'العملة',
+  durationDaysLabel: 'مدة الظهور (أيام)',
+  days: 'يوم',
+  editAction: 'تعديل',
+  saveChanges: 'حفظ التعديلات',
+  saveSuccess: 'تم حفظ الباقة',
+  cancel: 'إلغاء',
+  activateAction: 'تفعيل',
+  deactivateAction: 'إيقاف',
+  status: {
+    active: 'مفعّلة',
+    inactive: 'متوقفة',
+  },
+  placement: {
+    JobsSection: 'قسم الإعلانات',
+    Homepage: 'الصفحة الرئيسية',
+    JobSeekerPages: 'صفحات الباحثين عن عمل',
+  },
+}

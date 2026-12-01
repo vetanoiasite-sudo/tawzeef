@@ -5,6 +5,7 @@ import { useAccess } from '@/shared/auth/useAccess'
 import { useReviewQueue as useJobSeekerReviewQueue } from '@/features/office-jobseeker-review/api/officeJobSeekerReview.queries'
 import { useReviewQueue as useEmployerReviewQueue } from '@/features/office-employer-review/api/officeEmployerReview.queries'
 import { useReviewQueue as useJobAdReviewQueue } from '@/features/office-job-ads-review/api/officeJobAdsReview.queries'
+import { useCommercialAdsReviewQueue } from '@/features/office-commercial-ads-review/api/officeCommercialAdsReview.queries'
 import { useComplaintQueue } from '@/features/office-complaints-review/api/officeComplaintReview.queries'
 import { useSuggestionQueue } from '@/features/office-suggestions-review/api/officeSuggestionsReview.queries'
 import { useDueFollowUps } from '@/features/interviews-and-reports/api/interviewsAndReports.queries'
@@ -37,6 +38,7 @@ export default function OfficeDashboardPage() {
   const canReviewJobSeekers = hasPermission('jobseekers.view')
   const canReviewEmployers = hasPermission('employers.view')
   const canReviewJobAds = hasPermission('jobadvertisements.review')
+  const canReviewCommercialAds = hasPermission('commercialads.review')
   const canReviewComplaints = hasPermission('complaints.view')
   const canReviewSuggestions = hasPermission('suggestions.view')
   const canViewFollowUps =
@@ -53,49 +55,73 @@ export default function OfficeDashboardPage() {
   // its result (filtered out of `tiles` below), so its request either never fires in practice
   // (React Query dedupes against the same queue page already cached from that feature's own list
   // page) or quietly 403s in the background with nothing rendered from it.
+  // Confirmed 2026-12-01: each queue-backed card now shows its TOTAL count as the big number
+  // (the category overall, e.g. "كل الشكاوي") with the awaiting-review count as a small
+  // notification-style badge on the icon (NotificationBell's own corner-badge pattern) — instead
+  // of the big number itself being just the pending count. One extra no-status-filter query per
+  // card (same hook, just omitting the status field) gets the total; the existing pending/new
+  // query becomes the badge.
+  const totalJobSeekers = useJobSeekerReviewQueue({ pageIndex: 0, pageSize: 1 })
   const pendingJobSeekers = useJobSeekerReviewQueue({
     reviewStatus: 'Submitted',
     pageIndex: 0,
     pageSize: 1,
   })
+  const totalEmployers = useEmployerReviewQueue({ pageIndex: 0, pageSize: 1 })
   const pendingEmployers = useEmployerReviewQueue({
     verificationStatus: 'Submitted',
     pageIndex: 0,
     pageSize: 1,
   })
+  const totalJobAds = useJobAdReviewQueue({ pageIndex: 0, pageSize: 1 })
   const pendingJobAds = useJobAdReviewQueue({
     status: 'SubmittedForReview',
     pageIndex: 0,
     pageSize: 1,
   })
+  // Confirmed 2026-11-30: approval publishes immediately now, so "awaiting payment" means
+  // Published with no payment recorded yet (ApprovedAwaitingPayment is never reached anymore).
+  // Already an actionable "needs you now" count on its own — no separate total/badge split.
   const awaitingPayment = useJobAdReviewQueue({
-    status: 'ApprovedAwaitingPayment',
+    status: 'Published',
+    awaitingPaymentOnly: true,
     pageIndex: 0,
     pageSize: 1,
   })
+  const totalCommercialAds = useCommercialAdsReviewQueue({ pageIndex: 0, pageSize: 1 })
+  const pendingCommercialAds = useCommercialAdsReviewQueue({
+    status: 'SubmittedForReview',
+    pageIndex: 0,
+    pageSize: 1,
+  })
+  const totalComplaints = useComplaintQueue({ pageIndex: 0, pageSize: 1 })
   const newComplaints = useComplaintQueue({ status: 'New', pageIndex: 0, pageSize: 1 })
+  const totalSuggestions = useSuggestionQueue({ pageIndex: 0, pageSize: 1 })
   const newSuggestions = useSuggestionQueue({ status: 'New', pageIndex: 0, pageSize: 1 })
   const dueFollowUps = useDueFollowUps({ pageIndex: 0, pageSize: 1 })
 
   const tiles = [
     canReviewJobSeekers && {
       id: 'jobSeekers',
-      label: t('officeDashboard:pendingJobSeekersLabel'),
-      value: pendingJobSeekers.data?.pagination.totalCount,
+      label: t('officeDashboard:jobSeekersLabel'),
+      value: totalJobSeekers.data?.pagination.totalCount,
+      badgeValue: pendingJobSeekers.data?.pagination.totalCount,
       to: '/office/job-seekers',
       icon: <PersonIcon />,
     },
     canReviewEmployers && {
       id: 'employers',
-      label: t('officeDashboard:pendingEmployersLabel'),
-      value: pendingEmployers.data?.pagination.totalCount,
+      label: t('officeDashboard:employersLabel'),
+      value: totalEmployers.data?.pagination.totalCount,
+      badgeValue: pendingEmployers.data?.pagination.totalCount,
       to: '/office/employers',
       icon: <BuildingIcon />,
     },
     canReviewJobAds && {
       id: 'jobAds',
-      label: t('officeDashboard:pendingJobAdsLabel'),
-      value: pendingJobAds.data?.pagination.totalCount,
+      label: t('officeDashboard:jobAdsLabel'),
+      value: totalJobAds.data?.pagination.totalCount,
+      badgeValue: pendingJobAds.data?.pagination.totalCount,
       to: '/office/job-advertisements',
       icon: <DocumentIcon />,
     },
@@ -106,17 +132,27 @@ export default function OfficeDashboardPage() {
       to: '/office/job-advertisements',
       icon: <WalletIcon />,
     },
+    canReviewCommercialAds && {
+      id: 'commercialAds',
+      label: t('officeDashboard:commercialAdsLabel'),
+      value: totalCommercialAds.data?.pagination.totalCount,
+      badgeValue: pendingCommercialAds.data?.pagination.totalCount,
+      to: '/office/commercial-ads',
+      icon: <ImageIcon />,
+    },
     canReviewComplaints && {
       id: 'complaints',
-      label: t('officeDashboard:newComplaintsLabel'),
-      value: newComplaints.data?.pagination.totalCount,
+      label: t('officeDashboard:complaintsLabel'),
+      value: totalComplaints.data?.pagination.totalCount,
+      badgeValue: newComplaints.data?.pagination.totalCount,
       to: '/office/complaints',
       icon: <AlertIcon />,
     },
     canReviewSuggestions && {
       id: 'suggestions',
-      label: t('officeDashboard:newSuggestionsLabel'),
-      value: newSuggestions.data?.pagination.totalCount,
+      label: t('officeDashboard:suggestionsLabel'),
+      value: totalSuggestions.data?.pagination.totalCount,
+      badgeValue: newSuggestions.data?.pagination.totalCount,
       to: '/office/suggestions',
       icon: <BulbIcon />,
     },
@@ -127,10 +163,18 @@ export default function OfficeDashboardPage() {
       to: '/office/hiring-follow-ups',
       icon: <ClockIcon />,
     },
-  ].filter(Boolean) as { id: string; label: string; value: number | undefined; to: string; icon: ReactNode }[]
+  ].filter(Boolean) as {
+    id: string
+    label: string
+    value: number | undefined
+    badgeValue?: number | undefined
+    to: string
+    icon: ReactNode
+  }[]
 
   const quickNav = [
     canReviewJobAds && { label: t('officeDashboard:quickNav.jobAdsReview'), to: '/office/job-advertisements', icon: <DocumentIcon /> },
+    canReviewCommercialAds && { label: t('officeDashboard:quickNav.commercialAdsReview'), to: '/office/commercial-ads', icon: <ImageIcon /> },
     canReviewJobSeekers && { label: t('officeDashboard:quickNav.jobSeekersReview'), to: '/office/job-seekers', icon: <PersonIcon /> },
     canReviewEmployers && { label: t('officeDashboard:quickNav.employersReview'), to: '/office/employers', icon: <BuildingIcon /> },
     canViewFollowUps && { label: t('officeDashboard:quickNav.hiringFollowUps'), to: '/office/hiring-follow-ups', icon: <ClockIcon /> },
@@ -183,17 +227,23 @@ export default function OfficeDashboardPage() {
 function StatCard({
   label,
   value,
+  badgeValue,
   to,
   icon,
   index,
 }: {
   label: string
   value: number | undefined
+  /** Confirmed 2026-12-01: the "needs review now" count, shown as a small notification-style
+   * badge on the icon (mirrors NotificationBell's own corner badge) — `value` itself is now the
+   * category's total, not this. Omitted entirely for a card with no such split (e.g. "awaiting
+   * payment", which is already an actionable count on its own). */
+  badgeValue?: number
   to: string
   icon: ReactNode
   index: number
 }) {
-  const hasCount = typeof value === 'number' && value > 0
+  const hasBadge = typeof badgeValue === 'number' && badgeValue > 0
   return (
     <Link
       to={to}
@@ -203,26 +253,24 @@ function StatCard({
       <Card
         className={clsx(
           'flex h-full flex-col gap-3 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-200',
-          hasCount ? 'border-warning/40 hover:border-warning' : 'hover:border-brand',
+          hasBadge ? 'border-warning/40 hover:border-warning' : 'hover:border-brand',
         )}
       >
         <div className="flex items-center justify-between gap-2">
           <span
             className={clsx(
-              'flex size-10 items-center justify-center rounded-200',
-              hasCount ? 'bg-orange-50 text-warning' : 'bg-surface-muted text-content-tertiary',
+              'relative flex size-10 items-center justify-center rounded-200',
+              hasBadge ? 'bg-orange-50 text-warning' : 'bg-surface-muted text-content-tertiary',
             )}
           >
             {icon}
-          </span>
-          <p
-            className={clsx(
-              'text-3xl font-extrabold tabular-nums',
-              hasCount ? 'text-warning' : 'text-content-tertiary',
+            {hasBadge && (
+              <span className="absolute -end-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                {badgeValue > 99 ? '99+' : badgeValue}
+              </span>
             )}
-          >
-            {value ?? '—'}
-          </p>
+          </span>
+          <p className="text-3xl font-extrabold tabular-nums text-content-primary">{value ?? '—'}</p>
         </div>
         <p className="text-sm font-bold text-content-secondary">{label}</p>
       </Card>

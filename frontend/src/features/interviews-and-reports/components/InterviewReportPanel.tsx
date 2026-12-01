@@ -85,6 +85,8 @@ export function InterviewReportPanel({
         <Button
           variant="primary"
           disabled={create.isPending}
+          loading={create.isPending}
+          loadingText="جارِ الحفظ..."
           onClick={() =>
             create.mutate({
               attendance,

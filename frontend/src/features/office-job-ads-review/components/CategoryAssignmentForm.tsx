@@ -7,12 +7,16 @@ import { Button } from '@/shared/ui/Button'
 
 const NEW_CATEGORY_VALUE = '__new__'
 
-/** Office-only — the employer never picks the final category, only suggests one as free text at
- * creation (shown here for reference). Picking "+ تخصص جديد" from the dropdown reveals a text
- * input to name the new category inline — IJobAdvertisementReviewService.AssignCategoryAsync's
- * doc comment. */
+/** Office-only — the final category is always the office's own call, confirmed 2026-11-30 (never
+ * auto-applied even when the employer's pick matched an existing one exactly). Picking "+ تخصص
+ * جديد" from the dropdown reveals a text input to name the new category inline —
+ * IJobAdvertisementReviewService.AssignCategoryAsync's doc comment. When the employer's own search
+ * matched an existing category (suggestedCategoryId set), this pre-fills the picker with it so
+ * confirming is one click instead of searching from scratch. */
 export function CategoryAssignmentForm({
   employerSuggestion,
+  suggestedCategoryId,
+  suggestedCategoryName,
   currentCategoryId,
   currentCategoryName,
   isSubmitting,
@@ -20,6 +24,8 @@ export function CategoryAssignmentForm({
   onAssign,
 }: {
   employerSuggestion: string | null
+  suggestedCategoryId: string | null
+  suggestedCategoryName: string | null
   currentCategoryId: string | null
   currentCategoryName: string | null
   isSubmitting: boolean
@@ -28,7 +34,7 @@ export function CategoryAssignmentForm({
 }) {
   const { t } = useTranslation('officeJobAdsReview')
   const { data: categories, isLoading } = useJobCategories()
-  const [selected, setSelected] = useState(currentCategoryId ?? '')
+  const [selected, setSelected] = useState(currentCategoryId ?? suggestedCategoryId ?? '')
   const [newName, setNewName] = useState('')
 
   function handleSave() {
@@ -42,9 +48,26 @@ export function CategoryAssignmentForm({
 
   return (
     <div className="flex flex-col gap-3 rounded-md border border-surface-muted p-4">
-      <h2 className="font-semibold text-text">{t('categorySectionTitle')}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold text-text">{t('categorySectionTitle')}</h2>
+        {!currentCategoryId &&
+          (suggestedCategoryId ? (
+            <span className="inline-flex items-center rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+              {t('existingCategoryMatchBadge')}
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
+              {t('newCategorySuggestedBadge')}
+            </span>
+          ))}
+      </div>
 
-      {employerSuggestion && (
+      {suggestedCategoryId && (
+        <p className="text-sm text-text-muted">
+          {t('employerPickedCategoryLabel')}: <span className="text-text">{suggestedCategoryName}</span>
+        </p>
+      )}
+      {!suggestedCategoryId && employerSuggestion && (
         <p className="text-sm text-text-muted">
           {t('employerSuggestedCategoryLabel')}: <span className="text-text">{employerSuggestion}</span>
         </p>
@@ -85,6 +108,8 @@ export function CategoryAssignmentForm({
         size="sm"
         className="self-start"
         disabled={isSubmitting || !selected || (selected === NEW_CATEGORY_VALUE && !newName.trim())}
+        loading={isSubmitting}
+        loadingText="جارِ الحفظ..."
         onClick={handleSave}
       >
         {t('assignCategoryAction')}

@@ -15,6 +15,10 @@ export const officeProfileAr = {
   cityLabel: 'المدينة',
   addressLabel: 'العنوان',
   phoneLabel: 'رقم الهاتف',
+  // Confirmed 2026-12-01: shown to the employer/advertiser once their ad is approved and awaiting
+  // payment (both in the approval notification and on the ad's own detail page) — separate from
+  // the general office phone above, so accounts can use a different number than the front desk.
+  paymentContactPhoneLabel: 'رقم التواصل لسداد مستحقات الإعلانات',
   emailLabel: 'البريد الإلكتروني',
   save: 'حفظ',
   saveSuccess: 'تم حفظ البيانات',

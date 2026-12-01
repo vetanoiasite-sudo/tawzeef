@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export type SessionUser = {
   id: string
@@ -16,17 +17,40 @@ export type SessionUser = {
 type SessionState = {
   accessToken: string | null
   user: SessionUser | null
-  setSession: (accessToken: string, user: SessionUser) => void
+  /** From AuthResultDto.ExpiresAt (ISO string) — the token's real server-side lifetime
+   * (JwtTokenGenerator.cs: 8 hours). Checked on rehydration below so a token that's actually
+   * expired is never silently restored and retried. */
+  expiresAt: string | null
+  setSession: (accessToken: string, user: SessionUser, expiresAt: string) => void
   clearSession: () => void
 }
 
-// In-memory only for now, deliberately — no persistence middleware. Once the login flow exists,
-// decide then whether the backend issues an HttpOnly cookie (preferred,
-// PROJECT_ARCHITECTURE_FRONTEND.md §18.2) or a client-stored token; don't default to localStorage
-// just because it's the easy option.
-export const useSessionStore = create<SessionState>((set) => ({
-  accessToken: null,
-  user: null,
-  setSession: (accessToken, user) => set({ accessToken, user }),
-  clearSession: () => set({ accessToken: null, user: null }),
-}))
+// Persisted to localStorage — confirmed 2026-12-01 (real bug reported: every tester, every role,
+// was getting bounced back to /login within a few minutes). The previous in-memory-only store
+// wiped the session on any page reload, which is far more often than the token's real 8-hour
+// lifetime — nothing here was actually honoring that 8 hours. onRehydrateStorage clears a
+// genuinely expired session instead of restoring a dead token.
+export const useSessionStore = create<SessionState>()(
+  persist(
+    (set) => ({
+      accessToken: null,
+      user: null,
+      expiresAt: null,
+      setSession: (accessToken, user, expiresAt) => set({ accessToken, user, expiresAt }),
+      clearSession: () => set({ accessToken: null, user: null, expiresAt: null }),
+    }),
+    {
+      name: 'tawzeef-session',
+      partialize: (state) => ({
+        accessToken: state.accessToken,
+        user: state.user,
+        expiresAt: state.expiresAt,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.expiresAt && new Date(state.expiresAt).getTime() <= Date.now()) {
+          state.clearSession()
+        }
+      },
+    },
+  ),
+)

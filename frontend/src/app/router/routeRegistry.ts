@@ -1,3 +1,4 @@
+import { advertiserDashboardRoutes } from '@/features/advertiser-dashboard'
 import { auditLogRoutes } from '@/features/audit-log'
 import { authRoutes } from '@/features/auth'
 import { complaintsRoutes } from '@/features/complaints'
@@ -16,6 +17,8 @@ import { officeComplaintsReviewRoutes } from '@/features/office-complaints-revie
 import { officeDashboardRoutes } from '@/features/office-dashboard'
 import { officeEmployedJobSeekersRoutes } from '@/features/office-employed-jobseekers'
 import { officeEmployerReviewRoutes } from '@/features/office-employer-review'
+import { officeCommercialAdPackagesRoutes } from '@/features/office-commercial-ad-packages'
+import { officeCommercialAdsReviewRoutes } from '@/features/office-commercial-ads-review'
 import { officeJobAdPackagesRoutes } from '@/features/office-job-ad-packages'
 import { officeJobAdsReviewRoutes } from '@/features/office-job-ads-review'
 import { officeJobSeekerReviewRoutes } from '@/features/office-jobseeker-review'
@@ -53,6 +56,9 @@ export const routeRegistry: AppRouteDef[] = [
   ...employerJobAdsRoutes,
   ...officeJobAdsReviewRoutes,
   ...officeJobAdPackagesRoutes,
+  ...advertiserDashboardRoutes,
+  ...officeCommercialAdsReviewRoutes,
+  ...officeCommercialAdPackagesRoutes,
   ...jobSeekerApplicationsRoutes,
   ...interviewsAndReportsRoutes,
   ...suggestionsRoutes,

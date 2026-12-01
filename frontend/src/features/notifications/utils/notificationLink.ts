@@ -67,6 +67,7 @@ export function getNotificationLink(
     case 'JobSeeker.ReSubmitted':
     case 'JobSeekerEmployment.Started':
     case 'JobSeekerEmployment.LeftJob':
+    case 'JobSeekerCategorySuggestion.Submitted':
       return `/office/job-seekers/${relatedId}`
     case 'Employer.Submitted':
     case 'Employer.ReSubmitted':
@@ -81,6 +82,14 @@ export function getNotificationLink(
       return '/office/hiring-follow-ups'
     case 'OfficeAccounts.MonthlyReview':
       return '/office/accounts'
+    case 'CommercialAd.Submitted':
+      return `/office/commercial-ads/${relatedId}`
+
+    // --- Advertiser recipient ---
+    case 'CommercialAd.Approved':
+    case 'CommercialAd.Rejected':
+    case 'CommercialAd.Published':
+      return `/advertiser/commercial-ads/${relatedId}`
 
     // --- Ambiguous eventType (same string sent to two different roles) ---
     case 'Interview.ReminderDayBefore':

@@ -33,6 +33,7 @@ export function ReasonForm({
       <div className="flex gap-2">
         <Button
           disabled={isSubmitting || !reason.trim()}
+          loading={isSubmitting}
           onClick={() => onConfirm(reason.trim())}
           className={confirmTone === 'danger' ? 'bg-danger text-surface hover:bg-danger/90' : ''}
         >

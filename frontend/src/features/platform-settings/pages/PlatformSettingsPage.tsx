@@ -6,6 +6,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { usePlatformSettings, useSupportedCurrencies, useUpdatePlatformSetting } from '../api/platformSettings.queries'
@@ -82,7 +83,13 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
               />
             )}
           </div>
-          <Button size="sm" disabled={update.isPending} onClick={handleSave}>
+          <Button
+            size="sm"
+            disabled={update.isPending}
+            loading={update.isPending}
+            loadingText="جارِ الحفظ..."
+            onClick={handleSave}
+          >
             {t('saveAction')}
           </Button>
           <Button
@@ -146,6 +153,7 @@ export default function PlatformSettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
       <p className="text-sm text-content-tertiary">{t('pageSubtitle')}</p>
       <PlatformSettingsSection />

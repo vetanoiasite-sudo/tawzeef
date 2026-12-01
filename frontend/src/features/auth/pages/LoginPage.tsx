@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { roleLandingPath } from '@/shared/auth/roleLandingPath'
@@ -16,7 +16,6 @@ import { loginSchema, type LoginFormValues } from '../schemas/auth.schemas'
 export default function LoginPage() {
   const { t } = useTranslation(['auth', 'validation'])
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
   const setSession = useSessionStore((s) => s.setSession)
   const login = useLogin()
 
@@ -29,15 +28,14 @@ export default function LoginPage() {
   function onSubmit(values: LoginFormValues) {
     login.mutate(values, {
       onSuccess: (result) => {
-        setSession(result.accessToken, toSessionUser(result))
-        // Same-origin relative path only (PROJECT_ARCHITECTURE_FRONTEND.md §13.1) — never follow
-        // an absolute/external redirect target from a query param. With no explicit `redirect`,
-        // land on the role's own dashboard rather than the public homepage, so logging in
-        // visibly changes the page instead of looking identical to being logged out.
-        const redirect = searchParams.get('redirect')
-        void navigate(redirect?.startsWith('/') ? redirect : roleLandingPath(result.role), {
-          replace: true,
-        })
+        setSession(result.accessToken, toSessionUser(result), result.expiresAt)
+        // Confirmed 2026-11-30 (real bug, reported by the user): always land on the role's own
+        // first screen after login, never on whatever page RequireAuth's redirect= param carried —
+        // a user bounced to /login while viewing something no longer wants to land back on that
+        // exact page, especially if they're logging into a different account. Every other
+        // login-success flow in this codebase (AcceptStaffInvitePage, etc.) already does this
+        // unconditionally; this was the one place that didn't.
+        void navigate(roleLandingPath(result.role), { replace: true })
       },
     })
   }
@@ -90,10 +88,16 @@ export default function LoginPage() {
           </div>
         )}
 
-        <Button type="submit" variant="primary" size="lg" fullWidth disabled={login.isPending}>
-          {login.isPending
-            ? t('auth:loginSubmitting', { defaultValue: 'جارٍ تسجيل الدخول...' })
-            : t('auth:loginSubmit')}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          disabled={login.isPending}
+          loading={login.isPending}
+          loadingText={t('auth:loginSubmitting', { defaultValue: 'جارٍ تسجيل الدخول...' })}
+        >
+          {t('auth:loginSubmit')}
         </Button>
       </form>
 
@@ -113,6 +117,9 @@ export default function LoginPage() {
           </AuthLinkButton>
           <AuthLinkButton to="/register/employer" icon={<EmployerIcon />}>
             {t('auth:registerEmployerLink')}
+          </AuthLinkButton>
+          <AuthLinkButton to="/register/advertiser" icon={<AdvertiserIcon />}>
+            {t('auth:registerAdvertiserLink')}
           </AuthLinkButton>
         </div>
       </div>
@@ -160,6 +167,21 @@ function EmployerIcon() {
       <rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="1.8" />
       <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" strokeWidth="1.8" />
       <path d="M3 12h18" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
+function AdvertiserIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M16 9c1 1 1 5 0 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M19 7c2 2 2 8 0 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
 }

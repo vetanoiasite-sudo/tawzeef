@@ -5,6 +5,7 @@ import { useMyJobSeekerOffices } from '../api/jobSeekerProfile.queries'
 import { useMyApplications } from '@/features/job-seeker-applications/api/jobSeekerApplications.queries'
 import { useJobSearch } from '@/features/public-jobs/api/publicJobs.queries'
 import { JobCard } from '@/features/public-jobs/components/JobCard'
+import { CommercialAdSlot } from '@/features/commercial-ads'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -26,6 +27,8 @@ export default function JobSeekerDashboardPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader title={t('jobSeekerProfile:dashboardGreeting', { name: user?.fullName ?? '' })} />
+
+      <CommercialAdSlot placement="JobSeekerPages" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-3">

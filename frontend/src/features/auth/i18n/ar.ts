@@ -1,10 +1,12 @@
 export const authAr = {
   registerTitle: 'تسجيل باحث عن عمل',
   registerEmployerTitle: 'تسجيل صاحب عمل',
+  registerAdvertiserTitle: 'تسجيل معلن',
   loginTitle: 'تسجيل الدخول',
   stepPhone: 'رقم الهاتف',
   stepEmail: 'البريد الإلكتروني',
   stepOtp: 'تأكيد الرمز',
+  stepTerms: 'الشروط والأحكام',
   stepDetails: 'بيانات الحساب',
   stepDocuments: 'المستندات',
   phoneLabel: 'رقم الهاتف المحمول',
@@ -24,6 +26,7 @@ export const authAr = {
   legalNameLabel: 'الاسم القانوني للشركة',
   displayNameLabel: 'الاسم الظاهر للجمهور',
   representativeNameLabel: 'اسم ممثل الشركة',
+  advertiserDisplayNameLabel: 'اسم الجهة المعلنة',
   emailLabel: 'البريد الإلكتروني',
   passwordLabel: 'كلمة المرور',
   confirmPasswordLabel: 'تأكيد كلمة المرور',
@@ -35,6 +38,7 @@ export const authAr = {
   noAccount: 'ليس لديك حساب؟',
   registerLink: 'سجّل كباحث عن عمل',
   registerEmployerLink: 'سجّل كصاحب عمل',
+  registerAdvertiserLink: 'سجّل كمعلن',
   loginIdentifierLabel: 'البريد الإلكتروني',
   loginIdentifierPlaceholder: 'بريدك الإلكتروني',
   loginPasswordLabel: 'كلمة المرور',
@@ -44,11 +48,16 @@ export const authAr = {
   acceptInviteSubmit: 'تفعيل الحساب',
   acceptInviteMissingToken: 'رابط الدعوة غير صالح — افتح الرابط اللي وصلك على بريدك الإلكتروني.',
 
-  // Step 4 of job-seeker registration — document upload inside the wizard itself, not a redirect
-  // to a separate page (confirmed 2026-11-24).
-  documentsStepHint: 'ارفع مستنداتك دلوقتي — تقدر كمان ترفعها بعدين من صفحة ملفك الشخصي.',
-  finishRegistration: 'إنهاء التسجيل',
-  skipDocumentsForNow: 'لو مش معاك كل المستندات دلوقتي، تقدر تضغط "إنهاء التسجيل" وتكملها بعدين من صفحة ملفك الشخصي.',
+  // Document upload step — confirmed 2026-12-01: moved to run BEFORE "بيانات الحساب", so the
+  // account doesn't exist yet here; files are only staged locally (DocumentStageCard's own doc
+  // comment) and actually uploaded right after the account is created in the next step.
+  documentsStepHint: 'اختار مستنداتك دلوقتي — هيتم رفعها فعليًا بعد إنشاء الحساب في الخطوة الجاية.',
+  continueAction: 'متابعة',
+  documentUploadHint: 'PDF أو JPG أو PNG أو Excel أو Word — حتى 2 ميجابايت',
+  noFileSelected: 'لم يتم اختيار ملف بعد',
+  selectFile: 'اختيار ملف',
+  replaceFile: 'تغيير الملف',
+  skipDocumentsForNow: 'لو مش معاك كل المستندات دلوقتي، تقدر تكمل وتضيفها بعدين من صفحة ملفك الشخصي.',
 
   // Forgot/reset password — any account with an email on file, any role.
   forgotPasswordLink: 'نسيت كلمة المرور؟',
@@ -58,4 +67,10 @@ export const authAr = {
   resetPasswordSubmit: 'إعادة تعيين كلمة المرور',
   resetPasswordSuccess: 'تم تغيير كلمة المرور بنجاح — سجّل الدخول بكلمة المرور الجديدة.',
   backToLogin: 'الرجوع لتسجيل الدخول',
+
+  // Terms & conditions — confirmed 2026-12-01: its own wizard step (full text + checkbox, "متابعة"
+  // gated on it), the same way "documents" already is, not a link out of the details form.
+  termsStepCheckboxLabel: 'قرأت الشروط والأحكام وسياسة الخصوصية وأوافق عليها',
+  termsStepAgree: 'أوافق وأكمل',
+  termsStepBack: 'رجوع',
 }

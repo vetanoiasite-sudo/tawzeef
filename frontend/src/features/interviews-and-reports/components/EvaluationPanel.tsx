@@ -73,6 +73,8 @@ export function EvaluationPanel({
         <Button
           variant="primary"
           disabled={create.isPending}
+          loading={create.isPending}
+          loadingText="جارِ الحفظ..."
           onClick={() => create.mutate({ outcome, notes })}
           className="self-start"
         >

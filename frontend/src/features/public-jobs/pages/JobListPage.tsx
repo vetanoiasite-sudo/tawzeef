@@ -6,6 +6,7 @@ import { useJobSearch } from '../api/publicJobs.queries'
 import type { EmploymentTypeCode } from '../types/publicJobs.types'
 import { useJobCategories } from '@/features/job-categories'
 import { useGovernorates } from '@/features/governorates'
+import { CommercialAdSlot } from '@/features/commercial-ads'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { TextInput } from '@/shared/ui/TextInput'
@@ -53,6 +54,8 @@ export default function JobListPage() {
   return (
     <div className="flex flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader title={t('pageTitle')} />
+
+      <CommercialAdSlot placement="JobsSection" />
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <Card className="flex h-fit flex-col gap-4 lg:w-72 lg:shrink-0">

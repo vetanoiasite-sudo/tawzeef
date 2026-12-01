@@ -61,7 +61,13 @@ export function ComplaintForm({
         {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="جارِ الإرسال..."
+          >
             {t('complaints:submit')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

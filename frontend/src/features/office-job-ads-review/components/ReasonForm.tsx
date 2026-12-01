@@ -32,6 +32,8 @@ export function ReasonForm({
         <Button
           variant="danger"
           disabled={isSubmitting || !reason.trim()}
+          loading={isSubmitting}
+          loadingText="جارِ الرفض..."
           onClick={() => onConfirm(reason.trim())}
         >
           {confirmLabel}

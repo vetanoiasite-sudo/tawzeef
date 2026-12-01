@@ -35,7 +35,7 @@ export default function AcceptStaffInvitePage() {
       { inviteToken, password: values.password },
       {
         onSuccess: (result) => {
-          setSession(result.accessToken, toSessionUser(result))
+          setSession(result.accessToken, toSessionUser(result), result.expiresAt)
           void navigate(roleLandingPath(result.role), { replace: true })
         },
       },

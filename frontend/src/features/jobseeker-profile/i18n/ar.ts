@@ -66,6 +66,11 @@ export const jobSeekerProfileAr = {
   desiredCategoryTitle: 'التخصص المرغوب',
   desiredCategoryHint: 'لما مكتب توظيف ينشر وظيفة في هذا التخصص، هيوصلك إشعار بيها.',
   desiredCategoryPlaceholder: 'اختر تخصصًا',
+  suggestCategoryLink: 'مش لاقي تخصصك؟ اقترحه',
+  suggestCategoryInputLabel: 'اسم التخصص',
+  suggestCategorySubmit: 'إرسال الاقتراح',
+  suggestCategorySuccess: 'تم إرسال اقتراحك للمكتب',
+  cancel: 'إلغاء',
   employedBadge: 'تم التوظيف',
   leftJobBadge: 'يدور على عمل مجددًا',
 }

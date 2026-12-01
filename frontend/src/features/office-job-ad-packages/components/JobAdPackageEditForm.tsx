@@ -94,7 +94,13 @@ export function JobAdPackageEditForm({
       </div>
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
-        <Button variant="primary" disabled={isSubmitting || !isValid} onClick={handleSave}>
+        <Button
+          variant="primary"
+          disabled={isSubmitting || !isValid}
+          loading={isSubmitting}
+          loadingText="جارِ الحفظ..."
+          onClick={handleSave}
+        >
           {t('saveChanges')}
         </Button>
         <Button variant="secondary" onClick={onCancel}>

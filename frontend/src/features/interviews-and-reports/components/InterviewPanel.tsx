@@ -60,6 +60,8 @@ export function InterviewPanel({
         <Button
           variant="primary"
           disabled={schedule.isPending}
+          loading={schedule.isPending}
+          loadingText="جارِ الجدولة..."
           onClick={() =>
             schedule.mutate({
               scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : '',
@@ -101,7 +103,13 @@ export function InterviewPanel({
             <Button
               key={status}
               variant="secondary"
+              // One update mutation is shared across all three status buttons (confirmed
+              // 2026-12-02, same bug class as MyApplicationsPage's withdraw button) — gate the
+              // visible loading state on `variables.status`, not just `isPending`, or clicking
+              // one would show the other two as loading too.
               disabled={update.isPending}
+              loading={update.isPending && update.variables?.status === status}
+              loadingText="جارِ التحديث..."
               onClick={() =>
                 update.mutate({ scheduledAt: '', locationOrMeetingDetails: '', status })
               }

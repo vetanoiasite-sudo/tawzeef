@@ -25,6 +25,21 @@ export type AdvertisementPayment = {
   paidAt: string | null
 }
 
+/** What the create/edit-ad form's package picker shows — active packages for whichever office
+ * the employer picked, fetched from GET /api/employer/job-advertisements/packages?officeId=
+ * (confirmed 2026-11-30: the employer chooses the package at creation time, not the office at
+ * payment time). */
+export type JobAdPackageOption = {
+  id: string
+  name: string
+  level: number
+  price: number
+  currency: string
+  cvViewLimit: number | null
+  durationDays: number
+  isActive: boolean
+}
+
 export type JobAdListItem = {
   id: string
   title: string
@@ -40,6 +55,7 @@ export type JobAdListItem = {
    * (confirmed 2026-11-24). */
   officeId: string
   officeName: string | null
+  package: JobAdPackageOption | null
 }
 
 export type JobAdDetail = {
@@ -50,6 +66,10 @@ export type JobAdDetail = {
   workingHours: string | null
   address: string | null
   category: string | null
+  /** What the employer picked from the category search when it matched an existing one exactly —
+   * CategoryAutocomplete's own doc comment. */
+  suggestedCategoryId: string | null
+  suggestedCategoryName: string | null
   city: string | null
   employmentType: EmploymentTypeCode | null
   salaryMin: number | null
@@ -67,11 +87,16 @@ export type JobAdDetail = {
   officeId: string
   officeName: string | null
   payment: AdvertisementPayment | null
+  package: JobAdPackageOption | null
 
-  /** Snapshotted from the package the office chose at payment time — null means either not yet
-   * paid, or paid against a package with no CV cap (unlimited). */
+  /** Snapshotted from the package the employer picked at creation time (confirmed 2026-11-30 —
+   * no longer at payment time) — null means the package has no CV cap (unlimited). */
   cvViewLimit: number | null
   cvViewsUsed: number
+
+  /** The office's own number for ad-payment inquiries (confirmed 2026-12-01) — null until the
+   * office sets one on their own profile. Shown once the ad is Published but not yet paid. */
+  officePaymentContactPhone: string | null
 }
 
 export type JobAdQueryFilter = {

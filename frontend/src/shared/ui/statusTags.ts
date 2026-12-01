@@ -10,6 +10,7 @@ export type StatusDomain =
   | 'employerCooperation'
   | 'advertisement'
   | 'advertisementPayment'
+  | 'commercialAd'
   | 'applicationEmployerFacing'
   | 'applicationJobSeekerFacing'
   | 'complaint'
@@ -63,6 +64,18 @@ const TABLES: Record<StatusDomain, Record<string, StatusTone>> = {
     Paid: 'success',
     Failed: 'danger',
     Refunded: 'neutral',
+  },
+  // CommercialAdStatus (Tawzeef.Domain.Enums) — trimmed version of `advertisement` above, no
+  // category/salary concept so no Cancelled/Closed/PaymentPending/Paid states exist here.
+  commercialAd: {
+    Draft: 'neutral',
+    SubmittedForReview: 'warning',
+    UnderReview: 'warning',
+    ApprovedAwaitingPayment: 'warning',
+    Published: 'success',
+    Rejected: 'danger',
+    Paused: 'warning',
+    Expired: 'neutral',
   },
   applicationEmployerFacing: {
     NotYetContacted: 'neutral',

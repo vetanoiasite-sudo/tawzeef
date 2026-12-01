@@ -6,9 +6,11 @@ import {
   useMarkNotificationRead,
   useMyNotifications,
 } from '../api/notifications.queries'
+import { NotificationIcon } from '../components/NotificationIcon'
 import { NotificationResponseActions } from '../components/NotificationResponseActions'
 import { getNotificationLink } from '../utils/notificationLink'
 import { useSessionStore } from '@/shared/auth/sessionStore'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -35,12 +37,15 @@ export default function NotificationsPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
+      <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
           <Button
             variant="secondary"
             disabled={markAllRead.isPending}
+            loading={markAllRead.isPending}
+            loadingText="جارِ التحديث..."
             onClick={() => markAllRead.mutate()}
           >
             {t('markAllRead')}
@@ -76,33 +81,43 @@ export default function NotificationsPage() {
                   !n.readAt && 'border-primary bg-primary/5',
                 )}
               >
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm text-text">{n.message}</p>
-                  <p className="text-xs text-text-muted">
-                    {new Date(n.createdAt).toLocaleString('ar')}
-                  </p>
-                  {!respondedIds.has(n.id) && (
-                    <NotificationResponseActions
-                      eventType={n.eventType}
-                      relatedId={n.relatedId}
-                      onResponded={() => {
-                        setRespondedIds((prev) => new Set(prev).add(n.id))
-                        if (!n.readAt) markRead.mutate(n.id)
-                      }}
-                    />
-                  )}
-                  {link && (
-                    <Link to={link} onClick={() => !n.readAt && markRead.mutate(n.id)} className="self-start">
-                      <Button variant="secondary" size="sm">
-                        {t('openAction')}
-                      </Button>
-                    </Link>
-                  )}
+                <div className="flex items-start gap-3">
+                  <NotificationIcon eventType={n.eventType} />
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm text-text">{n.message}</p>
+                    <p className="text-xs text-text-muted">
+                      {new Date(n.createdAt).toLocaleString('ar')}
+                    </p>
+                    {!respondedIds.has(n.id) && (
+                      <NotificationResponseActions
+                        eventType={n.eventType}
+                        relatedId={n.relatedId}
+                        onResponded={() => {
+                          setRespondedIds((prev) => new Set(prev).add(n.id))
+                          if (!n.readAt) markRead.mutate(n.id)
+                        }}
+                      />
+                    )}
+                    {link && (
+                      <Link to={link} onClick={() => !n.readAt && markRead.mutate(n.id)} className="self-start">
+                        <Button variant="secondary" size="sm">
+                          {t('openAction')}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
                 </div>
                 {!n.readAt && (
                   <Button
                     variant="ghost"
+                    // One markRead mutation is shared across every row (confirmed 2026-12-02,
+                    // same real bug as MyApplicationsPage's withdraw button) — gate the visible
+                    // loading state on `variables` (the id last passed to it), not just
+                    // `isPending`, or marking one notification read would show every row's
+                    // button as "جارِ التحديث..." too.
                     disabled={markRead.isPending}
+                    loading={markRead.isPending && markRead.variables === n.id}
+                    loadingText="جارِ التحديث..."
                     onClick={() => markRead.mutate(n.id)}
                     className="shrink-0 px-2"
                   >

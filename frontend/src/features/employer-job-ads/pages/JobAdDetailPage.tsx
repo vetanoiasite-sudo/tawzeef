@@ -113,6 +113,15 @@ export default function JobAdDetailPage() {
             </div>
           </section>
 
+          {ad.status === 'Published' && !ad.payment && ad.officePaymentContactPhone && (
+            <section className="flex flex-col gap-1 rounded-md border border-warning/30 bg-warning/5 p-4">
+              <p className="text-sm font-semibold text-text">{t('paymentDueBannerTitle')}</p>
+              <p className="text-sm text-text">
+                {t('paymentDueBannerBody', { phone: ad.officePaymentContactPhone })}
+              </p>
+            </section>
+          )}
+
           {ad.payment && (
             <section className="flex flex-col gap-1 rounded-md border border-surface-muted p-4">
               <h2 className="mb-1 font-semibold text-text">{t('paymentSection')}</h2>
@@ -136,7 +145,13 @@ export default function JobAdDetailPage() {
 
           <div className="flex flex-wrap gap-3 border-t border-surface-muted pt-5">
             {canSubmit && (
-              <Button variant="primary" disabled={submit.isPending} onClick={() => submit.mutate()}>
+              <Button
+                variant="primary"
+                disabled={submit.isPending}
+                loading={submit.isPending}
+                loadingText="جارِ الإرسال..."
+                onClick={() => submit.mutate()}
+              >
                 {t('submitForReview')}
               </Button>
             )}
@@ -144,6 +159,8 @@ export default function JobAdDetailPage() {
               <Button
                 variant="danger"
                 disabled={close.isPending}
+                loading={close.isPending}
+                loadingText="جارِ الإغلاق..."
                 onClick={() => {
                   if (window.confirm(t('closeConfirm'))) close.mutate()
                 }}
@@ -155,6 +172,8 @@ export default function JobAdDetailPage() {
               <Button
                 variant="primary"
                 disabled={renew.isPending}
+                loading={renew.isPending}
+                loadingText="جارِ التجديد..."
                 onClick={() =>
                   renew.mutate(undefined, {
                     onSuccess: (renewed) => {

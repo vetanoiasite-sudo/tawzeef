@@ -149,7 +149,13 @@ export function OfficeJobAdEditForm({
         {error && <p className="text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting || !title.trim()}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting || !title.trim()}
+            loading={isSubmitting}
+            loadingText="جارِ الحفظ..."
+          >
             {t('saveChanges')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

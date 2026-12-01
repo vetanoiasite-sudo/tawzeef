@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useComplaintQueue } from '../api/officeComplaintReview.queries'
 import type { ComplaintStatusCode } from '../types/officeComplaintReview.types'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { FilterChips } from '@/shared/ui/FilterChips'
 import { Card } from '@/shared/ui/Card'
@@ -39,6 +40,7 @@ export default function ComplaintQueuePage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8">
+      <BackToHomeLink />
       <PageHeader title={t('queueTitle')} />
 
       <FilterChips

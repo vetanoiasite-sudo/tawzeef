@@ -14,6 +14,11 @@ export const authRoutes: AppRouteDef[] = [
     access: { public: true },
   },
   {
+    path: '/register/advertiser',
+    Component: lazy(() => import('./pages/RegisterAdvertiserPage')),
+    access: { public: true },
+  },
+  {
     path: '/login',
     Component: lazy(() => import('./pages/LoginPage')),
     access: { public: true },
@@ -26,6 +31,11 @@ export const authRoutes: AppRouteDef[] = [
   {
     path: '/accept-invite',
     Component: lazy(() => import('./pages/AcceptStaffInvitePage')),
+    access: { public: true },
+  },
+  {
+    path: '/terms',
+    Component: lazy(() => import('./pages/TermsPage')),
     access: { public: true },
   },
 ]

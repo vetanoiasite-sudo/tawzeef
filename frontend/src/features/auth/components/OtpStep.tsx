@@ -66,7 +66,7 @@ export function OtpStep({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" variant="primary" disabled={isSubmitting}>
+      <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ التأكيد...">
         {t('auth:verifyCode')}
       </Button>
 
@@ -80,6 +80,8 @@ export function OtpStep({
           className="min-h-0 px-0 disabled:text-text-muted"
           onClick={handleResend}
           disabled={secondsLeft > 0 || isResending}
+          loading={isResending}
+          loadingText="جارِ الإرسال..."
         >
           {secondsLeft > 0 ? t('auth:resendIn', { seconds: secondsLeft }) : t('auth:resendCode')}
         </Button>

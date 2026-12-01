@@ -6,6 +6,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), react()],
+  server: {
+    // Temporary: lets the Cloudflare quick-tunnel host through Vite's dev-server Host check
+    // so a tester can open the app via the shared tunnel link. Revert once testing is done.
+    allowedHosts: ['cultural-twisted-beaver-rack.trycloudflare.com'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

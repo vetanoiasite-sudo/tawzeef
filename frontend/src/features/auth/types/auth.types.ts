@@ -42,6 +42,9 @@ export type RegisterJobSeekerPayload = {
   /** At least one, or allOffices — confirmed 2026-11-24 (OfficeMultiSelect's doc comment). */
   officeIds: string[]
   allOffices: boolean
+  /** Must be true — backend rejects false (AuthDtos.cs RegisterJobSeekerDto.AcceptTerms's doc
+   * comment). Added 2026-12-01. */
+  acceptTerms: boolean
 }
 
 export type RegisterEmployerPayload = {
@@ -55,6 +58,21 @@ export type RegisterEmployerPayload = {
   /** At least one, or allOffices — confirmed 2026-11-24 (same as RegisterJobSeekerPayload). */
   officeIds: string[]
   allOffices: boolean
+  acceptTerms: boolean
+}
+
+/** A third-party advertiser account — no LegalName, no document/KYC step (AuthDtos.cs
+ * RegisterAdvertiserDto's doc comment). */
+export type RegisterAdvertiserPayload = {
+  displayName: string
+  representativeName?: string
+  mobileNumber: string
+  email: string
+  otpToken: string
+  password: string
+  officeIds: string[]
+  allOffices: boolean
+  acceptTerms: boolean
 }
 
 export type LoginPayload = {
@@ -70,12 +88,13 @@ export type ResetPasswordPayload = {
   newPassword: string
 }
 
-/** "SuperAdmin" | "OfficeAdmin" | "OfficeStaff" | "JobSeeker" | "Employer" — API_DOCUMENTATION.md §3.1. */
+/** "SuperAdmin" | "OfficeAdmin" | "OfficeStaff" | "JobSeeker" | "Employer" | "Advertiser". */
 export type AuthResult = {
   userId: string
   fullName: string
   jobSeekerProfileId: string | null
   employerId: string | null
+  advertiserId: string | null
   role: string
   officeId: string | null
   permissionCodes: string[]

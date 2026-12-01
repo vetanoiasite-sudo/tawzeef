@@ -160,8 +160,12 @@ export default function ReviewDetailPage() {
             key={document.id}
             document={document}
             employerId={employerId}
-            isApproving={approveDocument.isPending}
-            isRejecting={rejectDocument.isPending}
+            // Both mutations are shared across every document row (confirmed 2026-12-02, same
+            // bug class as MyApplicationsPage's withdraw button) — scope to this row's own
+            // document the same way `rejectError` below already does, or approving/rejecting one
+            // document would show every other row as busy too.
+            isApproving={approveDocument.isPending && approveDocument.variables === document.id}
+            isRejecting={rejectDocument.isPending && rejectDocument.variables?.documentId === document.id}
             rejectError={
               rejectDocument.variables?.documentId === document.id
                 ? errorMessage(rejectDocument.error)

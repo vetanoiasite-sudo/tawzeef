@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useMyApplications, useWithdrawApplication } from '../api/jobSeekerApplications.queries'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -20,6 +21,7 @@ export default function MyApplicationsPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
 
       {isLoading && <LoadingState />}
@@ -34,8 +36,11 @@ export default function MyApplicationsPage() {
               className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex flex-col gap-1">
+                {/* Confirmed 2026-12-02 (real complaint): this used to go straight to the public
+                 *  job ad page, losing all application-specific context (status, interview
+                 *  date/location) — now opens this application's own detail page instead. */}
                 <Link
-                  to={`/jobs/${row.jobAdvertisementId}`}
+                  to={`/my-applications/${row.id}`}
                   className="font-semibold text-primary hover:underline"
                 >
                   {row.jobTitle}
@@ -62,7 +67,13 @@ export default function MyApplicationsPage() {
                 {!row.withdrawnAt && (
                   <Button
                     variant="danger"
+                    // One withdraw mutation is shared across every row (confirmed 2026-12-02,
+                    // real bug this surfaced) — gate on `variables` (the id the mutation was last
+                    // called with), not just `isPending`, or withdrawing one application would
+                    // show every other row's button as "جارِ السحب..." too.
                     disabled={withdraw.isPending}
+                    loading={withdraw.isPending && withdraw.variables === row.id}
+                    loadingText="جارِ السحب..."
                     onClick={() => {
                       if (window.confirm(t('withdrawConfirm'))) withdraw.mutate(row.id)
                     }}

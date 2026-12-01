@@ -9,6 +9,7 @@ import { useMyOffice, useUpdateMyOffice, useUploadMyOfficeLogo } from '../api/of
 import type { OfficeProfileFormValues } from '../schemas/officeProfile.schema'
 import { useAccess } from '@/shared/auth/useAccess'
 import { PlatformSettingsSection } from '@/features/platform-settings'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -42,6 +43,7 @@ export default function OfficeProfilePage() {
         city: values.city || undefined,
         phone: values.phone || undefined,
         email: values.email || undefined,
+        paymentContactPhone: values.paymentContactPhone || undefined,
       },
       {
         onSuccess: () => {
@@ -54,6 +56,7 @@ export default function OfficeProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
 
       {!isEditing && <OfficeProfileSummaryCard office={office} onEdit={() => setIsEditing(true)} />}

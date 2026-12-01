@@ -23,6 +23,19 @@ export type AdvertisementPayment = {
   paidAt: string | null
 }
 
+/** The package the employer picked at ad-creation time (confirmed 2026-11-30) — present from
+ * Draft onward, independent of approval/payment status. */
+export type JobAdPackageOption = {
+  id: string
+  name: string
+  level: number
+  price: number
+  currency: string
+  cvViewLimit: number | null
+  durationDays: number
+  isActive: boolean
+}
+
 export type OfficeJobAdListItem = {
   id: string
   title: string
@@ -38,6 +51,7 @@ export type OfficeJobAdListItem = {
   publishedAt: string | null
   expiresAt: string | null
   employerDisplayName: string | null
+  package: JobAdPackageOption | null
 }
 
 export type OfficeJobAdDetail = {
@@ -53,6 +67,10 @@ export type OfficeJobAdDetail = {
    * (JobAdvertisement.CategoryId's backend doc comment). Approval is blocked until this is set. */
   categoryId: string | null
   categoryName: string | null
+  /** What the employer picked from the search when it matched an existing category exactly —
+   * lets this screen pre-fill the assignment picker and show "already matched" vs "new" at a glance. */
+  suggestedCategoryId: string | null
+  suggestedCategoryName: string | null
   city: string | null
   employmentType: string | null
   salaryMin: number | null
@@ -67,9 +85,10 @@ export type OfficeJobAdDetail = {
   closedAt: string | null
   employerDisplayName: string | null
   payment: AdvertisementPayment | null
+  package: JobAdPackageOption | null
 
-  /** Snapshotted from the package chosen at payment time — null means either not yet paid, or
-   * paid against a package with no CV cap (unlimited). */
+  /** Snapshotted from the package the employer picked at creation time (confirmed 2026-11-30 —
+   * no longer at payment time) — null means the package has no CV cap (unlimited). */
   cvViewLimit: number | null
   cvViewsUsed: number
 }
@@ -92,6 +111,10 @@ export type UpdateJobAdPayload = {
 
 export type ReviewQueueFilter = {
   status?: JobAdvertisementStatusCode
+  /** Confirmed 2026-11-30: the office dashboard's "awaiting payment" stat — Published ads with no
+   * Paid payment yet (replaces the old ApprovedAwaitingPayment status filter, now that approval
+   * publishes directly). Combine with status: 'Published'. */
+  awaitingPaymentOnly?: boolean
   pageIndex: number
   pageSize: number
 }

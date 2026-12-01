@@ -39,7 +39,7 @@ export function EmailStep({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" variant="primary" disabled={isSubmitting}>
+      <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الإرسال...">
         {t('auth:sendCode')}
       </Button>
     </form>

@@ -4,11 +4,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import {
-  DocumentUploadCard,
   REQUIRED_DOCUMENT_TYPES,
   useSubmitJobSeekerProfileForReview,
   useUploadJobSeekerDocument,
-  type JobSeekerDocument,
   type JobSeekerDocumentTypeCode,
 } from '@/features/jobseeker-profile'
 import { toSessionUser } from '../api/auth.mapper'
@@ -20,28 +18,32 @@ import {
 import { AuthHeader } from '../components/AuthHeader'
 import { AuthScaffold } from '../components/AuthScaffold'
 import { DetailsStep } from '../components/DetailsStep'
+import { DocumentsStageStep } from '../components/DocumentsStageStep'
 import { EmailStep } from '../components/EmailStep'
 import { OtpStep } from '../components/OtpStep'
 import { REGISTRATION_STEPS_WITH_DOCUMENTS, RegistrationStepper } from '../components/RegistrationStepper'
+import { TermsStep } from '../components/TermsStep'
 import type { JobSeekerDetailsFormValues } from '../schemas/auth.schemas'
-import { Button } from '@/shared/ui/Button'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
 }
 
-// Step 4 of registration, confirmed 2026-11-24: document upload happens inside the wizard itself
-// (the account already exists by then, so the authenticated upload endpoint works), not on a
-// separate page reached after the wizard ends.
+// Confirmed 2026-12-01: document staging now runs BEFORE "بيانات الحساب" — the account doesn't
+// exist yet at that point, so files are only picked and held in memory here (DocumentStageCard's
+// own doc comment); the real, authenticated uploads happen in handleRegister's onSuccess, right
+// after the account is created, before navigating away.
 export default function RegisterJobSeekerPage() {
-  const { t } = useTranslation('auth')
+  const { t } = useTranslation(['auth', 'jobSeekerProfile'])
   const navigate = useNavigate()
   const setSession = useSessionStore((s) => s.setSession)
 
-  const [step, setStep] = useState<'email' | 'otp' | 'details' | 'documents'>('email')
+  const [step, setStep] = useState<'email' | 'otp' | 'terms' | 'documents' | 'details'>('email')
   const [email, setEmail] = useState('')
   const [otpToken, setOtpToken] = useState('')
-  const [documents, setDocuments] = useState<JobSeekerDocument[]>([])
+  const [acceptTerms, setAcceptTerms] = useState(false)
+  const [stagedDocuments, setStagedDocuments] = useState<Partial<Record<JobSeekerDocumentTypeCode, File>>>({})
+  const [isFinishing, setIsFinishing] = useState(false)
 
   const requestEmailOtp = useRequestEmailOtp()
   const verifyEmailOtp = useVerifyEmailOtp()
@@ -67,7 +69,7 @@ export default function RegisterJobSeekerPage() {
       {
         onSuccess: (result) => {
           setOtpToken(result.otpToken)
-          setStep('details')
+          setStep('terms')
         },
       },
     )
@@ -84,53 +86,49 @@ export default function RegisterJobSeekerPage() {
         password: values.password,
         officeIds: values.officeIds,
         allOffices: values.allOffices,
+        acceptTerms,
       },
       {
-        onSuccess: (result) => {
-          setSession(result.accessToken, toSessionUser(result))
-          // The account now exists, so the authenticated upload endpoint works — move to step 4
-          // instead of redirecting away (confirmed 2026-11-24: document upload is part of the
-          // wizard, not a separate page reached afterward).
-          setStep('documents')
+        onSuccess: async (result) => {
+          setSession(result.accessToken, toSessionUser(result), result.expiresAt)
+          setIsFinishing(true)
+
+          // Best-effort — a single failed upload here doesn't block account creation; the job
+          // seeker can always retry from their profile page afterward.
+          for (const [documentType, file] of Object.entries(stagedDocuments) as [
+            JobSeekerDocumentTypeCode,
+            File,
+          ][]) {
+            try {
+              await uploadDocument.mutateAsync({ documentType, file })
+            } catch {
+              // intentionally swallowed — see comment above
+            }
+          }
+
+          const allPresent = REQUIRED_DOCUMENT_TYPES.every((type) => stagedDocuments[type])
+          if (allPresent) {
+            submitForReview.mutate(undefined, {
+              onSuccess: () => void navigate('/dashboard', { replace: true }),
+              onError: () => void navigate('/dashboard', { replace: true }),
+            })
+          } else {
+            void navigate('/dashboard', { replace: true })
+          }
         },
       },
     )
-  }
-
-  function handleUploadDocument(documentType: JobSeekerDocumentTypeCode, file: File) {
-    uploadDocument.mutate(
-      { documentType, file },
-      {
-        onSuccess: (document) => {
-          setDocuments((prev) => [...prev.filter((d) => d.documentType !== documentType), document])
-        },
-      },
-    )
-  }
-
-  function handleFinish() {
-    const allPresent = REQUIRED_DOCUMENT_TYPES.every((type) =>
-      documents.some((d) => d.documentType === type),
-    )
-    if (allPresent) {
-      submitForReview.mutate(undefined, {
-        onSuccess: () => void navigate('/dashboard', { replace: true }),
-        onError: () => void navigate('/dashboard', { replace: true }),
-      })
-    } else {
-      void navigate('/dashboard', { replace: true })
-    }
   }
 
   return (
     <AuthScaffold maxWidth={520}>
-      <AuthHeader title={t('registerTitle')} />
+      <AuthHeader title={t('auth:registerTitle')} />
 
       <RegistrationStepper current={step} steps={REGISTRATION_STEPS_WITH_DOCUMENTS} />
 
       {step === 'email' && (
         <>
-          <p className="mb-4 text-sm text-content-secondary">{t('emailStepHint')}</p>
+          <p className="mb-4 text-sm text-content-secondary">{t('auth:emailStepHint')}</p>
           <EmailStep
             defaultEmail={email}
             isSubmitting={requestEmailOtp.isPending}
@@ -152,65 +150,52 @@ export default function RegisterJobSeekerPage() {
         />
       )}
 
+      {step === 'terms' && (
+        <TermsStep
+          onAgree={() => {
+            setAcceptTerms(true)
+            setStep('documents')
+          }}
+          onBack={() => setStep('otp')}
+        />
+      )}
+
+      {step === 'documents' && (
+        <DocumentsStageStep
+          items={REQUIRED_DOCUMENT_TYPES.map((type) => ({
+            type,
+            label: t(`jobSeekerProfile:documentType.${type}`),
+            file: stagedDocuments[type],
+          }))}
+          hint={t('auth:documentsStepHint')}
+          onSelect={(type, file) => setStagedDocuments((prev) => ({ ...prev, [type]: file }))}
+          onContinue={() => setStep('details')}
+          onBack={() => setStep('terms')}
+        />
+      )}
+
       {step === 'details' && (
         <DetailsStep
           email={email}
-          isSubmitting={registerJobSeeker.isPending}
+          isSubmitting={registerJobSeeker.isPending || isFinishing}
           submitError={errorMessage(registerJobSeeker.error)}
           onSubmit={handleRegister}
         />
       )}
 
-      {step === 'documents' && (
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-content-secondary">{t('documentsStepHint')}</p>
-
-          {REQUIRED_DOCUMENT_TYPES.map((type) => (
-            <DocumentUploadCard
-              key={type}
-              documentType={type}
-              document={documents.find((d) => d.documentType === type)}
-              isUploading={uploadDocument.isPending}
-              error={
-                uploadDocument.variables?.documentType === type
-                  ? errorMessage(uploadDocument.error)
-                  : undefined
-              }
-              onUpload={(file) => handleUploadDocument(type, file)}
-            />
-          ))}
-
-          {errorMessage(submitForReview.error) && (
-            <p className="text-sm text-danger">{errorMessage(submitForReview.error)}</p>
-          )}
-
-          <Button
-            type="button"
-            variant="primary"
-            disabled={submitForReview.isPending}
-            onClick={handleFinish}
-          >
-            {t('finishRegistration')}
-          </Button>
-          <p className="text-xs text-content-tertiary">{t('skipDocumentsForNow')}</p>
-        </div>
-      )}
-
-      {step !== 'documents' && (
-        <p className="mt-6 text-center text-[14px] text-content-secondary">
-          {t('alreadyHaveAccount')}{' '}
-          <Link to="/login" className="font-bold text-brand hover:text-brand-hover hover:underline">
-            {t('loginLink')}
-          </Link>
-          {' · '}
-          <Link
-            to="/register/employer"
-            className="font-bold text-brand hover:text-brand-hover hover:underline"
-          >
-            {t('registerEmployerLink')}
-          </Link>
-        </p>
-      )}
+      <p className="mt-6 text-center text-[14px] text-content-secondary">
+        {t('auth:alreadyHaveAccount')}{' '}
+        <Link to="/login" className="font-bold text-brand hover:text-brand-hover hover:underline">
+          {t('auth:loginLink')}
+        </Link>
+        {' · '}
+        <Link
+          to="/register/employer"
+          className="font-bold text-brand hover:text-brand-hover hover:underline"
+        >
+          {t('auth:registerEmployerLink')}
+        </Link>
+      </p>
     </AuthScaffold>
   )
 }

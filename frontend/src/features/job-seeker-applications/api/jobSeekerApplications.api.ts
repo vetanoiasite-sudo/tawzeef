@@ -12,6 +12,8 @@ export const jobSeekerApplicationsApi = {
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),
+  getMineById: (id: string) =>
+    httpClient.get<MyApplicationListItem>(`/api/job-seekers/me/applications/${id}`),
   withdraw: (id: string) =>
     httpClient.post<void>(`/api/job-seekers/me/applications/${id}/withdraw`),
 }

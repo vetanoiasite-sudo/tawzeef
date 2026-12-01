@@ -39,6 +39,9 @@ export type JobDetails = {
   publishedAt: string | null
   expiresAt: string | null
   contactNote: string
+  /** The viewing job seeker's own active (non-withdrawn) application id for this ad, if any —
+   * null for anonymous/other-role viewers or a seeker who hasn't applied (or withdrew). */
+  myApplicationId: string | null
 }
 
 /** Home page "trust strip" — real platform counts. */

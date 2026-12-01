@@ -48,7 +48,7 @@ export function NewPasswordStep({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" variant="primary" disabled={isSubmitting}>
+      <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ التحديث...">
         {t('auth:resetPasswordSubmit')}
       </Button>
     </form>

@@ -1,6 +1,20 @@
 import clsx from 'clsx'
 import { type ButtonHTMLAttributes, forwardRef } from 'react'
 
+function Spinner() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" opacity="0.25" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'success' | 'ghost'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
@@ -28,17 +42,28 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize
   fullWidth?: boolean
+  /** Confirmed 2026-12-02 (real UX complaint): a button that only went opacity-60-and-unclickable
+   * while its request was in flight gave no sign anything was happening — this adds a spinner and
+   * swaps the label for `loadingText` (a generic fallback if omitted) until `loading` goes back to
+   * false. Implies disabled — never pass `loading` without the caller also having disabled the
+   * button via its own `disabled` prop for the same condition (most call sites already do, for the
+   * mutation's own `isPending`). */
+  loading?: boolean
+  loadingText?: string
 }
 
+const DEFAULT_LOADING_TEXT = 'جارِ التنفيذ...'
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', fullWidth, className, disabled, ...props },
+  { variant = 'primary', size = 'md', fullWidth, className, disabled, loading, loadingText, children, ...props },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={props.type ?? 'button'}
-      disabled={disabled}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={clsx(
         'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-200 font-bold tracking-[0.01em] transition-colors duration-150',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
@@ -49,6 +74,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className,
       )}
       {...props}
-    />
+    >
+      {loading && <Spinner />}
+      {loading ? (loadingText ?? DEFAULT_LOADING_TEXT) : children}
+    </button>
   )
 })

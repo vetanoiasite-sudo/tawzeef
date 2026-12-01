@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useReviewQueue } from '../api/officeEmployerReview.queries'
 import type { EmployerVerificationStatusCode } from '../types/officeEmployerReview.types'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { FilterChips } from '@/shared/ui/FilterChips'
@@ -43,6 +44,7 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('queueTitle')} />
 
       <FilterChips

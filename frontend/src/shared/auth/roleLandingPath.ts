@@ -9,6 +9,8 @@ export function roleLandingPath(role: string): string {
       return '/dashboard'
     case 'Employer':
       return '/employer/dashboard'
+    case 'Advertiser':
+      return '/advertiser/dashboard'
     case 'OfficeAdmin':
     case 'OfficeStaff':
       return '/office/dashboard'

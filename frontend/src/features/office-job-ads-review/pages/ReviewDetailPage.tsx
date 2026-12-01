@@ -52,8 +52,10 @@ export default function ReviewDetailPage() {
   const canEdit = hasPermission('jobadvertisements.edit')
   const canAssignCategory = ad.status === 'UnderReview' && hasPermission('jobadvertisements.approve')
   const canDecide = ad.status === 'UnderReview' && hasPermission('jobadvertisements.approve')
+  // Confirmed 2026-11-30: approval publishes immediately now, so "awaiting payment" is Published
+  // with no payment recorded yet (ApprovedAwaitingPayment is kept in the enum for old data only).
   const canConfirmPayment =
-    ad.status === 'ApprovedAwaitingPayment' && hasPermission('advertisementpayments.record')
+    ad.status === 'Published' && !ad.payment && hasPermission('advertisementpayments.record')
   const canPause = ad.status === 'Published' && hasPermission('jobadvertisements.pause')
   const canResume = ad.status === 'Paused' && hasPermission('jobadvertisements.pause')
 
@@ -146,6 +148,8 @@ export default function ReviewDetailPage() {
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">
             <CategoryAssignmentForm
               employerSuggestion={ad.category}
+              suggestedCategoryId={ad.suggestedCategoryId}
+              suggestedCategoryName={ad.suggestedCategoryName}
               currentCategoryId={ad.categoryId}
               currentCategoryName={ad.categoryName}
               isSubmitting={assignCategory.isPending}
@@ -165,6 +169,8 @@ export default function ReviewDetailPage() {
                 <Button
                   variant="success"
                   disabled={approve.isPending || !ad.categoryId}
+                  loading={approve.isPending}
+                  loadingText="جارِ الموافقة..."
                   onClick={() => approve.mutate()}
                 >
                   {t('approveAction')}
@@ -201,8 +207,8 @@ export default function ReviewDetailPage() {
               <PaymentConfirmForm
                 isSubmitting={confirmPayment.isPending}
                 error={errorMessage(confirmPayment.error)}
-                onConfirm={(jobAdvertisementPackageId, file) => {
-                  confirmPayment.mutate({ jobAdvertisementPackageId, file })
+                onConfirm={(file) => {
+                  confirmPayment.mutate({ file })
                   setShowPayment(false)
                 }}
                 onCancel={() => setShowPayment(false)}
@@ -213,12 +219,24 @@ export default function ReviewDetailPage() {
 
         <div className="flex flex-wrap gap-3 border-t border-surface-muted pt-5">
           {canPause && (
-            <Button variant="danger" disabled={pause.isPending} onClick={() => pause.mutate()}>
+            <Button
+              variant="danger"
+              disabled={pause.isPending}
+              loading={pause.isPending}
+              loadingText="جارِ الإيقاف..."
+              onClick={() => pause.mutate()}
+            >
               {t('pauseAction')}
             </Button>
           )}
           {canResume && (
-            <Button variant="primary" disabled={resume.isPending} onClick={() => resume.mutate()}>
+            <Button
+              variant="primary"
+              disabled={resume.isPending}
+              loading={resume.isPending}
+              loadingText="جارِ الاستئناف..."
+              onClick={() => resume.mutate()}
+            >
               {t('resumeAction')}
             </Button>
           )}

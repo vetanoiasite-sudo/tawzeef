@@ -16,10 +16,22 @@ export function TriageControl({
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold text-text">{t('triageSection')}</h3>
       <div className="flex gap-2">
-        <Button variant="success" disabled={isSubmitting} onClick={() => onDecide('Valid')}>
+        <Button
+          variant="success"
+          disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingText="جارِ الحفظ..."
+          onClick={() => onDecide('Valid')}
+        >
           {t('markValid')}
         </Button>
-        <Button variant="danger" disabled={isSubmitting} onClick={() => onDecide('Invalid')}>
+        <Button
+          variant="danger"
+          disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingText="جارِ الحفظ..."
+          onClick={() => onDecide('Invalid')}
+        >
           {t('markInvalid')}
         </Button>
       </div>

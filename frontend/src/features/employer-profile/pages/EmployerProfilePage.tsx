@@ -20,6 +20,7 @@ import {
   REQUIRED_DOCUMENT_TYPES,
   type EmployerDocumentTypeCode,
 } from '../types/employerProfile.types'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -79,6 +80,7 @@ export default function EmployerProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
 
       <MyOfficesCard />
@@ -121,7 +123,11 @@ export default function EmployerProfilePage() {
             key={type}
             documentType={type}
             document={profile.documents.find((d) => d.documentType === type)}
-            isUploading={uploadDocument.isPending}
+            // One uploadDocument mutation is shared across all three document cards (confirmed
+            // 2026-12-02, same bug class as MyApplicationsPage's withdraw button) — scope to this
+            // card's own documentType the same way `error`/`justSucceeded` below already do, or
+            // uploading one document would show all three cards as uploading.
+            isUploading={uploadDocument.isPending && uploadDocument.variables?.documentType === type}
             error={
               uploadDocument.variables?.documentType === type
                 ? errorMessage(uploadDocument.error)
@@ -137,6 +143,8 @@ export default function EmployerProfilePage() {
         <div className="flex flex-col items-start gap-2">
           <Button
             disabled={!canSubmit || submitForReview.isPending}
+            loading={submitForReview.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() => submitForReview.mutate(undefined, { onSuccess: () => toast.success(t('submitSuccess')) })}
           >
             {t('submitForReview')}

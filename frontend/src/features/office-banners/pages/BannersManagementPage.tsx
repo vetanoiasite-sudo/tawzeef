@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreateBanner, useOfficeBanners, useToggleBannerPause } from '../api/officeBanners.queries'
 import { ApiError } from '@/shared/api/types'
 import { env } from '@/shared/config/env'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -26,6 +27,7 @@ export default function BannersManagementPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
@@ -37,7 +39,13 @@ export default function BannersManagementPage() {
               className="hidden"
               onChange={handleFileChange}
             />
-            <Button variant="primary" disabled={create.isPending} onClick={() => inputRef.current?.click()}>
+            <Button
+              variant="primary"
+              disabled={create.isPending}
+              loading={create.isPending}
+              loadingText="جارِ الرفع..."
+              onClick={() => inputRef.current?.click()}
+            >
               {t('uploadAction')}
             </Button>
           </>
@@ -75,7 +83,13 @@ export default function BannersManagementPage() {
                 <Button
                   variant="secondary"
                   size="sm"
+                  // One togglePause mutation is shared across every banner card (confirmed
+                  // 2026-12-02, same bug class as MyApplicationsPage's withdraw button) — gate
+                  // the visible loading state on `variables.id`, not just `isPending`, or
+                  // pausing one banner would show every card's button as loading too.
                   disabled={togglePause.isPending}
+                  loading={togglePause.isPending && togglePause.variables?.id === banner.id}
+                  loadingText={banner.status === 'Active' ? 'جارِ الإيقاف...' : 'جارِ الاستئناف...'}
                   onClick={() => togglePause.mutate({ id: banner.id, pause: banner.status === 'Active' })}
                 >
                   {banner.status === 'Active' ? t('pauseAction') : t('resumeAction')}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { useCreateSuggestion, useMySuggestions } from '../api/suggestions.queries'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -24,6 +25,7 @@ export default function MySuggestionsPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
+      <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
@@ -51,6 +53,8 @@ export default function MySuggestionsPage() {
             <Button
               variant="primary"
               disabled={create.isPending || !content.trim()}
+              loading={create.isPending}
+              loadingText="جارِ الإرسال..."
               onClick={() =>
                 create.mutate(
                   { content: content.trim() },

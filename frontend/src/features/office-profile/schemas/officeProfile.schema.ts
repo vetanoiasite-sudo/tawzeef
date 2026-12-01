@@ -7,5 +7,6 @@ export const officeProfileFormSchema = z.object({
   city: z.string().trim().max(100, 'validation:tooLong'),
   phone: z.string().trim().max(30, 'validation:tooLong'),
   email: z.union([z.literal(''), z.email('validation:emailFormat')]),
+  paymentContactPhone: z.string().trim().max(30, 'validation:tooLong'),
 })
 export type OfficeProfileFormValues = z.infer<typeof officeProfileFormSchema>

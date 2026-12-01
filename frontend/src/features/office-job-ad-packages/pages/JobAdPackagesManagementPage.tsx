@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { JobAdPackageRow } from '../components/JobAdPackageRow'
 import { useOfficeJobAdPackages, useToggleJobAdPackageActive, useUpdateJobAdPackage } from '../api/officeJobAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
+import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -20,6 +21,7 @@ export default function JobAdPackagesManagementPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <BackToHomeLink />
       <PageHeader title={t('pageTitle')} />
       <p className="text-sm text-content-secondary">{t('pageSubtitle')}</p>
 

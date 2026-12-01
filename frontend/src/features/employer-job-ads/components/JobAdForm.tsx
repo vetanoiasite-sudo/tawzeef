@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { jobAdFormSchema, type JobAdFormValues } from '../schemas/jobAd.schema'
 import type { JobAdDetail } from '../types/employerJobAds.types'
+import { useActiveJobAdPackages } from '../api/employerJobAds.queries'
 import { useMyEmployerOffices } from '@/features/employer-profile/api/employerProfile.queries'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
+import { CategoryAutocomplete } from '@/features/job-categories'
 
 export function JobAdForm({
   ad,
@@ -31,17 +33,20 @@ export function JobAdForm({
     handleSubmit,
     setValue,
     getValues,
+    watch,
     formState: { errors },
   } = useForm<z.input<typeof jobAdFormSchema>, unknown, JobAdFormValues>({
     resolver: zodResolver(jobAdFormSchema),
     defaultValues: {
       officeId: ad?.officeId ?? '',
+      jobAdvertisementPackageId: ad?.package?.id ?? '',
       title: ad?.title ?? '',
       description: ad?.description ?? '',
       experienceRequirement: ad?.experienceRequirement ?? '',
       workingHours: ad?.workingHours ?? '',
       address: ad?.address ?? '',
       category: ad?.category ?? '',
+      suggestedCategoryId: ad?.suggestedCategoryId ?? '',
       city: ad?.city ?? '',
       employmentType: ad?.employmentType ?? '',
       salaryMin: ad?.salaryMin ?? '',
@@ -49,6 +54,10 @@ export function JobAdForm({
       vacancyCount: ad?.vacancyCount ?? 1,
     },
   })
+  const category = watch('category')
+  const suggestedCategoryId = watch('suggestedCategoryId')
+  const officeId = watch('officeId')
+  const jobAdvertisementPackageId = watch('jobAdvertisementPackageId')
 
   // Auto-select the employer's only Approved office once it loads — on create only, and only
   // while nothing has been chosen yet (never overrides an explicit pick or an existing ad's fixed
@@ -60,6 +69,12 @@ export function JobAdForm({
     setValue('officeId', onlyOffice.officeId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [approvedOffices.length])
+
+  const { data: packages } = useActiveJobAdPackages(officeId || '')
+  const activePackages = packages ?? []
+  // Falls back to the first active package, computed at render time rather than synced via an
+  // effect — same pattern CommercialAdForm (advertiser-dashboard) uses for its own package Select.
+  const effectivePackageId = jobAdvertisementPackageId || activePackages[0]?.id || ''
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-5">
@@ -83,6 +98,28 @@ export function JobAdForm({
           </Select>
         )}
 
+        {officeId &&
+          (activePackages.length === 0 ? (
+            <p className="text-sm text-danger sm:col-span-2">
+              {t('employerJobAds:noActivePackages')}
+            </p>
+          ) : (
+            <Select
+              id="jobAdvertisementPackageId"
+              label={t('employerJobAds:packageLabel')}
+              className="sm:col-span-2"
+              error={errors.jobAdvertisementPackageId ? t(errors.jobAdvertisementPackageId.message ?? '') : undefined}
+              value={effectivePackageId}
+              onChange={(e) => setValue('jobAdvertisementPackageId', e.target.value)}
+            >
+              {activePackages.map((pkg) => (
+                <option key={pkg.id} value={pkg.id}>
+                  {pkg.name} — {pkg.price} {pkg.currency} {t('employerJobAds:packagePriceSuffix', { days: pkg.durationDays })}
+                </option>
+              ))}
+            </Select>
+          ))}
+
         <TextInput
           id="title"
           label={t('employerJobAds:titleLabel')}
@@ -100,10 +137,16 @@ export function JobAdForm({
           {...register('description')}
         />
 
-        <TextInput
+        <CategoryAutocomplete
           id="category"
           label={t('employerJobAds:categoryLabel')}
-          {...register('category')}
+          value={category}
+          categoryId={suggestedCategoryId || null}
+          onChange={(text, id) => {
+            setValue('category', text)
+            setValue('suggestedCategoryId', id ?? '')
+          }}
+          error={errors.category ? t(errors.category.message ?? '') : undefined}
         />
 
         {/* A governorate dropdown, not free text — the real Governorates table (api/governorates),
@@ -173,7 +216,14 @@ export function JobAdForm({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" variant="primary" disabled={isSubmitting} className="self-start">
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={isSubmitting}
+        loading={isSubmitting}
+        loadingText="جارِ الحفظ..."
+        className="self-start"
+      >
         {t('employerJobAds:save')}
       </Button>
     </form>

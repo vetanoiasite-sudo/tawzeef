@@ -39,6 +39,7 @@ export function OfficeProfileCompletionForm({
       city: office.city ?? '',
       phone: office.phone ?? '',
       email: office.email ?? '',
+      paymentContactPhone: office.paymentContactPhone ?? '',
     },
   })
 
@@ -87,6 +88,14 @@ export function OfficeProfileCompletionForm({
           {...register('phone')}
         />
 
+        <TextInput
+          id="paymentContactPhone"
+          type="tel"
+          label={t('officeProfile:paymentContactPhoneLabel')}
+          error={errors.paymentContactPhone ? t(errors.paymentContactPhone.message ?? '') : undefined}
+          {...register('paymentContactPhone')}
+        />
+
         <div className="sm:col-span-2">
           <TextInput
             id="address"
@@ -110,7 +119,13 @@ export function OfficeProfileCompletionForm({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" disabled={isSubmitting || !isDirty} className="self-start">
+      <Button
+        type="submit"
+        disabled={isSubmitting || !isDirty}
+        loading={isSubmitting}
+        loadingText="جارِ الحفظ..."
+        className="self-start"
+      >
         {t('officeProfile:save')}
       </Button>
     </form>

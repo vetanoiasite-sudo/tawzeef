@@ -21,6 +21,21 @@ export function useUnreadNotificationCount() {
   })
 }
 
+/** Same query/poll as useUnreadNotificationCount (identical queryKey — React Query dedupes the
+ * two into one request), read for the notification itself instead of just its count. Drives
+ * NewActivityPopup: confirmed 2026-12-01, a brief auto-dismissing popup for a notification that
+ * arrives while the office member already has the app open, since there's still no push channel
+ * (this doc comment's own neighbor) — polling is the only way to notice one "live". */
+export function useLatestUnreadNotification() {
+  const query: NotificationQuery = { unreadOnly: true, pageIndex: 0, pageSize: 1 }
+  return useQuery({
+    queryKey: notificationsKeys.mine(query),
+    queryFn: () => notificationsApi.listMine(query),
+    select: (data) => data.items[0] ?? null,
+    refetchInterval: 60_000,
+  })
+}
+
 export function useMarkNotificationRead() {
   const queryClient = useQueryClient()
   return useMutation({

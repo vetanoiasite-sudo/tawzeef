@@ -119,7 +119,13 @@ export function DetailsStep({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" variant="primary" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={isSubmitting}
+        loading={isSubmitting}
+        loadingText="جارِ إنشاء الحساب..."
+      >
         {t('auth:createAccount')}
       </Button>
     </form>

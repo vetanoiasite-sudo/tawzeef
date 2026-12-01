@@ -117,6 +117,8 @@ export function OfficeForm({
             type="submit"
             variant="primary"
             disabled={isSubmitting || !name.trim() || (!office && !code.trim())}
+            loading={isSubmitting}
+            loadingText={office ? 'جارِ الحفظ...' : 'جارِ الإنشاء...'}
           >
             {office ? t('saveChanges') : t('createOffice')}
           </Button>

@@ -202,7 +202,13 @@ export function ProfileCompletionForm({
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
-      <Button type="submit" disabled={isSubmitting || !isDirty} className="self-start">
+      <Button
+        type="submit"
+        disabled={isSubmitting || !isDirty}
+        loading={isSubmitting}
+        loadingText="جارِ الحفظ..."
+        className="self-start"
+      >
         {t('jobSeekerProfile:save')}
       </Button>
     </form>

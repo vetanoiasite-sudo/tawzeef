@@ -5,6 +5,7 @@ import type {
   LoginPayload,
   OtpVerifiedResult,
   PublicOffice,
+  RegisterAdvertiserPayload,
   RegisterEmployerPayload,
   RegisterJobSeekerPayload,
   RequestEmailOtpPayload,
@@ -27,6 +28,8 @@ export const authApi = {
     httpClient.post<AuthResult>('/api/auth/register/job-seeker', payload),
   registerEmployer: (payload: RegisterEmployerPayload) =>
     httpClient.post<AuthResult>('/api/auth/register/employer', payload),
+  registerAdvertiser: (payload: RegisterAdvertiserPayload) =>
+    httpClient.post<AuthResult>('/api/auth/register/advertiser', payload),
   acceptStaffInvite: (payload: AcceptStaffInvitePayload) =>
     httpClient.post<AuthResult>('/api/auth/accept-staff-invite', payload),
   login: (payload: LoginPayload) => httpClient.post<AuthResult>('/api/auth/login', payload),

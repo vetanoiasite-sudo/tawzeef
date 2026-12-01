@@ -29,6 +29,12 @@ export function useUpdateDesiredCategory() {
   })
 }
 
+export function useSuggestJobCategory() {
+  return useMutation({
+    mutationFn: jobSeekerProfileApi.suggestCategory,
+  })
+}
+
 export function useUploadJobSeekerDocument() {
   const queryClient = useQueryClient()
   return useMutation({

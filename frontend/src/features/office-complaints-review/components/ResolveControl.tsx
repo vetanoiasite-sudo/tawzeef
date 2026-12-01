@@ -48,6 +48,8 @@ export function ResolveControl({
             <Button
               variant="primary"
               disabled={isSubmitting || !notes.trim()}
+              loading={isSubmitting}
+              loadingText="جارِ الحفظ..."
               onClick={() => onResolve(outcome, notes.trim())}
             >
               {t('confirm')}

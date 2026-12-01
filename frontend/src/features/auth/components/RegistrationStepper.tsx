@@ -1,16 +1,21 @@
 import clsx from 'clsx'
 import { useTranslation } from 'react-i18next'
 
-const DEFAULT_STEPS = ['email', 'otp', 'details'] as const
+// Confirmed 2026-12-01: terms acceptance is its own wizard step (full text + checkbox, gating
+// the "continue" button), the same way "documents" already is — not a link out of the details
+// form (TermsStep's own doc comment explains why).
+const DEFAULT_STEPS = ['email', 'otp', 'terms', 'details'] as const
 // Job-seeker AND employer registration (2026-11-24 product request, confirmed for both roles):
-// document upload is its own step inside the wizard, not a separate page reached after the
-// account already exists.
-export const REGISTRATION_STEPS_WITH_DOCUMENTS = ['email', 'otp', 'details', 'documents'] as const
-type Step = 'email' | 'otp' | 'details' | 'documents'
+// document upload is its own step inside the wizard. Confirmed 2026-12-01: it now runs BEFORE
+// "بيانات الحساب" — files are only staged client-side here (DocumentStageCard's own doc comment)
+// and actually uploaded right after the account is created at the details step.
+export const REGISTRATION_STEPS_WITH_DOCUMENTS = ['email', 'otp', 'terms', 'documents', 'details'] as const
+type Step = 'email' | 'otp' | 'terms' | 'details' | 'documents'
 
 const LABEL_KEY: Record<Step, string> = {
   email: 'auth:stepEmail',
   otp: 'auth:stepOtp',
+  terms: 'auth:stepTerms',
   details: 'auth:stepDetails',
   documents: 'auth:stepDocuments',
 }

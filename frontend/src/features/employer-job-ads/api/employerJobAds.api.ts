@@ -6,18 +6,21 @@ import type {
   ApplicantsFilter,
   JobAdDetail,
   JobAdListItem,
+  JobAdPackageOption,
   JobAdQueryFilter,
 } from '../types/employerJobAds.types'
 
 function toRequestDto(values: JobAdFormValues) {
   return {
     officeId: values.officeId,
+    jobAdvertisementPackageId: values.jobAdvertisementPackageId,
     title: values.title,
     description: values.description || null,
     experienceRequirement: values.experienceRequirement || null,
     workingHours: values.workingHours || null,
     address: values.address || null,
     category: values.category || null,
+    suggestedCategoryId: values.suggestedCategoryId || null,
     city: values.city || null,
     employmentType: values.employmentType || null,
     salaryMin: values.salaryMin === '' ? null : values.salaryMin,
@@ -34,6 +37,10 @@ export const employerJobAdsApi = {
       pageSize: filter.pageSize,
     }),
   getById: (id: string) => httpClient.get<JobAdDetail>(`/api/employer/job-advertisements/${id}`),
+  // What the create/edit form's package picker offers — active packages for the office the
+  // employer picked (confirmed 2026-11-30: the employer chooses the package, not the office).
+  listActivePackagesForOffice: (officeId: string) =>
+    httpClient.get<JobAdPackageOption[]>('/api/employer/job-advertisements/packages', { query: { officeId } }),
   create: (values: JobAdFormValues) =>
     httpClient.post<JobAdDetail>('/api/employer/job-advertisements', toRequestDto(values)),
   update: (id: string, values: JobAdFormValues) =>

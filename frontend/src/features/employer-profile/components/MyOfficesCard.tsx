@@ -100,7 +100,13 @@ export function MyOfficesCard() {
               <p className="text-sm text-danger">{errorMessage(submitToOffices.error)}</p>
             )}
             <div className="flex gap-2">
-              <Button size="sm" disabled={!canSubmit || submitToOffices.isPending} onClick={handleSubmit}>
+              <Button
+                size="sm"
+                disabled={!canSubmit || submitToOffices.isPending}
+                loading={submitToOffices.isPending}
+                loadingText="جارِ الإرسال..."
+                onClick={handleSubmit}
+              >
                 {t('employerProfile:submitToMoreOfficesAction', { defaultValue: 'إرسال' })}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => setShowAddMore(false)}>

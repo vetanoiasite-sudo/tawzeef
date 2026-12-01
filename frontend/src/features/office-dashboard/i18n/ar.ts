@@ -2,12 +2,17 @@ export const officeDashboardAr = {
   dashboardNav: 'لوحة التحكم',
   dashboardGreeting: 'أهلًا بك، {{name}}',
   dashboardSubtitle: 'نظرة سريعة على كل حاجة محتاجة متابعتك، وأماكن وصول سريع لباقي المكتب.',
-  pendingJobSeekersLabel: 'طلبات طالبي عمل بانتظار المراجعة',
-  pendingEmployersLabel: 'طلبات أصحاب عمل بانتظار المراجعة',
-  pendingJobAdsLabel: 'إعلانات وظائف بانتظار المراجعة',
+  // Confirmed 2026-12-01: each card's big number is now the category's TOTAL — the
+  // awaiting-review/new count moved to a small notification-style badge on the icon instead (see
+  // OfficeDashboardPage.tsx's StatCard), so these labels no longer say "بانتظار المراجعة"/"جديدة"
+  // themselves.
+  jobSeekersLabel: 'طالبي عمل',
+  employersLabel: 'أصحاب عمل',
+  jobAdsLabel: 'الإعلانات الوظيفية',
   awaitingPaymentLabel: 'إعلانات بانتظار تأكيد السداد',
-  newComplaintsLabel: 'شكاوى جديدة',
-  newSuggestionsLabel: 'اقتراحات جديدة',
+  commercialAdsLabel: 'الإعلانات التجارية',
+  complaintsLabel: 'الشكاوى',
+  suggestionsLabel: 'الاقتراحات',
   dueFollowUpsLabel: 'متابعات توظيف مستحقة',
   viewAction: 'عرض',
   needsAttentionSection: 'يحتاج انتباهك',
@@ -15,6 +20,7 @@ export const officeDashboardAr = {
   quickLinksSection: 'الوصول السريع',
   quickNav: {
     jobAdsReview: 'مراجعة الإعلانات الوظيفية',
+    commercialAdsReview: 'مراجعة الإعلانات التجارية',
     jobSeekersReview: 'مراجعة الباحثين عن عمل',
     employersReview: 'مراجعة أصحاب العمل',
     hiringFollowUps: 'متابعات التوظيف',

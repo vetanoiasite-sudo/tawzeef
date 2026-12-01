@@ -41,6 +41,8 @@ export function NotificationResponseActions({
         <Button
           size="sm"
           disabled={isPending}
+          loading={respondToEmploymentCheck.isPending}
+          loadingText="جارِ الإرسال..."
           onClick={() =>
             respondToEmploymentCheck.mutate({ id: relatedId, foundJob: true }, { onSuccess: onResponded })
           }
@@ -51,6 +53,8 @@ export function NotificationResponseActions({
           size="sm"
           variant="secondary"
           disabled={isPending}
+          loading={respondToEmploymentCheck.isPending}
+          loadingText="جارِ الإرسال..."
           onClick={() =>
             respondToEmploymentCheck.mutate({ id: relatedId, foundJob: false }, { onSuccess: onResponded })
           }
@@ -74,6 +78,8 @@ export function NotificationResponseActions({
           <Button
             size="sm"
             disabled={isPending}
+            loading={respondToHiringFollowUp.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() =>
               respondToHiringFollowUp.mutate(
                 { id: relatedId, stillEmployed: true, notes: notes || undefined },
@@ -87,6 +93,8 @@ export function NotificationResponseActions({
             size="sm"
             variant="secondary"
             disabled={isPending}
+            loading={respondToHiringFollowUp.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() =>
               respondToHiringFollowUp.mutate(
                 { id: relatedId, stillEmployed: false, notes: notes || undefined },
@@ -114,6 +122,8 @@ export function NotificationResponseActions({
           <Button
             size="sm"
             disabled={isPending}
+            loading={respondToInterviewFeedback.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() =>
               respondToInterviewFeedback.mutate(
                 { id: relatedId, outcome: 'Accepted', notes: notes || undefined },
@@ -127,6 +137,8 @@ export function NotificationResponseActions({
             size="sm"
             variant="secondary"
             disabled={isPending}
+            loading={respondToInterviewFeedback.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() =>
               respondToInterviewFeedback.mutate(
                 { id: relatedId, outcome: 'Rejected', notes: notes || undefined },
@@ -140,6 +152,8 @@ export function NotificationResponseActions({
             size="sm"
             variant="tertiary"
             disabled={isPending}
+            loading={respondToInterviewFeedback.isPending}
+            loadingText="جارِ الإرسال..."
             onClick={() =>
               respondToInterviewFeedback.mutate(
                 { id: relatedId, outcome: 'StillWaiting', notes: notes || undefined },
