@@ -1,6 +1,6 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobSeekers/JobSeekerProfileDtos.cs. */
 
-export type JobSeekerDocumentTypeCode = 'RecommendationLetter' | 'NationalId' | 'Cv'
+export type JobSeekerDocumentTypeCode = 'RecommendationLetter' | 'NationalId' | 'Cv' | 'NationalIdBack'
 
 export type DocumentReviewStatusCode = 'Pending' | 'Approved' | 'Rejected'
 
@@ -81,9 +81,17 @@ export type UpdateJobSeekerProfilePayload = {
   jobTitle?: string
 }
 
-/** The 3 required documents (BUSINESS_REQUIREMENTS.md §5.1 Step 4) — fixed, not server-driven. */
+/** The documents a job seeker's profile must have before it can be submitted for review — fixed,
+ * not server-driven. Confirmed 2026-12-02: Cv is optional (ALL_DOCUMENT_TYPES below), so it's
+ * deliberately left out of this list — it no longer blocks registration or submitting for
+ * review. */
 export const REQUIRED_DOCUMENT_TYPES: JobSeekerDocumentTypeCode[] = [
   'RecommendationLetter',
   'NationalId',
-  'Cv',
+  'NationalIdBack',
 ]
+
+/** Every document type the profile page offers an upload slot for — REQUIRED_DOCUMENT_TYPES plus
+ * the optional Cv. Registration's own documents step only offers REQUIRED_DOCUMENT_TYPES (Cv can
+ * be added later from the profile page once the account exists). */
+export const ALL_DOCUMENT_TYPES: JobSeekerDocumentTypeCode[] = [...REQUIRED_DOCUMENT_TYPES, 'Cv']

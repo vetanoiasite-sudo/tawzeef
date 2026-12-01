@@ -9,7 +9,7 @@ export default defineConfig({
   server: {
     // Temporary: lets the Cloudflare quick-tunnel host through Vite's dev-server Host check
     // so a tester can open the app via the shared tunnel link. Revert once testing is done.
-    allowedHosts: ['cultural-twisted-beaver-rack.trycloudflare.com'],
+    allowedHosts: ['audio-turning-variety-sauce.trycloudflare.com'],
   },
   resolve: {
     alias: {

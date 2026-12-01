@@ -26,8 +26,9 @@ export const officeJobSeekerReviewAr = {
   documentsSection: 'المستندات',
   documentType: {
     RecommendationLetter: 'جواب التزكية',
-    NationalId: 'صورة البطاقة الشخصية',
-    Cv: 'السيرة الذاتية',
+    NationalId: 'صورة وش البطاقة الشخصية',
+    NationalIdBack: 'صورة ظهر البطاقة الشخصية',
+    Cv: 'السيرة الذاتية (اختياري)',
   },
   documentStatus: {
     Pending: 'قيد المراجعة',

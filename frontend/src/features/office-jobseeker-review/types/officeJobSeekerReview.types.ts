@@ -5,7 +5,7 @@ export type JobSeekerReviewStatusCode =
 
 export type DocumentReviewStatusCode = 'Pending' | 'Approved' | 'Rejected'
 
-export type JobSeekerDocumentTypeCode = 'RecommendationLetter' | 'NationalId' | 'Cv'
+export type JobSeekerDocumentTypeCode = 'RecommendationLetter' | 'NationalId' | 'Cv' | 'NationalIdBack'
 
 export type OfficeJobSeekerListItem = {
   id: string

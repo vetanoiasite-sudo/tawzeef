@@ -18,6 +18,7 @@ import {
 } from '../api/jobSeekerProfile.queries'
 import type { JobSeekerProfileFormValues } from '../schemas/jobSeekerProfile.schema'
 import {
+  ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
   type JobSeekerDocumentTypeCode,
 } from '../types/jobSeekerProfile.types'
@@ -140,7 +141,7 @@ export default function JobSeekerProfilePage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-text">{t('documentsSection')}</h2>
-        {REQUIRED_DOCUMENT_TYPES.map((type) => (
+        {ALL_DOCUMENT_TYPES.map((type) => (
           <DocumentUploadCard
             key={type}
             documentType={type}
