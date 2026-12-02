@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import {
+  ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
   useSubmitJobSeekerProfileForReview,
   useUploadJobSeekerDocument,
@@ -162,7 +163,11 @@ export default function RegisterJobSeekerPage() {
 
       {step === 'documents' && (
         <DocumentsStageStep
-          items={REQUIRED_DOCUMENT_TYPES.map((type) => ({
+          // Confirmed 2026-12-02: Cv is optional (not required for review, see the
+          // allPresent check below, which still only checks REQUIRED_DOCUMENT_TYPES) but must
+          // still be offered here — removing it from this step entirely was a mistake, it should
+          // only ever have skipped the mandatory *validation*, never the upload slot itself.
+          items={ALL_DOCUMENT_TYPES.map((type) => ({
             type,
             label: t(`jobSeekerProfile:documentType.${type}`),
             file: stagedDocuments[type],
