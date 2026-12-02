@@ -4,6 +4,7 @@ export {
   useSubmitJobSeekerProfileForReview,
   useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,
+  useUpdateDesiredCategory,
 } from './api/jobSeekerProfile.queries'
 export {
   ALL_DOCUMENT_TYPES,
@@ -11,4 +12,5 @@ export {
   type JobSeekerDocument,
   type JobSeekerDocumentTypeCode,
   type UpdateJobSeekerProfilePayload,
+  type UpdateDesiredCategoryPayload,
 } from './types/jobSeekerProfile.types'

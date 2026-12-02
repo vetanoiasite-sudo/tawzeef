@@ -7,6 +7,7 @@ import {
   ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
   useSubmitJobSeekerProfileForReview,
+  useUpdateDesiredCategory,
   useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,
   type JobSeekerDocumentTypeCode,
@@ -83,6 +84,7 @@ export default function RegisterJobSeekerPage() {
   const registerJobSeeker = useRegisterJobSeeker()
   const uploadDocument = useUploadJobSeekerDocument()
   const updateProfile = useUpdateMyJobSeekerProfile()
+  const updateDesiredCategory = useUpdateDesiredCategory()
   const createLanguage = useCreateLanguage()
   const createCourse = useCreateCourse()
   const uploadCourseCertificate = useUploadCourseCertificate()
@@ -198,6 +200,18 @@ export default function RegisterJobSeekerPage() {
             await updateProfile.mutateAsync(profilePayload)
           } catch {
             // intentionally swallowed — see comment above
+          }
+
+          // Confirmed 2026-12-02: the job-title category picked above IS the job seeker's desired
+          // category now (the two taxonomies merged — JobTitleOption.cs's own doc comment), so
+          // registration sets it automatically instead of leaving "التخصص المرغوب" unset and
+          // disconnected from what was just chosen.
+          if (jobData.jobTitleCategoryId) {
+            try {
+              await updateDesiredCategory.mutateAsync({ desiredCategoryId: jobData.jobTitleCategoryId })
+            } catch {
+              // intentionally swallowed — see comment above
+            }
           }
 
           for (const language of stagedLanguages) {

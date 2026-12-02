@@ -12,7 +12,8 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
-import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
+import { useJobTitleOptions } from '@/features/job-titles'
+import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
 
 // Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
@@ -58,7 +59,11 @@ export function ProfileCompletionForm({
       yearsOfExperience: profile.yearsOfExperience?.toString() ?? '',
       skills: profile.skills ?? '',
       careerSummary: profile.careerSummary ?? '',
-      jobTitleCategoryId: '',
+      // Confirmed 2026-12-02: the job-title category and "desired category" are now the exact
+      // same JobCategory row (the two taxonomies merged — JobTitleOption.cs's own doc comment),
+      // so a saved desiredCategoryId correctly pre-selects this cascade on load instead of
+      // leaving it (and the jobTitle select that depends on it) blank.
+      jobTitleCategoryId: profile.desiredCategoryId ?? '',
       jobTitle: profile.jobTitle ?? '',
       socialStatus: profile.socialStatus ?? '',
       conscriptionStatus: profile.conscriptionStatus ?? '',
@@ -91,7 +96,7 @@ export function ProfileCompletionForm({
   // category Select stays unset and currentJobTitleHint below shows the saved value as plain text
   // until the job seeker re-picks a category/title to change it (pragmatic UX call, confirmed in
   // this feature's own build notes).
-  const { data: jobTitleCategories } = useJobTitleCategories()
+  const { data: jobTitleCategories } = useJobCategories()
   const jobTitleCategoryId = watch('jobTitleCategoryId')
   const currentJobTitle = watch('jobTitle')
   const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
@@ -99,7 +104,17 @@ export function ProfileCompletionForm({
   const isEngineeringCategory = selectedJobTitleCategory?.name === ENGINEERING_CATEGORY_NAME
 
   const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
+  // Confirmed 2026-12-02: `watch('jobTitleCategoryId')` can still report '' on this effect's very
+  // first run even though defaultValues (profile.desiredCategoryId) already pre-selected it —
+  // without this mount guard, that first run looked like a real category change and wiped the
+  // saved jobTitle right back out, the same bug this whole prefill was meant to fix.
+  const isFirstJobTitleCategoryRunRef = useRef(true)
   useEffect(() => {
+    if (isFirstJobTitleCategoryRunRef.current) {
+      isFirstJobTitleCategoryRunRef.current = false
+      previousJobTitleCategoryIdRef.current = jobTitleCategoryId
+      return
+    }
     if (previousJobTitleCategoryIdRef.current !== jobTitleCategoryId) {
       previousJobTitleCategoryIdRef.current = jobTitleCategoryId
       setValue('jobTitle', '', { shouldValidate: true, shouldDirty: true })
@@ -109,6 +124,20 @@ export function ProfileCompletionForm({
       }
     }
   }, [jobTitleCategoryId, jobTitleCategories, setValue])
+
+  // Confirmed 2026-12-02: a native <select>'s defaultValue only applies once, at mount — the
+  // jobTitle select mounts with just the placeholder option (jobTitleOptions is still loading),
+  // so even though RHF's own form state correctly still holds the saved jobTitle, the browser
+  // never visually selects it once the real <option>s arrive afterward. Once this category's
+  // options load for the first time, re-push the (untouched) current value into the field so the
+  // DOM catches up.
+  const hasAppliedInitialJobTitleRef = useRef(false)
+  useEffect(() => {
+    if (hasAppliedInitialJobTitleRef.current) return
+    if (!jobTitleOptions || jobTitleOptions.length === 0) return
+    hasAppliedInitialJobTitleRef.current = true
+    setValue('jobTitle', getValues('jobTitle'))
+  }, [jobTitleOptions, setValue, getValues])
 
   // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
   // was (confusingly) populated from the governorate list itself; now it's a real city/markaz list

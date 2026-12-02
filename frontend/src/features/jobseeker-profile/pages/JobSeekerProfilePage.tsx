@@ -12,6 +12,7 @@ import {
   useMyJobSeekerOffices,
   useMyJobSeekerProfile,
   useSubmitJobSeekerProfileForReview,
+  useUpdateDesiredCategory,
   useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,
   useUploadJobSeekerPhoto,
@@ -38,6 +39,7 @@ export default function JobSeekerProfilePage() {
   const { data: profile, isLoading } = useMyJobSeekerProfile()
   const { data: offices } = useMyJobSeekerOffices()
   const updateProfile = useUpdateMyJobSeekerProfile()
+  const updateDesiredCategory = useUpdateDesiredCategory()
   const uploadDocument = useUploadJobSeekerDocument()
   const uploadPhoto = useUploadJobSeekerPhoto()
   const submitForReview = useSubmitJobSeekerProfileForReview()
@@ -85,6 +87,12 @@ export default function JobSeekerProfilePage() {
       },
       {
         onSuccess: () => {
+          // Confirmed 2026-12-02: the job-title category IS the desired category now (the two
+          // taxonomies merged — JobTitleOption.cs's own doc comment), so re-picking it here keeps
+          // "التخصص المرغوب" in sync instead of letting it drift from what's actually chosen.
+          if (values.jobTitleCategoryId && values.jobTitleCategoryId !== (profile?.desiredCategoryId ?? '')) {
+            updateDesiredCategory.mutate({ desiredCategoryId: values.jobTitleCategoryId })
+          }
           setIsEditing(false)
           toast.success(t('saveSuccess'))
         },

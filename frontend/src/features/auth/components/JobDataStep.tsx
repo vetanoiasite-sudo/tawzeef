@@ -13,7 +13,8 @@ import { Card } from '@/shared/ui/Card'
 import { LanguageForm, type CreateJobSeekerLanguageFormValues } from '@/features/jobseeker-languages'
 import { CourseForm, type CreateJobSeekerCourseFormValues } from '@/features/jobseeker-courses'
 import { ExperienceForm, type CreateJobSeekerExperienceFormValues } from '@/features/jobseeker-experiences'
-import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
+import { useJobTitleOptions } from '@/features/job-titles'
+import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
 
 export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificateFile: File | null }
@@ -106,7 +107,7 @@ export function JobDataStep({
   const educationLevel = watch('educationLevel')
   const postIntermediateType = watch('postIntermediateType')
 
-  const { data: jobTitleCategories } = useJobTitleCategories()
+  const { data: jobTitleCategories } = useJobCategories()
   const jobTitleCategoryId = watch('jobTitleCategoryId')
   const currentJobTitle = watch('jobTitle')
   const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
@@ -114,7 +115,17 @@ export function JobDataStep({
   const isEngineeringCategory = selectedCategory?.name === ENGINEERING_CATEGORY_NAME
 
   const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
+  // Confirmed 2026-12-02 (ProfileCompletionForm's own copy of this fix): `watch('jobTitleCategoryId')`
+  // can still report '' on this effect's very first run even when defaultValues (e.g. restoring
+  // jobDataDraft after a "back") already pre-selected it — without this mount guard, that first
+  // run looked like a real category change and wiped the restored jobTitle right back out.
+  const isFirstJobTitleCategoryRunRef = useRef(true)
   useEffect(() => {
+    if (isFirstJobTitleCategoryRunRef.current) {
+      isFirstJobTitleCategoryRunRef.current = false
+      previousJobTitleCategoryIdRef.current = jobTitleCategoryId
+      return
+    }
     if (previousJobTitleCategoryIdRef.current !== jobTitleCategoryId) {
       previousJobTitleCategoryIdRef.current = jobTitleCategoryId
       setValue('jobTitle', '', { shouldValidate: true, shouldDirty: true })
@@ -124,6 +135,19 @@ export function JobDataStep({
       }
     }
   }, [jobTitleCategoryId, jobTitleCategories, setValue])
+
+  // Confirmed 2026-12-02 (ProfileCompletionForm's own copy of this fix): a native <select>'s
+  // defaultValue only applies once, at mount — if jobTitleCategoryId arrives pre-filled (e.g.
+  // restoring jobDataDraft after a "back"), the jobTitle select mounts before its real options
+  // have loaded, so the DOM never visually catches up once they arrive. Re-push the value once
+  // this category's options load for the first time.
+  const hasAppliedInitialJobTitleRef = useRef(false)
+  useEffect(() => {
+    if (hasAppliedInitialJobTitleRef.current) return
+    if (!jobTitleOptions || jobTitleOptions.length === 0) return
+    hasAppliedInitialJobTitleRef.current = true
+    setValue('jobTitle', getValues('jobTitle'))
+  }, [jobTitleOptions, setValue, getValues])
 
   const [showLanguageForm, setShowLanguageForm] = useState(false)
   const [showCourseForm, setShowCourseForm] = useState(false)
