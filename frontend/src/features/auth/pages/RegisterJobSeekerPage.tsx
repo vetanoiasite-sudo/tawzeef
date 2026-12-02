@@ -32,7 +32,10 @@ import { OtpStep } from '../components/OtpStep'
 import { PersonalDataStep } from '../components/PersonalDataStep'
 import { REGISTRATION_STEPS_JOB_SEEKER, RegistrationStepper } from '../components/RegistrationStepper'
 import { TermsStep } from '../components/TermsStep'
-import type { JobSeekerJobDataFormValues, JobSeekerPersonalDataFormValues } from '../schemas/auth.schemas'
+import type {
+  JobSeekerJobDataFormValues,
+  JobSeekerPersonalDataFormValues,
+} from '../schemas/auth.schemas'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -57,6 +60,9 @@ export default function RegisterJobSeekerPage() {
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [stagedDocuments, setStagedDocuments] = useState<Partial<Record<JobSeekerDocumentTypeCode, File>>>({})
   const [personalData, setPersonalData] = useState<JobSeekerPersonalDataFormValues | null>(null)
+  // Draft of JobDataStep's own fields (languages/courses are already staged separately below) —
+  // captured on every "back" so a half-filled step survives leaving it, same as personalData.
+  const [jobDataDraft, setJobDataDraft] = useState<Partial<JobSeekerJobDataFormValues> | null>(null)
   const [stagedLanguages, setStagedLanguages] = useState<CreateJobSeekerLanguageFormValues[]>([])
   const [stagedCourses, setStagedCourses] = useState<StagedCourse[]>([])
   const [isFinishing, setIsFinishing] = useState(false)
@@ -244,17 +250,22 @@ export default function RegisterJobSeekerPage() {
       {step === 'personal-data' && (
         <PersonalDataStep
           email={email}
+          defaultValues={personalData ?? undefined}
           isSubmitting={false}
           onSubmit={(values) => {
             setPersonalData(values)
             setStep('job-data')
           }}
-          onBack={() => setStep('documents')}
+          onBack={(values) => {
+            setPersonalData(values)
+            setStep('documents')
+          }}
         />
       )}
 
       {step === 'job-data' && (
         <JobDataStep
+          defaultValues={jobDataDraft ?? undefined}
           isSubmitting={registerJobSeeker.isPending || isFinishing}
           stagedLanguages={stagedLanguages}
           onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
@@ -265,7 +276,10 @@ export default function RegisterJobSeekerPage() {
           }
           onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
           onSubmit={handleFinish}
-          onBack={() => setStep('personal-data')}
+          onBack={(values) => {
+            setJobDataDraft(values)
+            setStep('personal-data')
+          }}
         />
       )}
 

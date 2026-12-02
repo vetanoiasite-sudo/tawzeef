@@ -21,8 +21,12 @@ export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificat
  * repeatable lists, staged locally here exactly like DocumentsStageStep's files — the account
  * doesn't exist yet, so they're only submitted for real (via their own APIs) right after
  * registration succeeds.
+ *
+ * `defaultValues`/`onBack` round-trip this step's own fields through the parent page's state —
+ * same fix as PersonalDataStep's own doc comment, for the same reason.
  */
 export function JobDataStep({
+  defaultValues,
   isSubmitting,
   stagedLanguages,
   onAddLanguage,
@@ -33,6 +37,7 @@ export function JobDataStep({
   onSubmit,
   onBack,
 }: {
+  defaultValues?: Partial<JobSeekerJobDataFormValues>
   isSubmitting: boolean
   stagedLanguages: CreateJobSeekerLanguageFormValues[]
   onAddLanguage: (values: CreateJobSeekerLanguageFormValues) => void
@@ -41,13 +46,14 @@ export function JobDataStep({
   onAddCourse: (values: CreateJobSeekerCourseFormValues, certificateFile: File | null) => void
   onRemoveCourse: (index: number) => void
   onSubmit: (values: JobSeekerJobDataFormValues) => void
-  onBack: () => void
+  onBack: (currentValues: JobSeekerJobDataFormValues) => void
 }) {
   const { t } = useTranslation(['auth', 'jobSeekerProfile', 'jobSeekerLanguages', 'jobSeekerCourses'])
   const {
     register,
     handleSubmit,
     watch,
+    getValues,
     formState: { errors },
   } = useForm<JobSeekerJobDataFormValues>({
     resolver: zodResolver(jobSeekerJobDataSchema),
@@ -57,6 +63,7 @@ export function JobDataStep({
       computerSkillsDetail: '',
       careerLevel: '',
       detailedCareerLevel: '',
+      ...defaultValues,
     },
   })
   const hasComputerSkills = watch('hasComputerSkills')
@@ -185,7 +192,7 @@ export function JobDataStep({
         >
           {t('auth:createAccount')}
         </Button>
-        <Button type="button" variant="secondary" onClick={onBack}>
+        <Button type="button" variant="secondary" onClick={() => onBack(getValues())}>
           {t('auth:termsStepBack')}
         </Button>
       </div>

@@ -18,18 +18,27 @@ import { useCities } from '@/features/cities'
  * 2026-12-02: step 5 "بيانات الحساب" split in two) — the account/security essentials (name,
  * national id, mobile, password, office choice) plus the doc's personal-attribute items (social
  * status, conscription, address). JobDataStep is the second half.
+ *
+ * `defaultValues`/`onBack` round-trip the form through the parent page's own state — confirmed
+ * 2026-12-02: this step unmounts when the wizard moves to "البيانات الوظيفية" (or back to
+ * "المستندات"), so without this every field typed here was silently lost on any back-and-forth,
+ * not just the terms checkbox (same root cause as TermsStep's earlier fix). `onBack` is handed the
+ * form's current values (via `getValues()`, not `onSubmit`'s validated output) so even a
+ * half-filled, not-yet-valid draft survives leaving the step.
  */
 export function PersonalDataStep({
   email,
+  defaultValues,
   isSubmitting,
   onSubmit,
   onBack,
 }: {
   /** Already verified in the earlier email-OTP step — shown read-only, not re-collected here. */
   email: string
+  defaultValues?: Partial<JobSeekerPersonalDataFormValues>
   isSubmitting: boolean
   onSubmit: (values: JobSeekerPersonalDataFormValues) => void
-  onBack: () => void
+  onBack: (currentValues: JobSeekerPersonalDataFormValues) => void
 }) {
   const { t } = useTranslation(['auth', 'jobSeekerProfile', 'validation'])
   const { data: governorates } = useGovernorates()
@@ -37,6 +46,7 @@ export function PersonalDataStep({
     register,
     handleSubmit,
     watch,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm<JobSeekerPersonalDataFormValues>({
@@ -55,6 +65,7 @@ export function PersonalDataStep({
       conscriptionStatus: '',
       conscriptionServiceRating: '',
       conscriptionExemptionReason: '',
+      ...defaultValues,
     },
   })
   const officeIds = watch('officeIds')
@@ -239,7 +250,7 @@ export function PersonalDataStep({
         <Button type="submit" variant="primary" disabled={isSubmitting}>
           {t('auth:continueAction')}
         </Button>
-        <Button type="button" variant="secondary" onClick={onBack}>
+        <Button type="button" variant="secondary" onClick={() => onBack(getValues())}>
           {t('auth:termsStepBack')}
         </Button>
       </div>
