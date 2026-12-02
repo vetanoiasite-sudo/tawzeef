@@ -13,6 +13,7 @@ import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
 import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
+import { getYearOptions } from '@/shared/lib/yearOptions'
 
 // Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
 // doc's detailed-career-level breakdown applies to — matched by name since the backend hands us
@@ -373,13 +374,19 @@ export function ProfileCompletionForm({
                 label={t('jobSeekerProfile:universityLabel')}
                 {...register('university')}
               />
-              <TextInput
+              <Select
                 id="graduationYear"
-                type="number"
                 label={t('jobSeekerProfile:graduationYearLabel')}
                 error={errors.graduationYear ? t(errors.graduationYear.message ?? '') : undefined}
                 {...register('graduationYear')}
-              />
+              >
+                <option value="">—</option>
+                {getYearOptions().map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </Select>
             </>
           )}
         </div>

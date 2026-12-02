@@ -10,6 +10,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
+import { getYearOptions } from '@/shared/lib/yearOptions'
 
 export function CourseForm({
   isSubmitting,
@@ -100,25 +101,37 @@ export function CourseForm({
                 </option>
               ))}
             </Select>
-            <TextInput
+            <Select
               id="achievedYear"
-              type="number"
               label={t('jobSeekerCourses:achievedYearLabel')}
               error={errors.achievedYear ? t(errors.achievedYear.message ?? '') : undefined}
               {...register('achievedYear')}
-            />
+            >
+              <option value="">—</option>
+              {getYearOptions().map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
           </div>
         )}
 
         {kind === 'Certificate' && (
           <div className="grid grid-cols-2 gap-3">
-            <TextInput
+            <Select
               id="achievedYear"
-              type="number"
               label={t('jobSeekerCourses:achievedYearLabel')}
               error={errors.achievedYear ? t(errors.achievedYear.message ?? '') : undefined}
               {...register('achievedYear')}
-            />
+            >
+              <option value="">—</option>
+              {getYearOptions().map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
             <TextInput
               id="grade"
               type="text"

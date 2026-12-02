@@ -14,6 +14,7 @@ import { LanguageForm, type CreateJobSeekerLanguageFormValues } from '@/features
 import { CourseForm, type CreateJobSeekerCourseFormValues } from '@/features/jobseeker-courses'
 import { ExperienceForm, type CreateJobSeekerExperienceFormValues } from '@/features/jobseeker-experiences'
 import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
+import { getYearOptions } from '@/shared/lib/yearOptions'
 
 export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificateFile: File | null }
 
@@ -288,13 +289,19 @@ export function JobDataStep({
               label={t('jobSeekerProfile:universityLabel')}
               {...register('university')}
             />
-            <TextInput
+            <Select
               id="graduationYear"
-              type="number"
               label={t('jobSeekerProfile:graduationYearLabel')}
               error={errors.graduationYear ? t(errors.graduationYear.message ?? '') : undefined}
               {...register('graduationYear')}
-            />
+            >
+              <option value="">—</option>
+              {getYearOptions().map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
           </>
         )}
       </div>
