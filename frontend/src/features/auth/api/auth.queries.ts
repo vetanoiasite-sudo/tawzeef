@@ -25,6 +25,10 @@ export function useVerifyEmailOtp() {
   return useMutation({ mutationFn: authApi.verifyEmailOtp })
 }
 
+export function useCheckRegistrationAvailability() {
+  return useMutation({ mutationFn: authApi.checkRegistrationAvailability })
+}
+
 export function useRegisterJobSeeker() {
   return useMutation({ mutationFn: authApi.registerJobSeeker })
 }

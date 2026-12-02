@@ -30,6 +30,7 @@ export function PersonalDataStep({
   email,
   defaultValues,
   isSubmitting,
+  submitError,
   onSubmit,
   onBack,
 }: {
@@ -37,6 +38,10 @@ export function PersonalDataStep({
   email: string
   defaultValues?: Partial<JobSeekerPersonalDataFormValues>
   isSubmitting: boolean
+  /** Confirmed 2026-12-02: the parent checks phone/national-ID availability before advancing to
+      the next step (rather than only at the very last step's final submit) — this surfaces that
+      check's conflict error (e.g. "هذا الرقم القومي مسجل بالفعل.") right here. */
+  submitError?: string
   onSubmit: (values: JobSeekerPersonalDataFormValues) => void
   onBack: (currentValues: JobSeekerPersonalDataFormValues) => void
 }) {
@@ -245,6 +250,8 @@ export function PersonalDataStep({
           error={errors.officeIds ? t(errors.officeIds.message ?? '') : undefined}
         />
       </div>
+
+      {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
       <div className="flex gap-2">
         <Button type="submit" variant="primary" disabled={isSubmitting}>

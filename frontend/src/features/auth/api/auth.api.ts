@@ -2,12 +2,14 @@ import { httpClient } from '@/shared/api/httpClient'
 import type {
   AcceptStaffInvitePayload,
   AuthResult,
+  CheckRegistrationAvailabilityPayload,
   LoginPayload,
   OtpVerifiedResult,
   PublicOffice,
   RegisterAdvertiserPayload,
   RegisterEmployerPayload,
   RegisterJobSeekerPayload,
+  RegistrationAvailability,
   RequestEmailOtpPayload,
   RequestOtpPayload,
   ResetPasswordPayload,
@@ -24,6 +26,8 @@ export const authApi = {
     httpClient.post<null>('/api/auth/otp/email/request', payload),
   verifyEmailOtp: (payload: VerifyEmailOtpPayload) =>
     httpClient.post<OtpVerifiedResult>('/api/auth/otp/email/verify', payload),
+  checkRegistrationAvailability: (payload: CheckRegistrationAvailabilityPayload) =>
+    httpClient.post<RegistrationAvailability>('/api/auth/check-availability', payload),
   registerJobSeeker: (payload: RegisterJobSeekerPayload) =>
     httpClient.post<AuthResult>('/api/auth/register/job-seeker', payload),
   registerEmployer: (payload: RegisterEmployerPayload) =>

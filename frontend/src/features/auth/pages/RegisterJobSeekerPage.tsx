@@ -23,6 +23,7 @@ import {
 } from '@/features/jobseeker-experiences'
 import { toSessionUser } from '../api/auth.mapper'
 import {
+  useCheckRegistrationAvailability,
   useRegisterJobSeeker,
   useRequestEmailOtp,
   useVerifyEmailOtp,
@@ -71,9 +72,14 @@ export default function RegisterJobSeekerPage() {
   const [stagedCourses, setStagedCourses] = useState<StagedCourse[]>([])
   const [stagedExperiences, setStagedExperiences] = useState<CreateJobSeekerExperienceFormValues[]>([])
   const [isFinishing, setIsFinishing] = useState(false)
+  // Confirmed 2026-12-02: validate per step (email here, mobile/national-ID in
+  // handlePersonalDataSubmit) instead of only finding out at the very last step's final submit.
+  const [emailCheckError, setEmailCheckError] = useState<string | undefined>()
+  const [personalDataCheckError, setPersonalDataCheckError] = useState<string | undefined>()
 
   const requestEmailOtp = useRequestEmailOtp()
   const verifyEmailOtp = useVerifyEmailOtp()
+  const checkAvailability = useCheckRegistrationAvailability()
   const registerJobSeeker = useRegisterJobSeeker()
   const uploadDocument = useUploadJobSeekerDocument()
   const updateProfile = useUpdateMyJobSeekerProfile()
@@ -83,7 +89,14 @@ export default function RegisterJobSeekerPage() {
   const createExperience = useCreateExperience()
   const submitForReview = useSubmitJobSeekerProfileForReview()
 
-  function handleRequestOtp(values: { email: string }) {
+  async function handleRequestOtp(values: { email: string }) {
+    setEmailCheckError(undefined)
+    const availability = await checkAvailability.mutateAsync({ email: values.email })
+    if (availability.emailTaken) {
+      setEmailCheckError(t('auth:emailAlreadyRegistered'))
+      return
+    }
+
     requestEmailOtp.mutate(
       { email: values.email },
       {
@@ -105,6 +118,25 @@ export default function RegisterJobSeekerPage() {
         },
       },
     )
+  }
+
+  async function handlePersonalDataSubmit(values: JobSeekerPersonalDataFormValues) {
+    setPersonalDataCheckError(undefined)
+    const availability = await checkAvailability.mutateAsync({
+      mobileNumber: values.mobileNumber,
+      nationalId: values.nationalId,
+    })
+    if (availability.mobileNumberTaken) {
+      setPersonalDataCheckError(t('auth:mobileNumberAlreadyRegistered'))
+      return
+    }
+    if (availability.nationalIdTaken) {
+      setPersonalDataCheckError(t('auth:nationalIdAlreadyRegistered'))
+      return
+    }
+
+    setPersonalData(values)
+    setStep('job-data')
   }
 
   function handleFinish(jobData: JobSeekerJobDataFormValues) {
@@ -234,8 +266,8 @@ export default function RegisterJobSeekerPage() {
           <p className="mb-4 text-sm text-content-secondary">{t('auth:emailStepHint')}</p>
           <EmailStep
             defaultEmail={email}
-            isSubmitting={requestEmailOtp.isPending}
-            submitError={errorMessage(requestEmailOtp.error)}
+            isSubmitting={checkAvailability.isPending || requestEmailOtp.isPending}
+            submitError={emailCheckError ?? errorMessage(requestEmailOtp.error)}
             onSubmit={handleRequestOtp}
           />
         </>
@@ -284,11 +316,9 @@ export default function RegisterJobSeekerPage() {
         <PersonalDataStep
           email={email}
           defaultValues={personalData ?? undefined}
-          isSubmitting={false}
-          onSubmit={(values) => {
-            setPersonalData(values)
-            setStep('job-data')
-          }}
+          isSubmitting={checkAvailability.isPending}
+          submitError={personalDataCheckError}
+          onSubmit={handlePersonalDataSubmit}
           onBack={(values) => {
             setPersonalData(values)
             setStep('documents')

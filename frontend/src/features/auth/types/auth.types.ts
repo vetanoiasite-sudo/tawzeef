@@ -21,6 +21,20 @@ export type RequestEmailOtpPayload = {
   purpose?: string
 }
 
+// Confirmed 2026-12-02: lets the registration wizard check phone/email/national-ID uniqueness per
+// step (e.g. right after PersonalDataStep, before advancing) instead of only at the final submit.
+export type CheckRegistrationAvailabilityPayload = {
+  email?: string
+  mobileNumber?: string
+  nationalId?: string
+}
+
+export type RegistrationAvailability = {
+  emailTaken: boolean
+  mobileNumberTaken: boolean
+  nationalIdTaken: boolean
+}
+
 export type VerifyEmailOtpPayload = {
   email: string
   code: string
