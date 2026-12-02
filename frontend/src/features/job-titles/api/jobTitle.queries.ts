@@ -11,3 +11,14 @@ export function useJobTitleOptions(categoryId: string | undefined) {
     staleTime: 60_000,
   })
 }
+
+/** Enabled only when there's a saved title but no known category yet (jobTitle.api.ts's own doc
+ * comment). */
+export function useResolveJobTitleCategory(title: string | undefined) {
+  return useQuery({
+    queryKey: jobTitleKeys.resolveCategory(title ?? ''),
+    queryFn: () => jobTitleApi.resolveCategory(title!),
+    enabled: !!title,
+    staleTime: 60_000,
+  })
+}

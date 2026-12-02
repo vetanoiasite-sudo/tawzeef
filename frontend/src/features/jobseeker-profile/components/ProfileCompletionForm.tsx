@@ -12,7 +12,7 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
-import { useJobTitleOptions } from '@/features/job-titles'
+import { useJobTitleOptions, useResolveJobTitleCategory } from '@/features/job-titles'
 import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
 
@@ -124,6 +124,22 @@ export function ProfileCompletionForm({
       }
     }
   }, [jobTitleCategoryId, jobTitleCategories, setValue])
+
+  // Confirmed 2026-12-02: a profile saved before this cascade existed has a plain free-text
+  // jobTitle and no desiredCategoryId to prefill from — try to resolve its category by exact name
+  // match instead of always falling back to the "pick it again" hint below.
+  const { data: resolvedCategoryId } = useResolveJobTitleCategory(
+    !jobTitleCategoryId && profile.jobTitle ? profile.jobTitle : undefined,
+  )
+  const hasAppliedResolvedCategoryRef = useRef(false)
+  useEffect(() => {
+    if (hasAppliedResolvedCategoryRef.current || !resolvedCategoryId || jobTitleCategoryId) return
+    hasAppliedResolvedCategoryRef.current = true
+    // Pre-mark this as the "previous" value so the reset-effect above doesn't treat this as a
+    // real category change and wipe the very jobTitle we're trying to re-link.
+    previousJobTitleCategoryIdRef.current = resolvedCategoryId
+    setValue('jobTitleCategoryId', resolvedCategoryId)
+  }, [resolvedCategoryId, jobTitleCategoryId, setValue])
 
   // Confirmed 2026-12-02: a native <select>'s defaultValue only applies once, at mount — the
   // jobTitle select mounts with just the placeholder option (jobTitleOptions is still loading),
