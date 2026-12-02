@@ -300,6 +300,7 @@ export default function RegisterJobSeekerPage() {
         <JobDataStep
           defaultValues={jobDataDraft ?? undefined}
           isSubmitting={registerJobSeeker.isPending || isFinishing}
+          submitError={errorMessage(registerJobSeeker.error)}
           stagedLanguages={stagedLanguages}
           onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
           onRemoveLanguage={(index) => setStagedLanguages((prev) => prev.filter((_, i) => i !== index))}

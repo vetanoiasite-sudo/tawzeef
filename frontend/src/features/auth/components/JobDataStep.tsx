@@ -36,6 +36,7 @@ const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
 export function JobDataStep({
   defaultValues,
   isSubmitting,
+  submitError,
   stagedLanguages,
   onAddLanguage,
   onRemoveLanguage,
@@ -50,6 +51,10 @@ export function JobDataStep({
 }: {
   defaultValues?: Partial<JobSeekerJobDataFormValues>
   isSubmitting: boolean
+  /** The final registerJobSeeker call's error (e.g. 409 duplicate phone/email/national ID) —
+      confirmed 2026-12-02: this step had no way to surface it at all, so a failed submit (the
+      account was NOT created) silently did nothing and the user had no idea what went wrong. */
+  submitError?: string
   stagedLanguages: CreateJobSeekerLanguageFormValues[]
   onAddLanguage: (values: CreateJobSeekerLanguageFormValues) => void
   onRemoveLanguage: (index: number) => void
@@ -424,6 +429,8 @@ export function JobDataStep({
           </Button>
         )}
       </div>
+
+      {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
       <div className="flex gap-2">
         <Button
