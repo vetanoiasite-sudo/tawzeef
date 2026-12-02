@@ -9,6 +9,7 @@ import {
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
+import { Select } from '@/shared/ui/Select'
 
 export function CourseForm({
   isSubmitting,
@@ -28,11 +29,21 @@ export function CourseForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<CreateJobSeekerCourseFormValues>({
     resolver: zodResolver(createJobSeekerCourseSchema),
-    defaultValues: { title: '', institution: '', whatLearned: '' },
+    defaultValues: {
+      title: '',
+      institution: '',
+      whatLearned: '',
+      kind: 'Training',
+      achievedMonth: '',
+      achievedYear: '',
+      grade: '',
+    },
   })
+  const kind = watch('kind')
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [certificateFile, setCertificateFile] = useState<File | null>(null)
@@ -44,9 +55,17 @@ export function CourseForm({
   return (
     <form onSubmit={(e) => void handleSubmit((values) => onSubmit(values, certificateFile))(e)}>
       <Card className="flex flex-col gap-4">
+        <Select id="kind" label={t('jobSeekerCourses:kindLabel')} {...register('kind')}>
+          {(['Training', 'Certificate'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerCourses:kind.${v}`)}
+            </option>
+          ))}
+        </Select>
+
         <TextInput
           id="title"
-          label={t('jobSeekerCourses:titleLabel')}
+          label={kind === 'Certificate' ? t('jobSeekerCourses:certificateTitleLabel') : t('jobSeekerCourses:trainingTitleLabel')}
           error={errors.title ? t(errors.title.message ?? '') : undefined}
           {...register('title')}
         />
@@ -65,6 +84,50 @@ export function CourseForm({
           error={errors.whatLearned ? t(errors.whatLearned.message ?? '') : undefined}
           {...register('whatLearned')}
         />
+
+        {kind === 'Training' && (
+          <div className="grid grid-cols-2 gap-3">
+            <Select
+              id="achievedMonth"
+              label={t('jobSeekerCourses:achievedMonthLabel')}
+              error={errors.achievedMonth ? t(errors.achievedMonth.message ?? '') : undefined}
+              {...register('achievedMonth')}
+            >
+              <option value="">—</option>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Select>
+            <TextInput
+              id="achievedYear"
+              type="number"
+              label={t('jobSeekerCourses:achievedYearLabel')}
+              error={errors.achievedYear ? t(errors.achievedYear.message ?? '') : undefined}
+              {...register('achievedYear')}
+            />
+          </div>
+        )}
+
+        {kind === 'Certificate' && (
+          <div className="grid grid-cols-2 gap-3">
+            <TextInput
+              id="achievedYear"
+              type="number"
+              label={t('jobSeekerCourses:achievedYearLabel')}
+              error={errors.achievedYear ? t(errors.achievedYear.message ?? '') : undefined}
+              {...register('achievedYear')}
+            />
+            <TextInput
+              id="grade"
+              type="text"
+              label={t('jobSeekerCourses:gradeLabel')}
+              error={errors.grade ? t(errors.grade.message ?? '') : undefined}
+              {...register('grade')}
+            />
+          </div>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px] font-bold text-content-primary">

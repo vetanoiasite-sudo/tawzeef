@@ -71,6 +71,7 @@ function AppLayoutChrome() {
     'auditLog',
     'platformSettings',
     'jobSeekerCourses',
+    'jobSeekerExperiences',
     'officeBanners',
     'officeProfile',
     'officeAccounts',
@@ -219,6 +220,11 @@ function AppLayoutChrome() {
         {user?.role === 'JobSeeker' && (
           <Link to="/my-languages" className={linkClassName}>
             {t('jobSeekerLanguages:pageTitle')}
+          </Link>
+        )}
+        {user?.role === 'JobSeeker' && (
+          <Link to="/my-experiences" className={linkClassName}>
+            {t('jobSeekerExperiences:pageTitle')}
           </Link>
         )}
         {user?.role === 'JobSeeker' && hasPermission('jobapplications.viewown') && (

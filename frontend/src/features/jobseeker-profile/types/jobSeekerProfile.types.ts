@@ -47,6 +47,17 @@ export type CareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorMan
 export type DetailedCareerLevelCode =
   'Intern' | 'Junior' | 'MidLevel' | 'Senior' | 'TeamLead' | 'SectionHead' | 'Manager' | 'Consultant'
 
+export type EducationLevelCode = 'Basic' | 'Intermediate' | 'PostIntermediate' | 'Higher' | 'Postgraduate'
+
+/** Only meaningful when educationLevel is 'Basic'. */
+export type BasicEducationStageCode = 'Primary' | 'Preparatory' | 'Secondary'
+
+/** Only meaningful when educationLevel is 'Intermediate'. */
+export type IntermediateEducationTrackCode = 'Industrial' | 'Commercial' | 'Agricultural' | 'Hotel'
+
+/** Only meaningful when educationLevel is 'PostIntermediate'. */
+export type PostIntermediateTypeCode = 'Diploma5Years' | 'InstituteOrCollege2Years'
+
 export type JobSeekerProfile = {
   id: string
   fullName: string
@@ -78,6 +89,18 @@ export type JobSeekerProfile = {
   computerSkillsDetail: string | null
   careerLevel: CareerLevelCode | null
   detailedCareerLevel: DetailedCareerLevelCode | null
+  educationLevel: EducationLevelCode | null
+  /** Only meaningful when educationLevel is 'Basic'. */
+  basicEducationStage: BasicEducationStageCode | null
+  /** Only meaningful when educationLevel is 'Intermediate'. */
+  intermediateEducationTrack: IntermediateEducationTrackCode | null
+  /** Only meaningful when educationLevel is 'PostIntermediate'. */
+  postIntermediateType: PostIntermediateTypeCode | null
+  postIntermediateDetail: string | null
+  facultyName: string | null
+  specialization: string | null
+  university: string | null
+  graduationYear: number | null
   /** No raw URL — the photo is private, fetched through the authenticated
    * GET /api/jobseekers/me/photo (see photoApi). */
   hasPhoto: boolean
@@ -113,6 +136,15 @@ export type UpdateJobSeekerProfilePayload = {
   computerSkillsDetail?: string
   careerLevel?: CareerLevelCode
   detailedCareerLevel?: DetailedCareerLevelCode
+  educationLevel?: EducationLevelCode
+  basicEducationStage?: BasicEducationStageCode
+  intermediateEducationTrack?: IntermediateEducationTrackCode
+  postIntermediateType?: PostIntermediateTypeCode
+  postIntermediateDetail?: string
+  facultyName?: string
+  specialization?: string
+  university?: string
+  graduationYear?: number
 }
 
 /** The documents a job seeker's profile must have before it can be submitted for review — fixed,

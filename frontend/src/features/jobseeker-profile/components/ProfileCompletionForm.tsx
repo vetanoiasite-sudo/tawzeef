@@ -12,6 +12,12 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
+
+// Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
+// doc's detailed-career-level breakdown applies to — matched by name since the backend hands us
+// no stable enum/id for it (JobDataStep's own copy of this constant, kept in sync).
+const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
 
 export function ProfileCompletionForm({
   profile,
@@ -51,6 +57,7 @@ export function ProfileCompletionForm({
       yearsOfExperience: profile.yearsOfExperience?.toString() ?? '',
       skills: profile.skills ?? '',
       careerSummary: profile.careerSummary ?? '',
+      jobTitleCategoryId: '',
       jobTitle: profile.jobTitle ?? '',
       socialStatus: profile.socialStatus ?? '',
       conscriptionStatus: profile.conscriptionStatus ?? '',
@@ -60,11 +67,47 @@ export function ProfileCompletionForm({
       computerSkillsDetail: profile.computerSkillsDetail ?? '',
       careerLevel: profile.careerLevel ?? '',
       detailedCareerLevel: profile.detailedCareerLevel ?? '',
+      educationLevel: profile.educationLevel ?? '',
+      basicEducationStage: profile.basicEducationStage ?? '',
+      intermediateEducationTrack: profile.intermediateEducationTrack ?? '',
+      postIntermediateType: profile.postIntermediateType ?? '',
+      postIntermediateDetail: profile.postIntermediateDetail ?? '',
+      facultyName: profile.facultyName ?? '',
+      specialization: profile.specialization ?? '',
+      university: profile.university ?? '',
+      graduationYear: profile.graduationYear?.toString() ?? '',
     },
   })
 
   const conscriptionStatus = watch('conscriptionStatus')
   const hasComputerSkills = watch('hasComputerSkills')
+  const educationLevel = watch('educationLevel')
+  const postIntermediateType = watch('postIntermediateType')
+
+  // Same category->title cascade as JobDataStep's own copy — jobTitleCategoryId is UI-only state
+  // (see this component's own ENGINEERING_CATEGORY_NAME doc comment), so when an existing profile
+  // already has a saved jobTitle string, there's no way to know which category it came from; the
+  // category Select stays unset and currentJobTitleHint below shows the saved value as plain text
+  // until the job seeker re-picks a category/title to change it (pragmatic UX call, confirmed in
+  // this feature's own build notes).
+  const { data: jobTitleCategories } = useJobTitleCategories()
+  const jobTitleCategoryId = watch('jobTitleCategoryId')
+  const currentJobTitle = watch('jobTitle')
+  const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
+  const selectedJobTitleCategory = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
+  const isEngineeringCategory = selectedJobTitleCategory?.name === ENGINEERING_CATEGORY_NAME
+
+  const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
+  useEffect(() => {
+    if (previousJobTitleCategoryIdRef.current !== jobTitleCategoryId) {
+      previousJobTitleCategoryIdRef.current = jobTitleCategoryId
+      setValue('jobTitle', '', { shouldValidate: true, shouldDirty: true })
+      const nowSelected = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
+      if (nowSelected?.name !== ENGINEERING_CATEGORY_NAME) {
+        setValue('detailedCareerLevel', '')
+      }
+    }
+  }, [jobTitleCategoryId, jobTitleCategories, setValue])
 
   // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
   // was (confusingly) populated from the governorate list itself; now it's a real city/markaz list
@@ -191,24 +234,153 @@ export function ProfileCompletionForm({
           )}
         </div>
 
-        <div className="sm:col-span-2">
-          <TextInput
-            id="jobTitle"
-            type="text"
-            label={t('jobSeekerProfile:jobTitleLabel')}
-            error={errors.jobTitle ? t(errors.jobTitle.message ?? '') : undefined}
-            {...register('jobTitle', {
-              onChange: () =>
-                setSuggestedFields((prev) => {
-                  if (!prev.has('jobTitle')) return prev
-                  const next = new Set(prev)
-                  next.delete('jobTitle')
-                  return next
-                }),
-            })}
-          />
+        <div className="sm:col-span-2 flex flex-col gap-2">
+          {currentJobTitle && !jobTitleCategoryId && (
+            <p className="text-xs text-content-tertiary">
+              {t('jobSeekerProfile:currentJobTitleHint', { jobTitle: currentJobTitle })}
+            </p>
+          )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Select
+              id="jobTitleCategoryId"
+              label={t('jobSeekerProfile:jobTitleCategoryLabel')}
+              {...register('jobTitleCategoryId')}
+            >
+              <option value="">—</option>
+              {(jobTitleCategories ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              id="jobTitle"
+              label={t('jobSeekerProfile:jobTitleLabel')}
+              disabled={!jobTitleCategoryId}
+              error={errors.jobTitle ? t(errors.jobTitle.message ?? '') : undefined}
+              {...register('jobTitle', {
+                onChange: () =>
+                  setSuggestedFields((prev) => {
+                    if (!prev.has('jobTitle')) return prev
+                    const next = new Set(prev)
+                    next.delete('jobTitle')
+                    return next
+                  }),
+              })}
+            >
+              <option value="">—</option>
+              {(jobTitleOptions ?? []).map((o) => (
+                <option key={o.id} value={o.name}>
+                  {o.name}
+                </option>
+              ))}
+            </Select>
+          </div>
           {suggestedFields.has('jobTitle') && (
             <p className="mt-1 text-xs text-brand">{t('jobSeekerProfile:cvSuggestionHint')}</p>
+          )}
+        </div>
+
+        <div className="sm:col-span-2 grid grid-cols-1 gap-4 border-t border-border-primary pt-4 sm:grid-cols-2">
+          <Select
+            id="educationLevel"
+            label={t('jobSeekerProfile:educationLevelLabel')}
+            {...register('educationLevel')}
+          >
+            <option value="">—</option>
+            {(['Basic', 'Intermediate', 'PostIntermediate', 'Higher', 'Postgraduate'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:educationLevel.${v}`)}
+              </option>
+            ))}
+          </Select>
+
+          {educationLevel === 'Basic' && (
+            <Select
+              id="basicEducationStage"
+              label={t('jobSeekerProfile:basicEducationStageLabel')}
+              {...register('basicEducationStage')}
+            >
+              <option value="">—</option>
+              {(['Primary', 'Preparatory', 'Secondary'] as const).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:basicEducationStage.${v}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+
+          {educationLevel === 'Intermediate' && (
+            <Select
+              id="intermediateEducationTrack"
+              label={t('jobSeekerProfile:intermediateEducationTrackLabel')}
+              {...register('intermediateEducationTrack')}
+            >
+              <option value="">—</option>
+              {(['Industrial', 'Commercial', 'Agricultural', 'Hotel'] as const).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:intermediateEducationTrack.${v}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+
+          {educationLevel === 'PostIntermediate' && (
+            <>
+              <Select
+                id="postIntermediateType"
+                label={t('jobSeekerProfile:postIntermediateTypeLabel')}
+                {...register('postIntermediateType')}
+              >
+                <option value="">—</option>
+                {(['Diploma5Years', 'InstituteOrCollege2Years'] as const).map((v) => (
+                  <option key={v} value={v}>
+                    {t(`jobSeekerProfile:postIntermediateType.${v}`)}
+                  </option>
+                ))}
+              </Select>
+              <TextInput
+                id="postIntermediateDetail"
+                type="text"
+                label={
+                  postIntermediateType === 'InstituteOrCollege2Years'
+                    ? t('jobSeekerProfile:postIntermediateDetailInstituteLabel')
+                    : t('jobSeekerProfile:postIntermediateDetailDiplomaLabel')
+                }
+                {...register('postIntermediateDetail')}
+              />
+            </>
+          )}
+
+          {(educationLevel === 'Higher' || educationLevel === 'Postgraduate') && (
+            <>
+              <TextInput
+                id="facultyName"
+                type="text"
+                label={t('jobSeekerProfile:facultyNameLabel')}
+                {...register('facultyName')}
+              />
+              <TextInput
+                id="specialization"
+                type="text"
+                label={t('jobSeekerProfile:specializationLabel')}
+                {...register('specialization')}
+              />
+              <TextInput
+                id="university"
+                type="text"
+                label={t('jobSeekerProfile:universityLabel')}
+                {...register('university')}
+              />
+              <TextInput
+                id="graduationYear"
+                type="number"
+                label={t('jobSeekerProfile:graduationYearLabel')}
+                error={errors.graduationYear ? t(errors.graduationYear.message ?? '') : undefined}
+                {...register('graduationYear')}
+              />
+            </>
           )}
         </div>
 
@@ -270,33 +442,35 @@ export function ProfileCompletionForm({
           ))}
         </Select>
 
-        <div className="sm:col-span-2">
-          <Select
-            id="detailedCareerLevel"
-            label={t('jobSeekerProfile:detailedCareerLevelLabel')}
-            helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
-            error={errors.detailedCareerLevel ? t(errors.detailedCareerLevel.message ?? '') : undefined}
-            {...register('detailedCareerLevel')}
-          >
-            <option value="">—</option>
-            {(
-              [
-                'Intern',
-                'Junior',
-                'MidLevel',
-                'Senior',
-                'TeamLead',
-                'SectionHead',
-                'Manager',
-                'Consultant',
-              ] as const
-            ).map((v) => (
-              <option key={v} value={v}>
-                {t(`jobSeekerProfile:detailedCareerLevel.${v}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
+        {isEngineeringCategory && (
+          <div className="sm:col-span-2">
+            <Select
+              id="detailedCareerLevel"
+              label={t('jobSeekerProfile:detailedCareerLevelLabel')}
+              helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
+              error={errors.detailedCareerLevel ? t(errors.detailedCareerLevel.message ?? '') : undefined}
+              {...register('detailedCareerLevel')}
+            >
+              <option value="">—</option>
+              {(
+                [
+                  'Intern',
+                  'Junior',
+                  'MidLevel',
+                  'Senior',
+                  'TeamLead',
+                  'SectionHead',
+                  'Manager',
+                  'Consultant',
+                ] as const
+              ).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:detailedCareerLevel.${v}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
 
         <div>
           <Select
@@ -349,10 +523,34 @@ export function ProfileCompletionForm({
         )}
 
         <div className="sm:col-span-2 flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-sm font-medium text-text">
-            <input type="checkbox" className="size-4 accent-primary" {...register('hasComputerSkills')} />
+          <span className="text-[14px] font-bold text-content-primary">
             {t('jobSeekerProfile:hasComputerSkillsLabel')}
-          </label>
+          </span>
+          <div className="flex gap-4">
+            <label className="flex items-center gap-2 text-sm font-medium text-text">
+              <input
+                type="radio"
+                name="hasComputerSkills"
+                className="size-4 accent-primary"
+                checked={hasComputerSkills === true}
+                onChange={() => setValue('hasComputerSkills', true, { shouldDirty: true })}
+              />
+              {t('jobSeekerProfile:hasComputerSkillsYes')}
+            </label>
+            <label className="flex items-center gap-2 text-sm font-medium text-text">
+              <input
+                type="radio"
+                name="hasComputerSkills"
+                className="size-4 accent-primary"
+                checked={hasComputerSkills === false}
+                onChange={() => {
+                  setValue('hasComputerSkills', false, { shouldDirty: true })
+                  setValue('computerSkillsDetail', '')
+                }}
+              />
+              {t('jobSeekerProfile:hasComputerSkillsNo')}
+            </label>
+          </div>
           {hasComputerSkills && (
             <TextInput
               id="computerSkillsDetail"

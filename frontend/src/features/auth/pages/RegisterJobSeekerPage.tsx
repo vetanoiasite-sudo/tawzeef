@@ -17,6 +17,10 @@ import {
   type CreateJobSeekerLanguageFormValues,
 } from '@/features/jobseeker-languages'
 import { useCreateCourse, useUploadCourseCertificate } from '@/features/jobseeker-courses'
+import {
+  useCreateExperience,
+  type CreateJobSeekerExperienceFormValues,
+} from '@/features/jobseeker-experiences'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useRegisterJobSeeker,
@@ -65,6 +69,7 @@ export default function RegisterJobSeekerPage() {
   const [jobDataDraft, setJobDataDraft] = useState<Partial<JobSeekerJobDataFormValues> | null>(null)
   const [stagedLanguages, setStagedLanguages] = useState<CreateJobSeekerLanguageFormValues[]>([])
   const [stagedCourses, setStagedCourses] = useState<StagedCourse[]>([])
+  const [stagedExperiences, setStagedExperiences] = useState<CreateJobSeekerExperienceFormValues[]>([])
   const [isFinishing, setIsFinishing] = useState(false)
 
   const requestEmailOtp = useRequestEmailOtp()
@@ -75,6 +80,7 @@ export default function RegisterJobSeekerPage() {
   const createLanguage = useCreateLanguage()
   const createCourse = useCreateCourse()
   const uploadCourseCertificate = useUploadCourseCertificate()
+  const createExperience = useCreateExperience()
   const submitForReview = useSubmitJobSeekerProfileForReview()
 
   function handleRequestOtp(values: { email: string }) {
@@ -146,6 +152,15 @@ export default function RegisterJobSeekerPage() {
             computerSkillsDetail: jobData.computerSkillsDetail || undefined,
             careerLevel: jobData.careerLevel || undefined,
             detailedCareerLevel: jobData.detailedCareerLevel || undefined,
+            educationLevel: jobData.educationLevel || undefined,
+            basicEducationStage: jobData.basicEducationStage || undefined,
+            intermediateEducationTrack: jobData.intermediateEducationTrack || undefined,
+            postIntermediateType: jobData.postIntermediateType || undefined,
+            postIntermediateDetail: jobData.postIntermediateDetail || undefined,
+            facultyName: jobData.facultyName || undefined,
+            specialization: jobData.specialization || undefined,
+            university: jobData.university || undefined,
+            graduationYear: jobData.graduationYear ? Number(jobData.graduationYear) : undefined,
           }
           try {
             await updateProfile.mutateAsync(profilePayload)
@@ -167,10 +182,28 @@ export default function RegisterJobSeekerPage() {
                 title: course.values.title,
                 institution: course.values.institution,
                 whatLearned: course.values.whatLearned || undefined,
+                kind: course.values.kind,
+                achievedMonth: course.values.achievedMonth ? Number(course.values.achievedMonth) : undefined,
+                achievedYear: course.values.achievedYear ? Number(course.values.achievedYear) : undefined,
+                grade: course.values.grade || undefined,
               })
               if (course.certificateFile) {
                 await uploadCourseCertificate.mutateAsync({ id: created.id, file: course.certificateFile })
               }
+            } catch {
+              // intentionally swallowed — see comment above
+            }
+          }
+
+          for (const experience of stagedExperiences) {
+            try {
+              await createExperience.mutateAsync({
+                companyName: experience.companyName,
+                jobTitle: experience.jobTitle,
+                responsibilities: experience.responsibilities || undefined,
+                startDate: experience.startDate,
+                endDate: experience.endDate,
+              })
             } catch {
               // intentionally swallowed — see comment above
             }
@@ -275,6 +308,9 @@ export default function RegisterJobSeekerPage() {
             setStagedCourses((prev) => [...prev, { values, certificateFile }])
           }
           onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
+          stagedExperiences={stagedExperiences}
+          onAddExperience={(values) => setStagedExperiences((prev) => [...prev, values])}
+          onRemoveExperience={(index) => setStagedExperiences((prev) => prev.filter((_, i) => i !== index))}
           onSubmit={handleFinish}
           onBack={(values) => {
             setJobDataDraft(values)

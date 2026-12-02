@@ -38,6 +38,19 @@ export function CourseCard({
         <span className="text-sm text-text-muted">{course.institution}</span>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+        <span>{t(`kind.${course.kind}`)}</span>
+        {course.kind === 'Training' && (course.achievedMonth || course.achievedYear) && (
+          <span>
+            {course.achievedMonth ?? ''}
+            {course.achievedMonth && course.achievedYear ? '/' : ''}
+            {course.achievedYear ?? ''}
+          </span>
+        )}
+        {course.kind === 'Certificate' && course.achievedYear && <span>{course.achievedYear}</span>}
+        {course.kind === 'Certificate' && course.grade && <span>{course.grade}</span>}
+      </div>
+
       {course.whatLearned && <p className="text-sm text-text">{course.whatLearned}</p>}
 
       <p className="text-sm text-text-muted">

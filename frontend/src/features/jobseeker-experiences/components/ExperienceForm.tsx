@@ -1,0 +1,96 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import {
+  createJobSeekerExperienceSchema,
+  type CreateJobSeekerExperienceFormValues,
+} from '../schemas/jobSeekerExperience.schema'
+import { Card } from '@/shared/ui/Card'
+import { Button } from '@/shared/ui/Button'
+import { TextInput, TextArea } from '@/shared/ui/TextInput'
+
+/** A past employer's own job title (free text) — not the seeker's own categorized job title
+ * (job-titles feature's category->option cascade), so this stays a plain TextInput. */
+export function ExperienceForm({
+  isSubmitting,
+  submitError,
+  onSubmit,
+  onCancel,
+}: {
+  isSubmitting: boolean
+  submitError?: string
+  onSubmit: (values: CreateJobSeekerExperienceFormValues) => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation(['jobSeekerExperiences', 'validation'])
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CreateJobSeekerExperienceFormValues>({
+    resolver: zodResolver(createJobSeekerExperienceSchema),
+    defaultValues: {
+      companyName: '',
+      jobTitle: '',
+      responsibilities: '',
+      startDate: '',
+      endDate: '',
+    },
+  })
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+      <Card className="flex flex-col gap-4">
+        <TextInput
+          id="companyName"
+          label={t('jobSeekerExperiences:companyNameLabel')}
+          error={errors.companyName ? t(errors.companyName.message ?? '') : undefined}
+          {...register('companyName')}
+        />
+
+        <TextInput
+          id="experienceJobTitle"
+          label={t('jobSeekerExperiences:jobTitleLabel')}
+          error={errors.jobTitle ? t(errors.jobTitle.message ?? '') : undefined}
+          {...register('jobTitle')}
+        />
+
+        <TextArea
+          id="responsibilities"
+          rows={3}
+          label={t('jobSeekerExperiences:responsibilitiesLabel')}
+          error={errors.responsibilities ? t(errors.responsibilities.message ?? '') : undefined}
+          {...register('responsibilities')}
+        />
+
+        <div className="grid grid-cols-2 gap-3">
+          <TextInput
+            id="startDate"
+            type="date"
+            label={t('jobSeekerExperiences:startDateLabel')}
+            error={errors.startDate ? t(errors.startDate.message ?? '') : undefined}
+            {...register('startDate')}
+          />
+          <TextInput
+            id="endDate"
+            type="date"
+            label={t('jobSeekerExperiences:endDateLabel')}
+            error={errors.endDate ? t(errors.endDate.message ?? '') : undefined}
+            {...register('endDate')}
+          />
+        </div>
+
+        {submitError && <p className="text-sm text-danger">{submitError}</p>}
+
+        <div className="flex gap-2">
+          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الحفظ...">
+            {t('jobSeekerExperiences:save')}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            {t('jobSeekerExperiences:cancel')}
+          </Button>
+        </div>
+      </Card>
+    </form>
+  )
+}

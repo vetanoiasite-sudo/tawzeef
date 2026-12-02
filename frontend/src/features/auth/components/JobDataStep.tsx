@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,13 +12,20 @@ import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { LanguageForm, type CreateJobSeekerLanguageFormValues } from '@/features/jobseeker-languages'
 import { CourseForm, type CreateJobSeekerCourseFormValues } from '@/features/jobseeker-courses'
+import { ExperienceForm, type CreateJobSeekerExperienceFormValues } from '@/features/jobseeker-experiences'
+import { useJobTitleCategories, useJobTitleOptions } from '@/features/job-titles'
 
 export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificateFile: File | null }
 
+// Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
+// doc's detailed-career-level breakdown applies to — matched by name since the backend hands us
+// no stable enum/id for it (JobDataStep/ProfileCompletionForm both gate on this same literal).
+const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
+
 /**
  * Registration wizard's "البيانات الوظيفية" step — the second half of what used to be one
- * "بيانات الحساب" step (PersonalDataStep's own doc comment). Languages and courses are
- * repeatable lists, staged locally here exactly like DocumentsStageStep's files — the account
+ * "بيانات الحساب" step (PersonalDataStep's own doc comment). Languages, courses and experiences
+ * are repeatable lists, staged locally here exactly like DocumentsStageStep's files — the account
  * doesn't exist yet, so they're only submitted for real (via their own APIs) right after
  * registration succeeds.
  *
@@ -34,6 +41,9 @@ export function JobDataStep({
   stagedCourses,
   onAddCourse,
   onRemoveCourse,
+  stagedExperiences,
+  onAddExperience,
+  onRemoveExperience,
   onSubmit,
   onBack,
 }: {
@@ -45,45 +55,114 @@ export function JobDataStep({
   stagedCourses: StagedCourse[]
   onAddCourse: (values: CreateJobSeekerCourseFormValues, certificateFile: File | null) => void
   onRemoveCourse: (index: number) => void
+  stagedExperiences: CreateJobSeekerExperienceFormValues[]
+  onAddExperience: (values: CreateJobSeekerExperienceFormValues) => void
+  onRemoveExperience: (index: number) => void
   onSubmit: (values: JobSeekerJobDataFormValues) => void
   onBack: (currentValues: JobSeekerJobDataFormValues) => void
 }) {
-  const { t } = useTranslation(['auth', 'jobSeekerProfile', 'jobSeekerLanguages', 'jobSeekerCourses'])
+  const { t } = useTranslation([
+    'auth',
+    'jobSeekerProfile',
+    'jobSeekerLanguages',
+    'jobSeekerCourses',
+    'jobSeekerExperiences',
+  ])
   const {
     register,
     handleSubmit,
     watch,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm<JobSeekerJobDataFormValues>({
     resolver: zodResolver(jobSeekerJobDataSchema),
     defaultValues: {
+      jobTitleCategoryId: '',
       jobTitle: '',
       hasComputerSkills: false,
       computerSkillsDetail: '',
       careerLevel: '',
       detailedCareerLevel: '',
+      educationLevel: '',
+      basicEducationStage: '',
+      intermediateEducationTrack: '',
+      postIntermediateType: '',
+      postIntermediateDetail: '',
+      facultyName: '',
+      specialization: '',
+      university: '',
+      graduationYear: '',
       ...defaultValues,
     },
   })
   const hasComputerSkills = watch('hasComputerSkills')
+  const educationLevel = watch('educationLevel')
+  const postIntermediateType = watch('postIntermediateType')
+
+  const { data: jobTitleCategories } = useJobTitleCategories()
+  const jobTitleCategoryId = watch('jobTitleCategoryId')
+  const currentJobTitle = watch('jobTitle')
+  const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
+  const selectedCategory = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
+  const isEngineeringCategory = selectedCategory?.name === ENGINEERING_CATEGORY_NAME
+
+  const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
+  useEffect(() => {
+    if (previousJobTitleCategoryIdRef.current !== jobTitleCategoryId) {
+      previousJobTitleCategoryIdRef.current = jobTitleCategoryId
+      setValue('jobTitle', '', { shouldValidate: true, shouldDirty: true })
+      const nowSelected = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
+      if (nowSelected?.name !== ENGINEERING_CATEGORY_NAME) {
+        setValue('detailedCareerLevel', '')
+      }
+    }
+  }, [jobTitleCategoryId, jobTitleCategories, setValue])
 
   const [showLanguageForm, setShowLanguageForm] = useState(false)
   const [showCourseForm, setShowCourseForm] = useState(false)
+  const [showExperienceForm, setShowExperienceForm] = useState(false)
 
   return (
-    // A plain <div>, not <form> — LanguageForm/CourseForm below each render their own <form>,
-    // and nesting forms is invalid HTML (confirmed 2026-12-02: it broke out to a native GET
-    // submit on nested-form's own submit, resetting the whole wizard back to step 1). The final
-    // submit button calls handleSubmit directly instead of relying on a form element.
+    // A plain <div>, not <form> — LanguageForm/CourseForm/ExperienceForm below each render their
+    // own <form>, and nesting forms is invalid HTML (confirmed 2026-12-02: it broke out to a
+    // native GET submit on nested-form's own submit, resetting the whole wizard back to step 1).
+    // The final submit button calls handleSubmit directly instead of relying on a form element.
     <div className="flex flex-col gap-4">
-      <TextInput
-        id="jobTitle"
-        type="text"
-        label={t('jobSeekerProfile:jobTitleLabel')}
-        error={errors.jobTitle ? t(errors.jobTitle.message ?? '') : undefined}
-        {...register('jobTitle')}
-      />
+      {currentJobTitle && !jobTitleCategoryId && (
+        <p className="text-xs text-content-tertiary">
+          {t('jobSeekerProfile:currentJobTitleHint', { jobTitle: currentJobTitle })}
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Select
+          id="jobTitleCategoryId"
+          label={t('jobSeekerProfile:jobTitleCategoryLabel')}
+          {...register('jobTitleCategoryId')}
+        >
+          <option value="">—</option>
+          {(jobTitleCategories ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="jobTitle"
+          label={t('jobSeekerProfile:jobTitleLabel')}
+          disabled={!jobTitleCategoryId}
+          error={errors.jobTitle ? t(errors.jobTitle.message ?? '') : undefined}
+          {...register('jobTitle')}
+        >
+          <option value="">—</option>
+          {(jobTitleOptions ?? []).map((o) => (
+            <option key={o.id} value={o.name}>
+              {o.name}
+            </option>
+          ))}
+        </Select>
+      </div>
 
       <Select
         id="careerLevel"
@@ -98,27 +177,157 @@ export function JobDataStep({
         ))}
       </Select>
 
-      <Select
-        id="detailedCareerLevel"
-        label={t('jobSeekerProfile:detailedCareerLevelLabel')}
-        helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
-        {...register('detailedCareerLevel')}
-      >
-        <option value="">—</option>
-        {(
-          ['Intern', 'Junior', 'MidLevel', 'Senior', 'TeamLead', 'SectionHead', 'Manager', 'Consultant'] as const
-        ).map((v) => (
-          <option key={v} value={v}>
-            {t(`jobSeekerProfile:detailedCareerLevel.${v}`)}
-          </option>
-        ))}
-      </Select>
+      {isEngineeringCategory && (
+        <Select
+          id="detailedCareerLevel"
+          label={t('jobSeekerProfile:detailedCareerLevelLabel')}
+          helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
+          {...register('detailedCareerLevel')}
+        >
+          <option value="">—</option>
+          {(
+            ['Intern', 'Junior', 'MidLevel', 'Senior', 'TeamLead', 'SectionHead', 'Manager', 'Consultant'] as const
+          ).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerProfile:detailedCareerLevel.${v}`)}
+            </option>
+          ))}
+        </Select>
+      )}
+
+      {/* Education section (item 9) — conditional sub-fields mirror conscriptionStatus's own
+       * watch()-driven pattern in PersonalDataStep. */}
+      <div className="flex flex-col gap-4 border-t border-border-primary pt-4">
+        <Select
+          id="educationLevel"
+          label={t('jobSeekerProfile:educationLevelLabel')}
+          {...register('educationLevel')}
+        >
+          <option value="">—</option>
+          {(['Basic', 'Intermediate', 'PostIntermediate', 'Higher', 'Postgraduate'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerProfile:educationLevel.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        {educationLevel === 'Basic' && (
+          <Select
+            id="basicEducationStage"
+            label={t('jobSeekerProfile:basicEducationStageLabel')}
+            {...register('basicEducationStage')}
+          >
+            <option value="">—</option>
+            {(['Primary', 'Preparatory', 'Secondary'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:basicEducationStage.${v}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+
+        {educationLevel === 'Intermediate' && (
+          <Select
+            id="intermediateEducationTrack"
+            label={t('jobSeekerProfile:intermediateEducationTrackLabel')}
+            {...register('intermediateEducationTrack')}
+          >
+            <option value="">—</option>
+            {(['Industrial', 'Commercial', 'Agricultural', 'Hotel'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:intermediateEducationTrack.${v}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+
+        {educationLevel === 'PostIntermediate' && (
+          <>
+            <Select
+              id="postIntermediateType"
+              label={t('jobSeekerProfile:postIntermediateTypeLabel')}
+              {...register('postIntermediateType')}
+            >
+              <option value="">—</option>
+              {(['Diploma5Years', 'InstituteOrCollege2Years'] as const).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:postIntermediateType.${v}`)}
+                </option>
+              ))}
+            </Select>
+            <TextInput
+              id="postIntermediateDetail"
+              type="text"
+              label={
+                postIntermediateType === 'InstituteOrCollege2Years'
+                  ? t('jobSeekerProfile:postIntermediateDetailInstituteLabel')
+                  : t('jobSeekerProfile:postIntermediateDetailDiplomaLabel')
+              }
+              {...register('postIntermediateDetail')}
+            />
+          </>
+        )}
+
+        {(educationLevel === 'Higher' || educationLevel === 'Postgraduate') && (
+          <>
+            <TextInput
+              id="facultyName"
+              type="text"
+              label={t('jobSeekerProfile:facultyNameLabel')}
+              {...register('facultyName')}
+            />
+            <TextInput
+              id="specialization"
+              type="text"
+              label={t('jobSeekerProfile:specializationLabel')}
+              {...register('specialization')}
+            />
+            <TextInput
+              id="university"
+              type="text"
+              label={t('jobSeekerProfile:universityLabel')}
+              {...register('university')}
+            />
+            <TextInput
+              id="graduationYear"
+              type="number"
+              label={t('jobSeekerProfile:graduationYearLabel')}
+              error={errors.graduationYear ? t(errors.graduationYear.message ?? '') : undefined}
+              {...register('graduationYear')}
+            />
+          </>
+        )}
+      </div>
 
       <div className="flex flex-col gap-2">
-        <label className="flex items-center gap-2 text-sm font-medium text-text">
-          <input type="checkbox" className="size-4 accent-primary" {...register('hasComputerSkills')} />
+        <span className="text-[14px] font-bold text-content-primary">
           {t('jobSeekerProfile:hasComputerSkillsLabel')}
-        </label>
+        </span>
+        <div className="flex gap-4">
+          <label className="flex items-center gap-2 text-sm font-medium text-text">
+            <input
+              type="radio"
+              name="hasComputerSkills"
+              className="size-4 accent-primary"
+              checked={hasComputerSkills === true}
+              onChange={() => setValue('hasComputerSkills', true, { shouldDirty: true })}
+            />
+            {t('jobSeekerProfile:hasComputerSkillsYes')}
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium text-text">
+            <input
+              type="radio"
+              name="hasComputerSkills"
+              className="size-4 accent-primary"
+              checked={hasComputerSkills === false}
+              onChange={() => {
+                setValue('hasComputerSkills', false, { shouldDirty: true })
+                setValue('computerSkillsDetail', '')
+              }}
+            />
+            {t('jobSeekerProfile:hasComputerSkillsNo')}
+          </label>
+        </div>
         {hasComputerSkills && (
           <TextInput
             id="computerSkillsDetail"
@@ -177,6 +386,34 @@ export function JobDataStep({
         ) : (
           <Button type="button" variant="secondary" className="self-start" onClick={() => setShowCourseForm(true)}>
             {t('jobSeekerCourses:addNew')}
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-border-primary pt-4">
+        <span className="text-sm font-bold text-content-primary">{t('jobSeekerExperiences:sectionTitle')}</span>
+        {stagedExperiences.map((experience, i) => (
+          <Card key={i} className="flex items-center justify-between gap-2 py-2">
+            <span className="text-sm text-text">
+              {experience.companyName} — {experience.jobTitle}
+            </span>
+            <Button type="button" variant="danger" size="sm" onClick={() => onRemoveExperience(i)}>
+              {t('jobSeekerExperiences:delete')}
+            </Button>
+          </Card>
+        ))}
+        {showExperienceForm ? (
+          <ExperienceForm
+            isSubmitting={false}
+            onSubmit={(values) => {
+              onAddExperience(values)
+              setShowExperienceForm(false)
+            }}
+            onCancel={() => setShowExperienceForm(false)}
+          />
+        ) : (
+          <Button type="button" variant="secondary" className="self-start" onClick={() => setShowExperienceForm(true)}>
+            {t('jobSeekerExperiences:addNew')}
           </Button>
         )}
       </div>

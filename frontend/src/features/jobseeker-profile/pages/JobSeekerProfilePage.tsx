@@ -73,6 +73,15 @@ export default function JobSeekerProfilePage() {
         computerSkillsDetail: values.computerSkillsDetail || undefined,
         careerLevel: values.careerLevel || undefined,
         detailedCareerLevel: values.detailedCareerLevel || undefined,
+        educationLevel: values.educationLevel || undefined,
+        basicEducationStage: values.basicEducationStage || undefined,
+        intermediateEducationTrack: values.intermediateEducationTrack || undefined,
+        postIntermediateType: values.postIntermediateType || undefined,
+        postIntermediateDetail: values.postIntermediateDetail || undefined,
+        facultyName: values.facultyName || undefined,
+        specialization: values.specialization || undefined,
+        university: values.university || undefined,
+        graduationYear: values.graduationYear ? Number(values.graduationYear) : undefined,
       },
       {
         onSuccess: () => {

@@ -52,6 +52,10 @@ export default function MyCoursesPage() {
                 title: values.title,
                 institution: values.institution,
                 whatLearned: values.whatLearned || undefined,
+                kind: values.kind,
+                achievedMonth: values.achievedMonth ? Number(values.achievedMonth) : undefined,
+                achievedYear: values.achievedYear ? Number(values.achievedYear) : undefined,
+                grade: values.grade || undefined,
               },
               {
                 onSuccess: (newCourse) => {

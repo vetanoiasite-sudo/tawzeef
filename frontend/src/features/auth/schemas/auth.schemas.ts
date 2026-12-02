@@ -77,7 +77,10 @@ export type JobSeekerPersonalDataFormValues = z.infer<typeof jobSeekerPersonalDa
 // courses are repeatable lists, staged separately (not plain form fields), same pattern as
 // DocumentsStageStep's staged files.
 export const jobSeekerJobDataSchema = z.object({
-  jobTitle: z.string().trim().max(200, 'validation:tooLong').optional(),
+  // UI-only (drives the category->title cascade and the detailedCareerLevel gating below) — never
+  // sent to the backend, which only stores the resolved jobTitle string.
+  jobTitleCategoryId: z.string().optional(),
+  jobTitle: z.string().trim().min(1, 'validation:required').max(200, 'validation:tooLong'),
   hasComputerSkills: z.boolean(),
   computerSkillsDetail: z.string().trim().max(200, 'validation:tooLong').optional(),
   careerLevel: z.union([z.literal(''), z.enum(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'])]),
@@ -85,6 +88,24 @@ export const jobSeekerJobDataSchema = z.object({
     z.literal(''),
     z.enum(['Intern', 'Junior', 'MidLevel', 'Senior', 'TeamLead', 'SectionHead', 'Manager', 'Consultant']),
   ]),
+  educationLevel: z.union([
+    z.literal(''),
+    z.enum(['Basic', 'Intermediate', 'PostIntermediate', 'Higher', 'Postgraduate']),
+  ]),
+  basicEducationStage: z.union([z.literal(''), z.enum(['Primary', 'Preparatory', 'Secondary'])]),
+  intermediateEducationTrack: z.union([
+    z.literal(''),
+    z.enum(['Industrial', 'Commercial', 'Agricultural', 'Hotel']),
+  ]),
+  postIntermediateType: z.union([z.literal(''), z.enum(['Diploma5Years', 'InstituteOrCollege2Years'])]),
+  postIntermediateDetail: z.string().trim().max(200, 'validation:tooLong').optional(),
+  facultyName: z.string().trim().max(200, 'validation:tooLong').optional(),
+  specialization: z.string().trim().max(200, 'validation:tooLong').optional(),
+  university: z.string().trim().max(200, 'validation:tooLong').optional(),
+  graduationYear: z
+    .string()
+    .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1950 && Number(v) <= 2100), 'validation:invalidNumber')
+    .optional(),
 })
 export type JobSeekerJobDataFormValues = z.infer<typeof jobSeekerJobDataSchema>
 

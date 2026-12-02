@@ -1,0 +1,15 @@
+export const jobSeekerExperiencesAr = {
+  pageTitle: 'خبراتي',
+  sectionTitle: 'الخبرات العملية',
+  addNew: 'إضافة خبرة',
+  emptyList: 'لسه مضفتش أي خبرة عملية.',
+  companyNameLabel: 'اسم الشركة',
+  jobTitleLabel: 'المسمى الوظيفي',
+  responsibilitiesLabel: 'المهام والمسؤوليات (اختياري)',
+  startDateLabel: 'تاريخ البداية',
+  endDateLabel: 'تاريخ النهاية',
+  save: 'حفظ',
+  cancel: 'إلغاء',
+  delete: 'حذف',
+  deleteConfirm: 'متأكد إنك عايز تمسح الخبرة دي؟',
+}

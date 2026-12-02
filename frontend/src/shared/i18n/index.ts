@@ -31,6 +31,7 @@ void i18n.use(initReactI18next).init({
         passwordMismatch: 'كلمتا المرور غير متطابقتين',
         tooLong: 'هذا النص طويل جدًا',
         invalidNumber: 'أدخل رقمًا صحيحًا',
+        endDateBeforeStartDate: 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
       },
       nav: {},
     },

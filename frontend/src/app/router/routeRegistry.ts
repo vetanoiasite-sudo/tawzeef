@@ -9,6 +9,7 @@ import { homeRoutes } from '@/features/home'
 import { interviewsAndReportsRoutes } from '@/features/interviews-and-reports'
 import { jobSeekerApplicationsRoutes } from '@/features/job-seeker-applications'
 import { jobSeekerCoursesRoutes } from '@/features/jobseeker-courses'
+import { jobSeekerExperiencesRoutes } from '@/features/jobseeker-experiences'
 import { jobSeekerLanguagesRoutes } from '@/features/jobseeker-languages'
 import { jobSeekerProfileRoutes } from '@/features/jobseeker-profile'
 import { notificationsRoutes } from '@/features/notifications'
@@ -46,6 +47,7 @@ export const routeRegistry: AppRouteDef[] = [
   ...jobSeekerProfileRoutes,
   ...jobSeekerCoursesRoutes,
   ...jobSeekerLanguagesRoutes,
+  ...jobSeekerExperiencesRoutes,
   ...employerProfileRoutes,
   ...officeJobSeekerReviewRoutes,
   ...officeEmployedJobSeekersRoutes,
