@@ -15,11 +15,7 @@ import { useCities } from '@/features/cities'
 import { useJobTitleOptions, useResolveJobTitleCategory } from '@/features/job-titles'
 import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
-
-// Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
-// doc's detailed-career-level breakdown applies to — matched by name since the backend hands us
-// no stable enum/id for it (JobDataStep's own copy of this constant, kept in sync).
-const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
+import { ENGINEERING_CATEGORY_NAME, GENDERS } from '@/shared/lib/jobRequirements'
 
 export function ProfileCompletionForm({
   profile,
@@ -37,7 +33,7 @@ export function ProfileCompletionForm({
   cvSuggestions?: { jobTitle?: string | null; yearsOfExperience?: number | null }
   onSubmit: (values: JobSeekerProfileFormValues) => void
 }) {
-  const { t } = useTranslation(['jobSeekerProfile', 'validation'])
+  const { t } = useTranslation(['jobSeekerProfile', 'jobRequirements', 'validation'])
   const { data: governorates } = useGovernorates()
   const {
     register,
@@ -55,6 +51,7 @@ export function ProfileCompletionForm({
       governorate: profile.governorate ?? '',
       city: profile.city ?? '',
       dateOfBirth: profile.dateOfBirth ?? '',
+      gender: profile.gender ?? '',
       education: profile.education ?? '',
       yearsOfExperience: profile.yearsOfExperience?.toString() ?? '',
       skills: profile.skills ?? '',
@@ -86,12 +83,13 @@ export function ProfileCompletionForm({
   })
 
   const conscriptionStatus = watch('conscriptionStatus')
+  const gender = watch('gender')
   const hasComputerSkills = watch('hasComputerSkills')
   const educationLevel = watch('educationLevel')
   const postIntermediateType = watch('postIntermediateType')
 
   // Same category->title cascade as JobDataStep's own copy — jobTitleCategoryId is UI-only state
-  // (see this component's own ENGINEERING_CATEGORY_NAME doc comment), so when an existing profile
+  // (see the shared ENGINEERING_CATEGORY_NAME), so when an existing profile
   // already has a saved jobTitle string, there's no way to know which category it came from; the
   // category Select stays unset and currentJobTitleHint below shows the saved value as plain text
   // until the job seeker re-picks a category/title to change it (pragmatic UX call, confirmed in
@@ -466,6 +464,31 @@ export function ProfileCompletionForm({
           />
         </div>
 
+        <div className="sm:col-span-2 flex flex-col gap-1.5">
+          <span className="text-[14px] font-bold text-content-primary">{t('jobRequirements:genderLabel')}</span>
+          <div className="flex gap-4">
+            {GENDERS.map((v) => (
+              <label key={v} className="flex items-center gap-2 text-sm font-medium text-text">
+                <input
+                  type="radio"
+                  name="gender"
+                  className="size-4 accent-primary"
+                  checked={gender === v}
+                  onChange={() => {
+                    setValue('gender', v, { shouldDirty: true })
+                    if (v === 'Female') {
+                      setValue('conscriptionStatus', '')
+                      setValue('conscriptionServiceRating', '')
+                      setValue('conscriptionExemptionReason', '')
+                    }
+                  }}
+                />
+                {t(`jobRequirements:gender.${v}`)}
+              </label>
+            ))}
+          </div>
+        </div>
+
         <Select
           id="socialStatus"
           label={t('jobSeekerProfile:socialStatusLabel')}
@@ -524,23 +547,25 @@ export function ProfileCompletionForm({
           </div>
         )}
 
-        <div>
-          <Select
-            id="conscriptionStatus"
-            label={t('jobSeekerProfile:conscriptionStatusLabel')}
-            error={errors.conscriptionStatus ? t(errors.conscriptionStatus.message ?? '') : undefined}
-            {...register('conscriptionStatus')}
-          >
-            <option value="">—</option>
-            {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
-              <option key={v} value={v}>
-                {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
+        {gender === 'Male' && (
+          <div>
+            <Select
+              id="conscriptionStatus"
+              label={t('jobSeekerProfile:conscriptionStatusLabel')}
+              error={errors.conscriptionStatus ? t(errors.conscriptionStatus.message ?? '') : undefined}
+              {...register('conscriptionStatus')}
+            >
+              <option value="">—</option>
+              {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
 
-        {conscriptionStatus === 'Completed' && (
+        {gender === 'Male' && conscriptionStatus === 'Completed' && (
           <Select
             id="conscriptionServiceRating"
             label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
@@ -560,7 +585,7 @@ export function ProfileCompletionForm({
           </Select>
         )}
 
-        {conscriptionStatus === 'Exempted' && (
+        {gender === 'Male' && conscriptionStatus === 'Exempted' && (
           <TextInput
             id="conscriptionExemptionReason"
             type="text"

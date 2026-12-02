@@ -1,5 +1,7 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobSeekers/JobSeekerReviewDtos.cs. */
 
+import type { GenderCode } from '@/shared/lib/jobRequirements'
+
 export type JobSeekerReviewStatusCode =
   'Draft' | 'Submitted' | 'UnderReview' | 'Approved' | 'Rejected' | 'Suspended'
 
@@ -47,6 +49,7 @@ export type OfficeJobSeekerDetail = {
   address: string | null
   city: string | null
   dateOfBirth: string | null
+  gender: GenderCode | null
   education: string | null
   yearsOfExperience: number | null
   skills: string | null

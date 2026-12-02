@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { useToast } from '@/shared/ui/useToast'
-import { DesiredCategoryCard } from '../components/DesiredCategoryCard'
 import { DocumentUploadCard } from '../components/DocumentUploadCard'
 import { MyOfficesCard } from '../components/MyOfficesCard'
 import { PhotoUploadCard } from '../components/PhotoUploadCard'
@@ -55,6 +54,7 @@ export default function JobSeekerProfilePage() {
   }
 
   function handleSaveProfile(values: JobSeekerProfileFormValues) {
+    const isFemale = values.gender === 'Female'
     updateProfile.mutate(
       {
         email: values.email || undefined,
@@ -62,15 +62,16 @@ export default function JobSeekerProfilePage() {
         governorate: values.governorate || undefined,
         city: values.city || undefined,
         dateOfBirth: values.dateOfBirth || undefined,
+        gender: values.gender || undefined,
         education: values.education || undefined,
         yearsOfExperience: values.yearsOfExperience ? Number(values.yearsOfExperience) : undefined,
         skills: values.skills || undefined,
         careerSummary: values.careerSummary || undefined,
         jobTitle: values.jobTitle || undefined,
         socialStatus: values.socialStatus || undefined,
-        conscriptionStatus: values.conscriptionStatus || undefined,
-        conscriptionServiceRating: values.conscriptionServiceRating || undefined,
-        conscriptionExemptionReason: values.conscriptionExemptionReason || undefined,
+        conscriptionStatus: isFemale ? undefined : values.conscriptionStatus || undefined,
+        conscriptionServiceRating: isFemale ? undefined : values.conscriptionServiceRating || undefined,
+        conscriptionExemptionReason: isFemale ? undefined : values.conscriptionExemptionReason || undefined,
         hasComputerSkills: values.hasComputerSkills,
         computerSkillsDetail: values.computerSkillsDetail || undefined,
         careerLevel: values.careerLevel || undefined,
@@ -132,8 +133,6 @@ export default function JobSeekerProfilePage() {
       <PageHeader title={t('pageTitle')} />
 
       <MyOfficesCard />
-
-      <DesiredCategoryCard profile={profile} />
 
       {!isEditing && <ProfileSummaryCard profile={profile} onEdit={() => setIsEditing(true)} />}
 

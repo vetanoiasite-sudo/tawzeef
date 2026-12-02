@@ -1,5 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { jobRequirementsAr } from './jobRequirements.ar'
 
 // Arabic-only, RTL (RBAC_PERMISSIONS.md §0 item 22) — one locale today, but the plumbing (and the
 // namespace split) stays in place in case English is ever asked for, per
@@ -10,7 +11,7 @@ void i18n.use(initReactI18next).init({
   lng: 'ar',
   fallbackLng: 'ar',
   defaultNS,
-  ns: ['common', 'validation', 'nav'],
+  ns: ['common', 'validation', 'nav', 'jobRequirements'],
   resources: {
     ar: {
       common: {
@@ -34,6 +35,7 @@ void i18n.use(initReactI18next).init({
         endDateBeforeStartDate: 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
       },
       nav: {},
+      jobRequirements: jobRequirementsAr,
     },
   },
   interpolation: { escapeValue: false },

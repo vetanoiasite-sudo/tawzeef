@@ -1,6 +1,8 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobAdvertisements/JobAdvertisementDtos.cs
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
+import type { RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+
 export type JobAdvertisementStatusCode =
   | 'Draft'
   | 'SubmittedForReview'
@@ -17,9 +19,8 @@ export type JobAdvertisementStatusCode =
 
 export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
 
-/** Mirrors the same enums just added to the job seeker's own profile (JobSeekerProfile.CareerLevel
- * / DetailedCareerLevel) — informational requirement fields on the ad, never enforced against an
- * applicant's own profile. */
+/** Mirrors the job seeker's own profile enums; 'Unspecified' only appears on legacy ads (new ads
+ * send null for "غير ملزم"). */
 export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
 
 export type RequiredDetailedCareerLevelCode =
@@ -52,10 +53,17 @@ export type JobAdListItem = {
   id: string
   title: string
   city: string | null
-  category: string | null
+  categoryId: string | null
+  categoryName: string | null
   status: JobAdvertisementStatusCode
   vacancyCount: number
+  requiredJobTitle: string | null
   requiredCareerLevel: RequiredCareerLevelCode | null
+  requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
+  requiredComputerSkills: boolean
+  requiredEducationLevel: string | null
+  requiredMinYearsOfExperience: number | null
+  requiredConscription: string | null
   submittedAt: string | null
   publishedAt: string | null
   expiresAt: string | null
@@ -71,14 +79,10 @@ export type JobAdDetail = {
   id: string
   title: string
   description: string | null
-  experienceRequirement: string | null
   workingHours: string | null
   address: string | null
-  category: string | null
-  /** What the employer picked from the category search when it matched an existing one exactly —
-   * CategoryAutocomplete's own doc comment. */
-  suggestedCategoryId: string | null
-  suggestedCategoryName: string | null
+  categoryId: string | null
+  categoryName: string | null
   governorate: string | null
   city: string | null
   employmentType: EmploymentTypeCode | null
@@ -88,6 +92,11 @@ export type JobAdDetail = {
   requiredCareerLevel: RequiredCareerLevelCode | null
   requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
   requiredComputerSkills: boolean
+  requiredJobTitle: string | null
+  requiredEducationLevel: string | null
+  requiredMinYearsOfExperience: number | null
+  requiredConscription: string | null
+  requiredLanguages: RequiredLanguageResponse[]
   status: JobAdvertisementStatusCode
   submittedAt: string | null
   approvedAt: string | null

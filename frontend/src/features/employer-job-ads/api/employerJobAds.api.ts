@@ -1,4 +1,5 @@
 import { httpClient } from '@/shared/api/httpClient'
+import { toJobRequirementsRequest } from '@/shared/lib/jobRequirements'
 import type { JobAdFormValues } from '../schemas/jobAd.schema'
 import type {
   ApplicantListItem,
@@ -16,20 +17,15 @@ function toRequestDto(values: JobAdFormValues) {
     jobAdvertisementPackageId: values.jobAdvertisementPackageId,
     title: values.title,
     description: values.description || null,
-    experienceRequirement: values.experienceRequirement || null,
     workingHours: values.workingHours || null,
     address: values.address || null,
-    category: values.category || null,
-    suggestedCategoryId: values.suggestedCategoryId || null,
     governorate: values.governorate || null,
     city: values.city || null,
     employmentType: values.employmentType || null,
     salaryMin: values.salaryMin === '' ? null : values.salaryMin,
     salaryMax: values.salaryMax === '' ? null : values.salaryMax,
     vacancyCount: values.vacancyCount,
-    requiredCareerLevel: values.requiredCareerLevel || null,
-    requiredDetailedCareerLevel: values.requiredDetailedCareerLevel || null,
-    requiredComputerSkills: values.requiredComputerSkills,
+    ...toJobRequirementsRequest(values),
   }
 }
 

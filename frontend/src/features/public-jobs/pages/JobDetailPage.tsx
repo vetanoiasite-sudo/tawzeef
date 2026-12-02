@@ -10,6 +10,8 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { MatchBadge } from '../components/MatchBadge'
 
 export default function JobDetailPage() {
   const { t } = useTranslation('publicJobs')
@@ -38,7 +40,7 @@ export default function JobDetailPage() {
       </Link>
 
       <Card className="flex flex-col gap-5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {job.employerLogoUrl && (
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-200 border border-border-primary bg-surface-muted">
               <img
@@ -55,6 +57,7 @@ export default function JobDetailPage() {
               {t('officeLabel', { defaultValue: 'مكتب التوظيف' })}: {job.officeName}
             </p>
           </div>
+          <MatchBadge match={job} showDetail className="ms-auto" />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -87,12 +90,6 @@ export default function JobDetailPage() {
               <p className="whitespace-pre-line text-text">{job.description}</p>
             </div>
           )}
-          {job.experienceRequirement && (
-            <div>
-              <p className="text-text-muted">{t('experienceLabel')}</p>
-              <p className="text-text">{job.experienceRequirement}</p>
-            </div>
-          )}
           {job.workingHours && (
             <div>
               <p className="text-text-muted">{t('workingHoursLabel')}</p>
@@ -113,26 +110,11 @@ export default function JobDetailPage() {
               </p>
             </div>
           )}
-          {job.requiredCareerLevel && (
-            <div>
-              <p className="text-text-muted">{t('requiredCareerLevelLabel')}</p>
-              <p className="text-text">{t(`requiredCareerLevel.${job.requiredCareerLevel}`)}</p>
-            </div>
-          )}
-          {job.requiredDetailedCareerLevel && (
-            <div>
-              <p className="text-text-muted">{t('requiredDetailedCareerLevelLabel')}</p>
-              <p className="text-text">
-                {t(`requiredDetailedCareerLevel.${job.requiredDetailedCareerLevel}`)}
-              </p>
-            </div>
-          )}
-          {job.requiredComputerSkills && (
-            <div>
-              <p className="text-text-muted">{t('requiredComputerSkillsLabel')}</p>
-              <p className="text-text">{t('yesLabel')}</p>
-            </div>
-          )}
+        </section>
+
+        <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
+          <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
+          <JobRequirementsDetails requirements={job} />
         </section>
 
         {job.contactNote && (

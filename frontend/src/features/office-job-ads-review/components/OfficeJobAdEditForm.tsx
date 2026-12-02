@@ -7,11 +7,15 @@ import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { JobRequirementsSection } from '@/features/employer-job-ads'
+import {
+  toJobRequirementsRequest,
+  toJobRequirementsValue,
+  type JobRequirementsValue,
+} from '@/shared/lib/jobRequirements'
 
-/** Office-side correction of a job ad's fields — the employer's own JobAdForm (a different
- * feature folder) isn't reused here to avoid coupling the two features' types together; this is
- * a small, local equivalent, plain useState like super-admin/OfficeForm.tsx's edit-in-place
- * pattern rather than react-hook-form+zod, since this is a quick-fix tool, not a guided form. */
+/** Office-side correction of a job ad's fields — a small local equivalent of the employer's
+ * JobAdForm (plain useState, a quick-fix tool), sharing only its JobRequirementsSection. */
 export function OfficeJobAdEditForm({
   ad,
   isSubmitting,
@@ -25,14 +29,14 @@ export function OfficeJobAdEditForm({
   onSubmit: (payload: UpdateJobAdPayload) => void
   onCancel: () => void
 }) {
-  const { t } = useTranslation('officeJobAdsReview')
+  const { t } = useTranslation(['officeJobAdsReview', 'jobRequirements'])
   const { data: governorates } = useGovernorates()
   const [title, setTitle] = useState(ad.title)
   const [description, setDescription] = useState(ad.description ?? '')
-  const [experienceRequirement, setExperienceRequirement] = useState(ad.experienceRequirement ?? '')
   const [workingHours, setWorkingHours] = useState(ad.workingHours ?? '')
   const [address, setAddress] = useState(ad.address ?? '')
-  const [category, setCategory] = useState(ad.category ?? '')
+  const [requirements, setRequirements] = useState<JobRequirementsValue>(() => toJobRequirementsValue(ad))
+  const [showCategoryError, setShowCategoryError] = useState(false)
   const [governorate, setGovernorate] = useState(ad.governorate ?? '')
   const [city, setCity] = useState(ad.city ?? '')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
@@ -44,19 +48,22 @@ export function OfficeJobAdEditForm({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    if (!requirements.categoryId) {
+      setShowCategoryError(true)
+      return
+    }
     onSubmit({
       title: title.trim(),
       description: description.trim() || undefined,
-      experienceRequirement: experienceRequirement.trim() || undefined,
       workingHours: workingHours.trim() || undefined,
       address: address.trim() || undefined,
-      category: category.trim() || undefined,
       governorate: governorate || undefined,
       city: city || undefined,
       employmentType: employmentType || undefined,
       salaryMin: salaryMin ? Number(salaryMin) : undefined,
       salaryMax: salaryMax ? Number(salaryMax) : undefined,
       vacancyCount: vacancyCount ? Number(vacancyCount) : 1,
+      ...toJobRequirementsRequest(requirements),
     })
   }
 
@@ -76,13 +83,6 @@ export function OfficeJobAdEditForm({
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextInput
-            id="editCategory"
-            label={t('categoryLabel')}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          />
-
           <Select
             id="editGovernorate"
             label={t('governorateLabel')}
@@ -128,13 +128,6 @@ export function OfficeJobAdEditForm({
           </Select>
 
           <TextInput
-            id="editExperienceRequirement"
-            label={t('experienceRequirementLabel')}
-            value={experienceRequirement}
-            onChange={(e) => setExperienceRequirement(e.target.value)}
-          />
-
-          <TextInput
             id="editWorkingHours"
             label={t('workingHoursLabel')}
             value={workingHours}
@@ -173,6 +166,13 @@ export function OfficeJobAdEditForm({
             onChange={(e) => setVacancyCount(e.target.value)}
           />
         </div>
+
+        <JobRequirementsSection
+          idPrefix="officeEdit"
+          value={requirements}
+          onChange={setRequirements}
+          categoryError={showCategoryError && !requirements.categoryId ? t('jobRequirements:categoryRequired') : undefined}
+        />
 
         {error && <p className="text-sm text-danger">{error}</p>}
 

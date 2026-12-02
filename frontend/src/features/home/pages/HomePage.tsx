@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { useJobSearch } from '@/features/public-jobs'
+import { MatchBadge, useJobSearch } from '@/features/public-jobs'
 import type { JobListItem } from '@/features/public-jobs'
 import { useJobCategories } from '@/features/job-categories'
 import { useGovernorates } from '@/features/governorates'
@@ -290,12 +290,14 @@ function LatestJobs() {
 }
 
 function JobCard({ job }: { job: JobListItem }) {
+  const { t } = useTranslation('jobRequirements')
   return (
     <Link
       to={`/jobs/${job.id}`}
       className="group flex h-full flex-col justify-between rounded-300 border border-border-primary bg-surface p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand hover:shadow-200"
     >
       <div className="flex flex-col gap-1.5">
+        <MatchBadge match={job} />
         <h3 className="line-clamp-2 text-[15px] font-bold leading-[20px] text-content-primary group-hover:text-brand">
           {job.title}
         </h3>
@@ -304,6 +306,9 @@ function JobCard({ job }: { job: JobListItem }) {
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
         {job.city && <Chip>{job.city}</Chip>}
         {job.employmentType && <Chip>{employmentTypeLabel(job.employmentType)}</Chip>}
+        {job.requiredMinYearsOfExperience != null && (
+          <Chip>{t('jobRequirements:yearsOfExperienceChip', { count: job.requiredMinYearsOfExperience })}</Chip>
+        )}
       </div>
     </Link>
   )

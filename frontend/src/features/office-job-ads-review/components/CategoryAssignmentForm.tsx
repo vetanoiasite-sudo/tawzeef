@@ -1,105 +1,84 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useJobCategories } from '@/features/job-categories'
+import { useJobCategories, type AssignJobCategoryPayload } from '@/features/job-categories'
+import { useJobTitleOptions } from '@/features/job-titles'
 import { Select } from '@/shared/ui/Select'
-import { TextInput } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 
-const NEW_CATEGORY_VALUE = '__new__'
-
-/** Office-only — the final category is always the office's own call, confirmed 2026-11-30 (never
- * auto-applied even when the employer's pick matched an existing one exactly). Picking "+ تخصص
- * جديد" from the dropdown reveals a text input to name the new category inline —
- * IJobAdvertisementReviewService.AssignCategoryAsync's doc comment. When the employer's own search
- * matched an existing category (suggestedCategoryId set), this pre-fills the picker with it so
- * confirming is one click instead of searching from scratch. */
+/** Office-only — the final category is always the office's own call (confirmed 2026-11-30),
+ * pre-filled with whatever the employer picked from the same fixed list. */
 export function CategoryAssignmentForm({
-  employerSuggestion,
-  suggestedCategoryId,
-  suggestedCategoryName,
   currentCategoryId,
   currentCategoryName,
+  currentJobTitle,
   isSubmitting,
   error,
   onAssign,
 }: {
-  employerSuggestion: string | null
-  suggestedCategoryId: string | null
-  suggestedCategoryName: string | null
   currentCategoryId: string | null
   currentCategoryName: string | null
+  currentJobTitle: string | null
   isSubmitting: boolean
   error?: string
-  onAssign: (vars: { existingCategoryId?: string; newCategoryName?: string }) => void
+  onAssign: (payload: AssignJobCategoryPayload) => void
 }) {
-  const { t } = useTranslation('officeJobAdsReview')
+  const { t } = useTranslation(['officeJobAdsReview', 'jobRequirements'])
   const { data: categories, isLoading } = useJobCategories()
-  const [selected, setSelected] = useState(currentCategoryId ?? suggestedCategoryId ?? '')
-  const [newName, setNewName] = useState('')
-
-  function handleSave() {
-    if (selected === NEW_CATEGORY_VALUE) {
-      if (!newName.trim()) return
-      onAssign({ newCategoryName: newName.trim() })
-    } else if (selected) {
-      onAssign({ existingCategoryId: selected })
-    }
-  }
+  const [categoryId, setCategoryId] = useState(currentCategoryId ?? '')
+  const [jobTitle, setJobTitle] = useState(currentJobTitle ?? '')
+  const { data: jobTitleOptions } = useJobTitleOptions(categoryId || undefined)
+  const titleMissingFromOptions =
+    !!jobTitle && !!jobTitleOptions && !jobTitleOptions.some((o) => o.name === jobTitle)
 
   return (
     <div className="flex flex-col gap-3 rounded-md border border-surface-muted p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold text-text">{t('categorySectionTitle')}</h2>
-        {!currentCategoryId &&
-          (suggestedCategoryId ? (
-            <span className="inline-flex items-center rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
-              {t('existingCategoryMatchBadge')}
-            </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
-              {t('newCategorySuggestedBadge')}
-            </span>
-          ))}
-      </div>
-
-      {suggestedCategoryId && (
-        <p className="text-sm text-text-muted">
-          {t('employerPickedCategoryLabel')}: <span className="text-text">{suggestedCategoryName}</span>
-        </p>
-      )}
-      {!suggestedCategoryId && employerSuggestion && (
-        <p className="text-sm text-text-muted">
-          {t('employerSuggestedCategoryLabel')}: <span className="text-text">{employerSuggestion}</span>
-        </p>
-      )}
+      <h2 className="font-semibold text-text">{t('officeJobAdsReview:categorySectionTitle')}</h2>
 
       <p className="text-sm text-text-muted">
-        {t('assignedCategoryLabel')}:{' '}
-        <span className="text-text">{currentCategoryName ?? t('noCategoryAssigned')}</span>
+        {t('officeJobAdsReview:assignedCategoryLabel')}:{' '}
+        <span className="text-text">{currentCategoryName ?? t('officeJobAdsReview:noCategoryAssigned')}</span>
       </p>
 
-      <Select
-        label={t('existingCategoryLabel')}
-        value={selected}
-        onChange={(e) => setSelected(e.target.value)}
-        disabled={isLoading}
-      >
-        <option value="">—</option>
-        {categories?.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Remount once options arrive so a preselected value renders selected. */}
+        <Select
+          key={categories ? 'categories-loaded' : 'categories-loading'}
+          id="assignCategoryId"
+          label={t('jobRequirements:categoryLabel')}
+          value={categoryId}
+          disabled={isLoading}
+          onChange={(e) => {
+            setCategoryId(e.target.value)
+            setJobTitle('')
+          }}
+        >
+          <option value="" disabled>
+            {t('jobRequirements:categoryPlaceholder')}
           </option>
-        ))}
-        <option value={NEW_CATEGORY_VALUE}>{t('newCategoryOption')}</option>
-      </Select>
+          {categories?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
 
-      {selected === NEW_CATEGORY_VALUE && (
-        <TextInput
-          label={t('newCategoryLabel')}
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-      )}
+        <Select
+          key={jobTitleOptions ? `titles-${categoryId}` : 'titles-loading'}
+          id="assignJobTitle"
+          label={t('jobRequirements:jobTitleLabel')}
+          value={jobTitle}
+          disabled={!categoryId}
+          onChange={(e) => setJobTitle(e.target.value)}
+        >
+          <option value="">{t('jobRequirements:anyJobTitle')}</option>
+          {titleMissingFromOptions && <option value={jobTitle}>{jobTitle}</option>}
+          {(jobTitleOptions ?? []).map((o) => (
+            <option key={o.id} value={o.name}>
+              {o.name}
+            </option>
+          ))}
+        </Select>
+      </div>
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
@@ -107,12 +86,12 @@ export function CategoryAssignmentForm({
         variant="primary"
         size="sm"
         className="self-start"
-        disabled={isSubmitting || !selected || (selected === NEW_CATEGORY_VALUE && !newName.trim())}
+        disabled={isSubmitting || !categoryId}
         loading={isSubmitting}
         loadingText="جارِ الحفظ..."
-        onClick={handleSave}
+        onClick={() => onAssign({ categoryId, requiredJobTitle: jobTitle || null })}
       >
-        {t('assignCategoryAction')}
+        {t('officeJobAdsReview:assignCategoryAction')}
       </Button>
     </div>
   )

@@ -6,6 +6,7 @@ import {
   type CreateJobSeekerLanguageFormValues,
 } from '../schemas/jobSeekerLanguage.schema'
 import { LANGUAGE_PROFICIENCY_LEVELS } from '../types/jobSeekerLanguage.types'
+import { LANGUAGE_CODES } from '@/shared/lib/jobRequirements'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
@@ -25,31 +26,58 @@ export function LanguageForm({
   onSubmit: (values: CreateJobSeekerLanguageFormValues) => void
   onCancel: () => void
 }) {
-  const { t } = useTranslation(['jobSeekerLanguages', 'validation'])
+  const { t } = useTranslation(['jobSeekerLanguages', 'jobRequirements', 'validation'])
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<CreateJobSeekerLanguageFormValues>({
     resolver: zodResolver(createJobSeekerLanguageSchema),
     defaultValues: {
-      languageName: '',
+      languageCode: '',
+      otherLanguageName: '',
       readingLevel: 'Good',
       writingLevel: 'Good',
       listeningLevel: 'Good',
       speakingLevel: 'Good',
     },
   })
+  const languageCode = watch('languageCode')
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
       <Card className="flex flex-col gap-4">
-        <TextInput
-          id="languageName"
-          label={t('jobSeekerLanguages:languageNameLabel')}
-          error={errors.languageName ? t(errors.languageName.message ?? '') : undefined}
-          {...register('languageName')}
-        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Select
+            id="languageCode"
+            label={t('jobSeekerLanguages:languageNameLabel')}
+            error={errors.languageCode ? t(errors.languageCode.message ?? '') : undefined}
+            {...register('languageCode', {
+              onChange: (e: { target: { value: string } }) => {
+                if (e.target.value !== 'Other') setValue('otherLanguageName', '')
+              },
+            })}
+          >
+            <option value="" disabled>
+              {t('jobRequirements:languagePlaceholder')}
+            </option>
+            {LANGUAGE_CODES.map((c) => (
+              <option key={c} value={c}>
+                {t(`jobRequirements:language.${c}`)}
+              </option>
+            ))}
+          </Select>
+          {languageCode === 'Other' && (
+            <TextInput
+              id="otherLanguageName"
+              label={t('jobSeekerLanguages:otherLanguageNameLabel')}
+              error={errors.otherLanguageName ? t(errors.otherLanguageName.message ?? '') : undefined}
+              {...register('otherLanguageName')}
+            />
+          )}
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <Select id="readingLevel" label={t('jobSeekerLanguages:readingLevelLabel')} {...register('readingLevel')}>

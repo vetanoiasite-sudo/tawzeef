@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -12,7 +12,8 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
-import { CategoryAutocomplete } from '@/features/job-categories'
+import { toJobRequirementsValue, type JobRequirementsValue } from '@/shared/lib/jobRequirements'
+import { JobRequirementsSection } from './JobRequirementsSection'
 
 export function JobAdForm({
   ad,
@@ -43,24 +44,17 @@ export function JobAdForm({
       jobAdvertisementPackageId: ad?.package?.id ?? '',
       title: ad?.title ?? '',
       description: ad?.description ?? '',
-      experienceRequirement: ad?.experienceRequirement ?? '',
       workingHours: ad?.workingHours ?? '',
       address: ad?.address ?? '',
-      category: ad?.category ?? '',
-      suggestedCategoryId: ad?.suggestedCategoryId ?? '',
       governorate: ad?.governorate ?? '',
       city: ad?.city ?? '',
       employmentType: ad?.employmentType ?? '',
       salaryMin: ad?.salaryMin ?? '',
       salaryMax: ad?.salaryMax ?? '',
       vacancyCount: ad?.vacancyCount ?? 1,
-      requiredCareerLevel: ad?.requiredCareerLevel ?? '',
-      requiredDetailedCareerLevel: ad?.requiredDetailedCareerLevel ?? '',
-      requiredComputerSkills: ad?.requiredComputerSkills ?? false,
+      ...toJobRequirementsValue(ad),
     },
   })
-  const category = watch('category')
-  const suggestedCategoryId = watch('suggestedCategoryId')
   const officeId = watch('officeId')
   const jobAdvertisementPackageId = watch('jobAdvertisementPackageId')
 
@@ -93,6 +87,39 @@ export function JobAdForm({
   // Falls back to the first active package, computed at render time rather than synced via an
   // effect — same pattern CommercialAdForm (advertiser-dashboard) uses for its own package Select.
   const effectivePackageId = jobAdvertisementPackageId || activePackages[0]?.id || ''
+
+  // The Select above shows effectivePackageId, but zod validates the form's own value — without
+  // syncing the fallback in, an untouched (visibly selected) package failed "مطلوب" on save.
+  useEffect(() => {
+    const first = activePackages[0]
+    if (!first) return
+    const current = getValues('jobAdvertisementPackageId')
+    if (!current || !activePackages.some((p) => p.id === current)) {
+      setValue('jobAdvertisementPackageId', first.id, { shouldValidate: true })
+    }
+  }, [activePackages, getValues, setValue])
+
+  const requirements: JobRequirementsValue = {
+    categoryId: watch('categoryId'),
+    requiredJobTitle: watch('requiredJobTitle'),
+    requiredCareerLevel: watch('requiredCareerLevel'),
+    requiredDetailedCareerLevel: watch('requiredDetailedCareerLevel'),
+    requiredComputerSkills: watch('requiredComputerSkills'),
+    requiredEducationLevel: watch('requiredEducationLevel'),
+    requiredMinYearsOfExperience: watch('requiredMinYearsOfExperience'),
+    requiredConscription: watch('requiredConscription'),
+    requiredLanguages: watch('requiredLanguages'),
+  }
+  const handleRequirementsChange = useCallback(
+    (next: JobRequirementsValue) => {
+      for (const key of Object.keys(next) as (keyof JobRequirementsValue)[]) {
+        if (next[key] !== getValues(key)) {
+          setValue(key, next[key] as never, { shouldDirty: true, shouldValidate: key === 'categoryId' })
+        }
+      }
+    },
+    [getValues, setValue],
+  )
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-5">
@@ -155,18 +182,6 @@ export function JobAdForm({
           {...register('description')}
         />
 
-        <CategoryAutocomplete
-          id="category"
-          label={t('employerJobAds:categoryLabel')}
-          value={category}
-          categoryId={suggestedCategoryId || null}
-          onChange={(text, id) => {
-            setValue('category', text)
-            setValue('suggestedCategoryId', id ?? '')
-          }}
-          error={errors.category ? t(errors.category.message ?? '') : undefined}
-        />
-
         {/* Real lookup tables (api/governorates, api/cities), not free text — a typed value here
          *  can never silently fail to match a search. City cascades on the chosen governorate. */}
         <Select id="governorate" label={t('employerJobAds:governorateLabel')} {...register('governorate')}>
@@ -204,12 +219,6 @@ export function JobAdForm({
         </Select>
 
         <TextInput
-          id="experienceRequirement"
-          label={t('employerJobAds:experienceRequirementLabel')}
-          {...register('experienceRequirement')}
-        />
-
-        <TextInput
           id="workingHours"
           label={t('employerJobAds:workingHoursLabel')}
           {...register('workingHours')}
@@ -245,55 +254,13 @@ export function JobAdForm({
           {...register('vacancyCount')}
         />
 
-        <Select
-          id="requiredCareerLevel"
-          label={t('employerJobAds:requiredCareerLevelLabel')}
-          error={errors.requiredCareerLevel ? t(errors.requiredCareerLevel.message ?? '') : undefined}
-          {...register('requiredCareerLevel')}
-        >
-          <option value="">—</option>
-          {(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'] as const).map((v) => (
-            <option key={v} value={v}>
-              {t(`employerJobAds:requiredCareerLevel.${v}`)}
-            </option>
-          ))}
-        </Select>
-
-        <Select
-          id="requiredDetailedCareerLevel"
-          label={t('employerJobAds:requiredDetailedCareerLevelLabel')}
-          error={
-            errors.requiredDetailedCareerLevel
-              ? t(errors.requiredDetailedCareerLevel.message ?? '')
-              : undefined
-          }
-          {...register('requiredDetailedCareerLevel')}
-        >
-          <option value="">—</option>
-          {(
-            [
-              'Intern',
-              'Junior',
-              'MidLevel',
-              'Senior',
-              'TeamLead',
-              'SectionHead',
-              'Manager',
-              'Consultant',
-            ] as const
-          ).map((v) => (
-            <option key={v} value={v}>
-              {t(`employerJobAds:requiredDetailedCareerLevel.${v}`)}
-            </option>
-          ))}
-        </Select>
-
-        <div className="sm:col-span-2">
-          <label className="flex items-center gap-2 text-sm font-medium text-text">
-            <input type="checkbox" className="size-4 accent-primary" {...register('requiredComputerSkills')} />
-            {t('employerJobAds:requiredComputerSkillsLabel')}
-          </label>
-        </div>
+        <JobRequirementsSection
+          className="sm:col-span-2"
+          idPrefix="jobAd"
+          value={requirements}
+          onChange={handleRequirementsChange}
+          categoryError={errors.categoryId ? t(errors.categoryId.message ?? '') : undefined}
+        />
       </div>
 
       {submitError && <p className="text-sm text-danger">{submitError}</p>}

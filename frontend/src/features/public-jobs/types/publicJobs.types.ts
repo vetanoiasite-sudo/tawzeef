@@ -1,9 +1,10 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/PublicJobs/PublicJobDtos.cs. */
 
+import type { RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+
 export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
 
-/** Mirrors the same enums on JobSeekerProfile — informational requirement fields on the ad, never
- * checked against the viewing job seeker's own profile. */
+/** Mirrors the same enums on JobSeekerProfile — 'Unspecified' only appears on legacy ads. */
 export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
 
 export type RequiredDetailedCareerLevelCode =
@@ -20,16 +21,23 @@ export type JobListItem = {
   city: string | null
   category: string | null
   employmentType: EmploymentTypeCode | null
-  experienceRequirement: string | null
+  requiredMinYearsOfExperience: number | null
   publishedAt: string | null
   expiresAt: string | null
+} & JobMatch
+
+/** How well the viewing job seeker's profile meets the ad's requirements — all null unless the
+ * viewer is a logged-in job seeker. */
+export type JobMatch = {
+  matchPercent: number | null
+  matchedConditions: number | null
+  totalConditions: number | null
 }
 
 export type JobDetails = {
   id: string
   title: string
   description: string | null
-  experienceRequirement: string | null
   workingHours: string | null
   address: string | null
   governorate: string | null
@@ -43,6 +51,11 @@ export type JobDetails = {
   requiredCareerLevel: RequiredCareerLevelCode | null
   requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
   requiredComputerSkills: boolean
+  requiredJobTitle: string | null
+  requiredEducationLevel: string | null
+  requiredMinYearsOfExperience: number | null
+  requiredConscription: string | null
+  requiredLanguages: RequiredLanguageResponse[]
   employerDisplayName: string
   employerLogoUrl: string | null
   officeId: string
@@ -53,7 +66,7 @@ export type JobDetails = {
   /** The viewing job seeker's own active (non-withdrawn) application id for this ad, if any —
    * null for anonymous/other-role viewers or a seeker who hasn't applied (or withdrew). */
   myApplicationId: string | null
-}
+} & JobMatch
 
 /** Home page "trust strip" — real platform counts. */
 export type PublicPlatformStats = {

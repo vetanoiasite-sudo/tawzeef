@@ -10,19 +10,19 @@ import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
-import { LanguageForm, type CreateJobSeekerLanguageFormValues } from '@/features/jobseeker-languages'
+import {
+  LanguageForm,
+  languageDisplayName,
+  type CreateJobSeekerLanguageFormValues,
+} from '@/features/jobseeker-languages'
 import { CourseForm, type CreateJobSeekerCourseFormValues } from '@/features/jobseeker-courses'
 import { ExperienceForm, type CreateJobSeekerExperienceFormValues } from '@/features/jobseeker-experiences'
 import { useJobTitleOptions } from '@/features/job-titles'
 import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
+import { ENGINEERING_CATEGORY_NAME } from '@/shared/lib/jobRequirements'
 
 export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificateFile: File | null }
-
-// Confirmed: the "هندسة وإنتاج" (Engineering & Production) job-title category is the only one the
-// doc's detailed-career-level breakdown applies to — matched by name since the backend hands us
-// no stable enum/id for it (JobDataStep/ProfileCompletionForm both gate on this same literal).
-const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
 
 /**
  * Registration wizard's "البيانات الوظيفية" step — the second half of what used to be one
@@ -378,7 +378,9 @@ export function JobDataStep({
         <span className="text-sm font-bold text-content-primary">{t('jobSeekerLanguages:sectionTitle')}</span>
         {stagedLanguages.map((lang, i) => (
           <Card key={i} className="flex items-center justify-between gap-2 py-2">
-            <span className="text-sm text-text">{lang.languageName}</span>
+            <span className="text-sm text-text">
+              {languageDisplayName({ languageCode: lang.languageCode, otherLanguageName: lang.otherLanguageName }, t)}
+            </span>
             <Button type="button" variant="danger" size="sm" onClick={() => onRemoveLanguage(i)}>
               {t('jobSeekerLanguages:delete')}
             </Button>

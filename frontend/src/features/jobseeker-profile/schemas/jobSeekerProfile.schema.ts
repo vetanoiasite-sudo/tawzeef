@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GENDERS } from '@/shared/lib/jobRequirements'
 
 export const jobSeekerProfileFormSchema = z.object({
   email: z.union([z.literal(''), z.email('validation:emailFormat')]),
@@ -6,6 +7,8 @@ export const jobSeekerProfileFormSchema = z.object({
   governorate: z.string().trim().max(100, 'validation:tooLong'),
   city: z.string().trim().max(100, 'validation:tooLong'),
   dateOfBirth: z.string(),
+  // Optional so a legacy profile without one can still save; conscription applies to males only.
+  gender: z.union([z.literal(''), z.enum(GENDERS)]),
   education: z.string().trim().max(200, 'validation:tooLong'),
   yearsOfExperience: z
     .string()

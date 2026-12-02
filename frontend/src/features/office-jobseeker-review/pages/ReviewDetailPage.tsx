@@ -130,6 +130,10 @@ export default function ReviewDetailPage() {
           <p className="text-text">{profile.email ?? '—'}</p>
         </div>
         <div>
+          <p className="text-text-muted">{t('jobRequirements:genderLabel')}</p>
+          <p className="text-text">{profile.gender ? t(`jobRequirements:gender.${profile.gender}`) : '—'}</p>
+        </div>
+        <div>
           <p className="text-text-muted">{t('cityLabel')}</p>
           <p className="text-text">{profile.city ?? '—'}</p>
         </div>

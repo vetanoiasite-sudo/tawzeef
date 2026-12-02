@@ -50,6 +50,10 @@ export function ProfileSummaryCard({
     { label: t('addressLabel'), value: profile.address },
     { label: t('dateOfBirthLabel'), value: profile.dateOfBirth },
     {
+      label: t('jobRequirements:genderLabel'),
+      value: profile.gender ? t(`jobRequirements:gender.${profile.gender}`) : null,
+    },
+    {
       label: t('yearsOfExperienceLabel'),
       value: profile.yearsOfExperience != null ? String(profile.yearsOfExperience) : null,
     },

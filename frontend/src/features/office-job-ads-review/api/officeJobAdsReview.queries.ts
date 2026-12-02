@@ -6,6 +6,7 @@ import type {
   ReviewQueueFilter,
   UpdateJobAdPayload,
 } from '../types/officeJobAdsReview.types'
+import type { AssignJobCategoryPayload } from '@/features/job-categories'
 
 export function useReviewQueue(filter: ReviewQueueFilter) {
   return useQuery({
@@ -33,8 +34,7 @@ export function useUpdateJobAd(id: string) {
 export function useAssignCategory(id: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (vars: { existingCategoryId?: string; newCategoryName?: string }) =>
-      officeJobAdsReviewApi.assignCategory({ id, ...vars }),
+    mutationFn: (payload: AssignJobCategoryPayload) => officeJobAdsReviewApi.assignCategory({ id, payload }),
     onSuccess: (data) => queryClient.setQueryData(officeJobAdsReviewKeys.detail(id), data),
   })
 }

@@ -177,10 +177,13 @@ export default function RegisterJobSeekerPage() {
           const profilePayload: UpdateJobSeekerProfilePayload = {
             governorate: personalData.governorate || undefined,
             city: personalData.city || undefined,
+            gender: personalData.gender || undefined,
             socialStatus: personalData.socialStatus || undefined,
-            conscriptionStatus: personalData.conscriptionStatus || undefined,
-            conscriptionServiceRating: personalData.conscriptionServiceRating || undefined,
-            conscriptionExemptionReason: personalData.conscriptionExemptionReason || undefined,
+            ...(personalData.gender === 'Male' && {
+              conscriptionStatus: personalData.conscriptionStatus || undefined,
+              conscriptionServiceRating: personalData.conscriptionServiceRating || undefined,
+              conscriptionExemptionReason: personalData.conscriptionExemptionReason || undefined,
+            }),
             jobTitle: jobData.jobTitle || undefined,
             hasComputerSkills: jobData.hasComputerSkills,
             computerSkillsDetail: jobData.computerSkillsDetail || undefined,

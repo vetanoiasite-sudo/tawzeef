@@ -12,6 +12,7 @@ import { Button } from '@/shared/ui/Button'
 import { OfficeMultiSelect } from '@/shared/ui/OfficeMultiSelect'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { GENDERS } from '@/shared/lib/jobRequirements'
 
 /**
  * Registration wizard's "البيانات الشخصية" step (خطوات التسجيل لطالب العمل.docx, confirmed
@@ -45,7 +46,7 @@ export function PersonalDataStep({
   onSubmit: (values: JobSeekerPersonalDataFormValues) => void
   onBack: (currentValues: JobSeekerPersonalDataFormValues) => void
 }) {
-  const { t } = useTranslation(['auth', 'jobSeekerProfile', 'validation'])
+  const { t } = useTranslation(['auth', 'jobSeekerProfile', 'jobRequirements', 'validation'])
   const { data: governorates } = useGovernorates()
   const {
     register,
@@ -66,6 +67,7 @@ export function PersonalDataStep({
       allOffices: false,
       governorate: '',
       city: '',
+      gender: '',
       socialStatus: '',
       conscriptionStatus: '',
       conscriptionServiceRating: '',
@@ -76,6 +78,16 @@ export function PersonalDataStep({
   const officeIds = watch('officeIds')
   const allOffices = watch('allOffices')
   const conscriptionStatus = watch('conscriptionStatus')
+  const gender = watch('gender')
+
+  function handleGenderChange(next: 'Male' | 'Female') {
+    setValue('gender', next, { shouldValidate: true, shouldDirty: true })
+    if (next === 'Female') {
+      setValue('conscriptionStatus', '')
+      setValue('conscriptionServiceRating', '')
+      setValue('conscriptionExemptionReason', '')
+    }
+  }
 
   // Same cascade pattern as every other governorate+city pair in this app (jobseeker-profile's
   // own ProfileCompletionForm doc comment).
@@ -167,6 +179,27 @@ export function PersonalDataStep({
         </Select>
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[14px] font-bold text-content-primary">{t('jobRequirements:genderLabel')}</span>
+        <div className="flex gap-4">
+          {GENDERS.map((v) => (
+            <label key={v} className="flex items-center gap-2 text-sm font-medium text-text">
+              <input
+                type="radio"
+                name="gender"
+                className="size-4 accent-primary"
+                checked={gender === v}
+                onChange={() => handleGenderChange(v)}
+              />
+              {t(`jobRequirements:gender.${v}`)}
+            </label>
+          ))}
+        </div>
+        {errors.gender && (
+          <p className="text-[12px] font-medium text-danger">{t(errors.gender.message ?? '')}</p>
+        )}
+      </div>
+
       <Select
         id="socialStatus"
         label={t('jobSeekerProfile:socialStatusLabel')}
@@ -180,44 +213,46 @@ export function PersonalDataStep({
         ))}
       </Select>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Select
-          id="conscriptionStatus"
-          label={t('jobSeekerProfile:conscriptionStatusLabel')}
-          {...register('conscriptionStatus')}
-        >
-          <option value="">—</option>
-          {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
-            <option key={v} value={v}>
-              {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
-            </option>
-          ))}
-        </Select>
-
-        {conscriptionStatus === 'Completed' && (
+      {gender === 'Male' && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
-            id="conscriptionServiceRating"
-            label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
-            {...register('conscriptionServiceRating')}
+            id="conscriptionStatus"
+            label={t('jobSeekerProfile:conscriptionStatusLabel')}
+            {...register('conscriptionStatus')}
           >
             <option value="">—</option>
-            {(['Acceptable', 'Good', 'VeryGood', 'Excellent'] as const).map((v) => (
+            {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
               <option key={v} value={v}>
-                {t(`jobSeekerProfile:conscriptionServiceRating.${v}`)}
+                {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
               </option>
             ))}
           </Select>
-        )}
 
-        {conscriptionStatus === 'Exempted' && (
-          <TextInput
-            id="conscriptionExemptionReason"
-            type="text"
-            label={t('jobSeekerProfile:conscriptionExemptionReasonLabel')}
-            {...register('conscriptionExemptionReason')}
-          />
-        )}
-      </div>
+          {conscriptionStatus === 'Completed' && (
+            <Select
+              id="conscriptionServiceRating"
+              label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
+              {...register('conscriptionServiceRating')}
+            >
+              <option value="">—</option>
+              {(['Acceptable', 'Good', 'VeryGood', 'Excellent'] as const).map((v) => (
+                <option key={v} value={v}>
+                  {t(`jobSeekerProfile:conscriptionServiceRating.${v}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+
+          {conscriptionStatus === 'Exempted' && (
+            <TextInput
+              id="conscriptionExemptionReason"
+              type="text"
+              label={t('jobSeekerProfile:conscriptionExemptionReasonLabel')}
+              {...register('conscriptionExemptionReason')}
+            />
+          )}
+        </div>
+      )}
 
       <TextInput
         id="password"

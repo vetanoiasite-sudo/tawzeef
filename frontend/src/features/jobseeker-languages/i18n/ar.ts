@@ -4,6 +4,7 @@ export const jobSeekerLanguagesAr = {
   addNew: 'إضافة لغة',
   emptyList: 'لسه مضفتش أي لغة.',
   languageNameLabel: 'اللغة',
+  otherLanguageNameLabel: 'اسم اللغة',
   readingLevelLabel: 'القراءة',
   writingLevelLabel: 'الكتابة',
   listeningLevelLabel: 'الاستماع',

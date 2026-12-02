@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import { Card } from '@/shared/ui/Card'
 import { env } from '@/shared/config/env'
 import type { JobListItem } from '../types/publicJobs.types'
+import { MatchBadge } from './MatchBadge'
 
 /** UI_UX_GUIDELINES.md §4.2 anatomy — more breathing room than Wuzzuf's dense card, per the
  * "trust before volume" principle (§1.1). */
 export function JobCard({ job }: { job: JobListItem }) {
-  const { t } = useTranslation('publicJobs')
+  const { t } = useTranslation(['publicJobs', 'jobRequirements'])
 
   return (
     <Link to={`/jobs/${job.id}`} className="block">
@@ -24,13 +25,14 @@ export function JobCard({ job }: { job: JobListItem }) {
               <BuildingPlaceholderIcon />
             )}
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-1 flex-col gap-1">
             <h3 className="text-lg font-bold text-text">{job.title}</h3>
             <p className="text-sm text-text-muted">
               {job.employerDisplayName}
               {job.city && <span> · {job.city}</span>}
             </p>
           </div>
+          <MatchBadge match={job} className="shrink-0" />
         </div>
         <div className="flex flex-wrap gap-2">
           {job.category && (
@@ -40,22 +42,22 @@ export function JobCard({ job }: { job: JobListItem }) {
           )}
           {job.employmentType && (
             <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
-              {t(`employmentType.${job.employmentType}`)}
+              {t(`publicJobs:employmentType.${job.employmentType}`)}
             </span>
           )}
-          {job.experienceRequirement && (
+          {job.requiredMinYearsOfExperience != null && (
             <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
-              {job.experienceRequirement}
+              {t('jobRequirements:yearsOfExperienceChip', { count: job.requiredMinYearsOfExperience })}
             </span>
           )}
         </div>
         <p className="text-xs font-medium text-brand">
-          {t('officeLabel', { defaultValue: 'مكتب التوظيف' })}: {job.officeName}
+          {t('publicJobs:officeLabel', { defaultValue: 'مكتب التوظيف' })}: {job.officeName}
         </p>
 
         {job.publishedAt && (
           <p className="text-xs text-text-muted">
-            {t('postedOn')} {new Date(job.publishedAt).toLocaleDateString('ar')}
+            {t('publicJobs:postedOn')} {new Date(job.publishedAt).toLocaleDateString('ar')}
           </p>
         )}
       </Card>

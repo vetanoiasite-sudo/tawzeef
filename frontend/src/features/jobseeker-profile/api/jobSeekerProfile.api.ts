@@ -15,10 +15,6 @@ export const jobSeekerProfileApi = {
     httpClient.put<JobSeekerProfile>('/api/jobseekers/me', payload),
   updateDesiredCategory: (payload: UpdateDesiredCategoryPayload) =>
     httpClient.put<JobSeekerProfile>('/api/jobseekers/me/desired-category', payload),
-  // Confirmed 2026-11-30: just notifies the job seeker's own offices, no gating — the desired
-  // category selection itself (above) stays untouched.
-  suggestCategory: (name: string) =>
-    httpClient.post<void>('/api/jobseekers/me/suggest-category', { name }),
   uploadDocument: ({
     documentType,
     file,

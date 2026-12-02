@@ -7,7 +7,9 @@ export type JobCategory = {
   displayOrder: number
 }
 
+/** POST /api/office/job-advertisements/{id}/category — the office confirms/changes the category
+ * (and optional job title) the employer picked; always an existing category. */
 export type AssignJobCategoryPayload = {
-  existingCategoryId?: string
-  newCategoryName?: string
+  categoryId: string
+  requiredJobTitle: string | null
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { JobSeekerLanguage } from '../types/jobSeekerLanguage.types'
+import { languageDisplayName } from '../utils/languageDisplayName'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 
@@ -17,7 +18,7 @@ export function LanguageCard({
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium text-text">{language.languageName}</span>
+        <span className="font-medium text-text">{languageDisplayName(language, t)}</span>
         <Button variant="danger" disabled={isDeleting} onClick={onDelete}>
           {t('delete')}
         </Button>

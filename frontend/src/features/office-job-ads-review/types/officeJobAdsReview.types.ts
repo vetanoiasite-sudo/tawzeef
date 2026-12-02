@@ -1,6 +1,8 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobAdvertisements/JobAdvertisementDtos.cs
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
+import type { JobRequirementsRequest, RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+
 export type JobAdvertisementStatusCode =
   | 'Draft'
   | 'SubmittedForReview'
@@ -40,13 +42,17 @@ export type OfficeJobAdListItem = {
   id: string
   title: string
   city: string | null
-  /** The employer's own free-text suggestion — never authoritative. */
-  category: string | null
-  /** The office-assigned real category's name, once set (JobAdvertisement.CategoryId's backend
-   * doc comment) — null until assigned. */
+  categoryId: string | null
   categoryName: string | null
   status: JobAdvertisementStatusCode
   vacancyCount: number
+  requiredJobTitle: string | null
+  requiredCareerLevel: string | null
+  requiredDetailedCareerLevel: string | null
+  requiredComputerSkills: boolean
+  requiredEducationLevel: string | null
+  requiredMinYearsOfExperience: number | null
+  requiredConscription: string | null
   submittedAt: string | null
   publishedAt: string | null
   expiresAt: string | null
@@ -58,19 +64,19 @@ export type OfficeJobAdDetail = {
   id: string
   title: string
   description: string | null
-  experienceRequirement: string | null
   workingHours: string | null
   address: string | null
-  /** The employer's own free-text suggestion — never authoritative. */
-  category: string | null
-  /** The office-assigned real category's id/name, once set — null until assigned
-   * (JobAdvertisement.CategoryId's backend doc comment). Approval is blocked until this is set. */
+  /** Picked by the employer from the fixed list; the office confirms/changes it before approval. */
   categoryId: string | null
   categoryName: string | null
-  /** What the employer picked from the search when it matched an existing category exactly —
-   * lets this screen pre-fill the assignment picker and show "already matched" vs "new" at a glance. */
-  suggestedCategoryId: string | null
-  suggestedCategoryName: string | null
+  requiredJobTitle: string | null
+  requiredCareerLevel: string | null
+  requiredDetailedCareerLevel: string | null
+  requiredComputerSkills: boolean
+  requiredEducationLevel: string | null
+  requiredMinYearsOfExperience: number | null
+  requiredConscription: string | null
+  requiredLanguages: RequiredLanguageResponse[]
   governorate: string | null
   city: string | null
   employmentType: string | null
@@ -94,15 +100,13 @@ export type OfficeJobAdDetail = {
   cvViewsUsed: number
 }
 
-/** Mirrors backend's UpdateJobAdvertisementDto (same shape the employer's own edit form posts) —
- * office-side correction of a typo the employer got wrong, no re-approval triggered. */
-export type UpdateJobAdPayload = {
+/** Mirrors backend's UpdateJobAdvertisementDto (same requirement fields the employer's own form
+ * posts) — office-side correction, no re-approval triggered. */
+export type UpdateJobAdPayload = JobRequirementsRequest & {
   title: string
   description?: string
-  experienceRequirement?: string
   workingHours?: string
   address?: string
-  category?: string
   governorate?: string
   city?: string
   employmentType?: string

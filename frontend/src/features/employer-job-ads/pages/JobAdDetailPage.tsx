@@ -15,6 +15,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -108,33 +109,14 @@ export default function JobAdDetailPage() {
               <p className="text-text">{ad.city ?? '—'}</p>
             </div>
             <div>
-              <p className="text-text-muted">{t('categoryLabel')}</p>
-              <p className="text-text">{ad.category ?? '—'}</p>
-            </div>
-            <div>
               <p className="text-text-muted">{t('vacancyCountLabel')}</p>
               <p className="text-text">{ad.vacancyCount}</p>
             </div>
-            {ad.requiredCareerLevel && (
-              <div>
-                <p className="text-text-muted">{t('requiredCareerLevelLabel')}</p>
-                <p className="text-text">{t(`requiredCareerLevel.${ad.requiredCareerLevel}`)}</p>
-              </div>
-            )}
-            {ad.requiredDetailedCareerLevel && (
-              <div>
-                <p className="text-text-muted">{t('requiredDetailedCareerLevelLabel')}</p>
-                <p className="text-text">
-                  {t(`requiredDetailedCareerLevel.${ad.requiredDetailedCareerLevel}`)}
-                </p>
-              </div>
-            )}
-            {ad.requiredComputerSkills && (
-              <div>
-                <p className="text-text-muted">{t('requiredComputerSkillsLabel')}</p>
-                <p className="text-text">{t('yesLabel', { defaultValue: 'نعم' })}</p>
-              </div>
-            )}
+          </section>
+
+          <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
+            <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
+            <JobRequirementsDetails requirements={ad} categoryName={ad.categoryName} />
           </section>
 
           {ad.status === 'Published' && !ad.payment && ad.officePaymentContactPhone && (

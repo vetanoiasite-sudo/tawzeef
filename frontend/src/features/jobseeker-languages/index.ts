@@ -1,6 +1,7 @@
 export { jobSeekerLanguagesRoutes } from './jobseeker-languages.routes'
 export { LanguageForm } from './components/LanguageForm'
 export { useCreateLanguage } from './api/jobSeekerLanguage.queries'
+export { languageDisplayName } from './utils/languageDisplayName'
 export type { CreateJobSeekerLanguageFormValues } from './schemas/jobSeekerLanguage.schema'
 export { createJobSeekerLanguageSchema } from './schemas/jobSeekerLanguage.schema'
 export type { JobSeekerLanguage } from './types/jobSeekerLanguage.types'

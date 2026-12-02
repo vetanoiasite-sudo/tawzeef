@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GENDERS } from '@/shared/lib/jobRequirements'
 
 // Loose international format — the backend is the source of truth for what counts as a valid
 // number (AuthDtos.cs: [Required, MaxLength(30)]); this only catches obvious typos early.
@@ -58,6 +59,8 @@ export const jobSeekerPersonalDataSchema = z
     allOffices: z.boolean(),
     governorate: z.string().trim().max(100, 'validation:tooLong').optional(),
     city: z.string().trim().max(100, 'validation:tooLong').optional(),
+    // Required; conscription (below) is only collected when this is 'Male'.
+    gender: z.union([z.literal(''), z.enum(GENDERS)]).refine((v) => v.length > 0, 'validation:required'),
     socialStatus: z.union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])]),
     conscriptionStatus: z.union([z.literal(''), z.enum(['Completed', 'Exempted', 'Deferred'])]),
     conscriptionServiceRating: z.union([z.literal(''), z.enum(['Acceptable', 'Good', 'VeryGood', 'Excellent'])]),

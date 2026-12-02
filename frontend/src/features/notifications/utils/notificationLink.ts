@@ -67,7 +67,6 @@ export function getNotificationLink(
     case 'JobSeeker.ReSubmitted':
     case 'JobSeekerEmployment.Started':
     case 'JobSeekerEmployment.LeftJob':
-    case 'JobSeekerCategorySuggestion.Submitted':
       return `/office/job-seekers/${relatedId}`
     case 'Employer.Submitted':
     case 'Employer.ReSubmitted':

@@ -1,5 +1,9 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobSeekers/JobSeekerProfileDtos.cs. */
 
+import type { GenderCode } from '@/shared/lib/jobRequirements'
+
+export type { GenderCode } from '@/shared/lib/jobRequirements'
+
 export type JobSeekerDocumentTypeCode = 'RecommendationLetter' | 'NationalId' | 'Cv' | 'NationalIdBack'
 
 export type DocumentReviewStatusCode = 'Pending' | 'Approved' | 'Rejected'
@@ -69,16 +73,19 @@ export type JobSeekerProfile = {
   governorate: string | null
   city: string | null
   dateOfBirth: string | null
+  /** Null only on legacy profiles registered before gender was collected. */
+  gender: GenderCode | null
   education: string | null
   yearsOfExperience: number | null
   skills: string | null
   careerSummary: string | null
   jobTitle: string | null
   /** The job seeker's own single preferred category — drives the "new ad in your field"
-   * notification, set separately via useUpdateDesiredCategory (never through UpdateMyProfile, so
-   * it never reverts an Approved office application). */
+   * notification; set automatically from the job-title category via useUpdateDesiredCategory
+   * (never through UpdateMyProfile, so it never reverts an Approved office application). */
   desiredCategoryId: string | null
   socialStatus: SocialStatusCode | null
+  /** Only meaningful for males. */
   conscriptionStatus: ConscriptionStatusCode | null
   /** Only meaningful when conscriptionStatus is 'Completed'. */
   conscriptionServiceRating: ConscriptionServiceRatingCode | null
@@ -123,6 +130,7 @@ export type UpdateJobSeekerProfilePayload = {
   governorate?: string
   city?: string
   dateOfBirth?: string
+  gender?: GenderCode
   education?: string
   yearsOfExperience?: number
   skills?: string

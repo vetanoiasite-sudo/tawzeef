@@ -22,6 +22,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -132,6 +133,11 @@ export default function ReviewDetailPage() {
           </div>
         </section>
 
+        <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
+          <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
+          <JobRequirementsDetails requirements={ad} categoryName={ad.categoryName} />
+        </section>
+
         {ad.payment && (
           <section className="flex flex-col gap-1 rounded-md border border-surface-muted p-4">
             <h2 className="mb-1 font-semibold text-text">{t('paymentSection')}</h2>
@@ -151,14 +157,12 @@ export default function ReviewDetailPage() {
         {canAssignCategory && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">
             <CategoryAssignmentForm
-              employerSuggestion={ad.category}
-              suggestedCategoryId={ad.suggestedCategoryId}
-              suggestedCategoryName={ad.suggestedCategoryName}
               currentCategoryId={ad.categoryId}
               currentCategoryName={ad.categoryName}
+              currentJobTitle={ad.requiredJobTitle}
               isSubmitting={assignCategory.isPending}
               error={errorMessage(assignCategory.error)}
-              onAssign={(vars) => assignCategory.mutate(vars)}
+              onAssign={(payload) => assignCategory.mutate(payload)}
             />
             {!ad.categoryId && (
               <p className="text-sm text-content-tertiary">{t('categoryRequiredBeforeApprove')}</p>

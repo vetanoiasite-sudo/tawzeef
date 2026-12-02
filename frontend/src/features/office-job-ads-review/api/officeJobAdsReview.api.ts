@@ -7,6 +7,7 @@ import type {
   ReviewQueueFilter,
   UpdateJobAdPayload,
 } from '../types/officeJobAdsReview.types'
+import type { AssignJobCategoryPayload } from '@/features/job-categories'
 
 export const officeJobAdsReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
@@ -20,19 +21,8 @@ export const officeJobAdsReviewApi = {
     httpClient.get<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}`),
   update: ({ id, payload }: { id: string; payload: UpdateJobAdPayload }) =>
     httpClient.put<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}`, payload),
-  assignCategory: ({
-    id,
-    existingCategoryId,
-    newCategoryName,
-  }: {
-    id: string
-    existingCategoryId?: string
-    newCategoryName?: string
-  }) =>
-    httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/category`, {
-      existingCategoryId,
-      newCategoryName,
-    }),
+  assignCategory: ({ id, payload }: { id: string; payload: AssignJobCategoryPayload }) =>
+    httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/category`, payload),
   approve: (id: string) =>
     httpClient.post<OfficeJobAdDetail>(`/api/office/job-advertisements/${id}/approve`),
   reject: ({ id, reason }: { id: string; reason: string }) =>
