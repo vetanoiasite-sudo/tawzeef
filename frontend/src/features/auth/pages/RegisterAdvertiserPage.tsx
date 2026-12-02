@@ -116,10 +116,9 @@ export default function RegisterAdvertiserPage() {
 
       {step === 'terms' && (
         <TermsStep
-          onAgree={() => {
-            setAcceptTerms(true)
-            setStep('details')
-          }}
+          checked={acceptTerms}
+          onCheckedChange={setAcceptTerms}
+          onAgree={() => setStep('details')}
           onBack={() => setStep('otp')}
         />
       )}

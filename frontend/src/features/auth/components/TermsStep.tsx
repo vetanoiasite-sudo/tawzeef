@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TERMS_INTRO, TERMS_SECTIONS } from '../termsContent'
 import { Button } from '@/shared/ui/Button'
@@ -8,18 +7,26 @@ import { Button } from '@/shared/ui/Button'
  * owner wants terms acceptance presented the same way as "بيانات الحساب" or "المستندات", read
  * inline in the flow, not opened in a new tab from a checkbox. The scrollable text + its own
  * checkbox live together here; "متابعة" stays disabled until the box is checked.
+ *
+ * `checked`/`onCheckedChange` are controlled by the parent page (not local state) — confirmed
+ * 2026-12-02: this step unmounts when the wizard moves forward to "المستندات" and remounts if the
+ * user goes back, so local state was silently resetting the checkbox to unchecked on every
+ * revisit even though the user had already agreed.
  */
 export function TermsStep({
+  checked,
+  onCheckedChange,
   isSubmitting,
   onAgree,
   onBack,
 }: {
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
   isSubmitting?: boolean
   onAgree: () => void
   onBack: () => void
 }) {
   const { t } = useTranslation('auth')
-  const [checked, setChecked] = useState(false)
 
   return (
     <div className="flex flex-col gap-4">
@@ -47,7 +54,7 @@ export function TermsStep({
         <input
           type="checkbox"
           checked={checked}
-          onChange={(e) => setChecked(e.target.checked)}
+          onChange={(e) => onCheckedChange(e.target.checked)}
           className="mt-0.5 size-4 shrink-0 accent-brand"
         />
         {t('termsStepCheckboxLabel')}

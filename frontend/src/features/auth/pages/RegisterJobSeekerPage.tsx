@@ -216,10 +216,9 @@ export default function RegisterJobSeekerPage() {
 
       {step === 'terms' && (
         <TermsStep
-          onAgree={() => {
-            setAcceptTerms(true)
-            setStep('documents')
-          }}
+          checked={acceptTerms}
+          onCheckedChange={setAcceptTerms}
+          onAgree={() => setStep('documents')}
           onBack={() => setStep('otp')}
         />
       )}
