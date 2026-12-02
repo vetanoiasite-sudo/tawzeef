@@ -1,0 +1,22 @@
+export const jobSeekerLanguagesAr = {
+  pageTitle: 'لغاتي',
+  sectionTitle: 'اللغات',
+  addNew: 'إضافة لغة',
+  emptyList: 'لسه مضفتش أي لغة.',
+  languageNameLabel: 'اللغة',
+  readingLevelLabel: 'القراءة',
+  writingLevelLabel: 'الكتابة',
+  listeningLevelLabel: 'الاستماع',
+  speakingLevelLabel: 'التحدث',
+  save: 'حفظ',
+  cancel: 'إلغاء',
+  delete: 'حذف',
+  deleteConfirm: 'متأكد إنك عايز تمسح اللغة دي؟',
+  level: {
+    Weak: 'ضعيف',
+    Fair: 'متوسط',
+    Good: 'جيد',
+    VeryGood: 'جيد جدًا',
+    Excellent: 'ممتاز',
+  },
+}

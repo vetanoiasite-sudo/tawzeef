@@ -32,11 +32,17 @@ const nationalIdSchema = z
   .trim()
   .regex(/^\d{14}$/, 'validation:nationalIdFormat')
 
+// Confirmed 2026-12-02 (خطوات التسجيل لطالب العمل.docx): step 5 "بيانات الحساب" splits into two
+// registration-wizard steps — "البيانات الشخصية" (this schema: the account/security essentials
+// plus the doc's personal-attribute items) and "البيانات الوظيفية" (jobSeekerJobDataSchema below).
 // Email is collected and verified by the earlier email-OTP step (EmailStep/OtpStep), not here.
 // Confirmed 2026-11-24: a job seeker may submit to several offices (or all of them) at
 // registration, not just one — see OfficeMultiSelect.
-export const jobSeekerDetailsSchema = z
+export const jobSeekerPersonalDataSchema = z
   .object({
+    // Confirmed 2026-12-02: the doc explicitly notes this name must be in Arabic (it comes off
+    // the national ID card) — a soft hint under the field, not a hard regex, since a strict
+    // Arabic-only pattern would wrongly reject a legitimate mixed-script name.
     fullName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
     nationalId: nationalIdSchema,
     mobileNumber: phoneSchema,
@@ -44,11 +50,18 @@ export const jobSeekerDetailsSchema = z
     confirmPassword: z.string().min(1, 'validation:required'),
     // No Zod .default() here — RHF's own defaultValues already seeds these as []/false, and a
     // Zod-level default would make the schema's input/output types diverge (officeIds optional on
-    // input, required on output), which breaks useForm<JobSeekerDetailsFormValues>'s single type
-    // parameter (confirmed 2026-11-24, caught by `tsc -b`, the project's real typecheck command —
-    // bare `tsc --noEmit` on the root tsconfig.json no-ops since it has an empty "files": []).
+    // input, required on output), which breaks useForm<JobSeekerPersonalDataFormValues>'s single
+    // type parameter (confirmed 2026-11-24, caught by `tsc -b`, the project's real typecheck
+    // command — bare `tsc --noEmit` on the root tsconfig.json no-ops since it has an empty
+    // "files": []).
     officeIds: z.array(z.string()),
     allOffices: z.boolean(),
+    governorate: z.string().trim().max(100, 'validation:tooLong').optional(),
+    city: z.string().trim().max(100, 'validation:tooLong').optional(),
+    socialStatus: z.union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])]),
+    conscriptionStatus: z.union([z.literal(''), z.enum(['Completed', 'Exempted', 'Deferred'])]),
+    conscriptionServiceRating: z.union([z.literal(''), z.enum(['Acceptable', 'Good', 'VeryGood', 'Excellent'])]),
+    conscriptionExemptionReason: z.string().trim().max(500, 'validation:tooLong').optional(),
   })
   .refine((v) => v.password === v.confirmPassword, {
     message: 'validation:passwordMismatch',
@@ -58,11 +71,26 @@ export const jobSeekerDetailsSchema = z
     message: 'validation:required',
     path: ['officeIds'],
   })
-export type JobSeekerDetailsFormValues = z.infer<typeof jobSeekerDetailsSchema>
+export type JobSeekerPersonalDataFormValues = z.infer<typeof jobSeekerPersonalDataSchema>
+
+// "البيانات الوظيفية" — the doc's computer-skills/career-level/job-title items. Languages and
+// courses are repeatable lists, staged separately (not plain form fields), same pattern as
+// DocumentsStageStep's staged files.
+export const jobSeekerJobDataSchema = z.object({
+  jobTitle: z.string().trim().max(200, 'validation:tooLong').optional(),
+  hasComputerSkills: z.boolean(),
+  computerSkillsDetail: z.string().trim().max(200, 'validation:tooLong').optional(),
+  careerLevel: z.union([z.literal(''), z.enum(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'])]),
+  detailedCareerLevel: z.union([
+    z.literal(''),
+    z.enum(['Intern', 'Junior', 'MidLevel', 'Senior', 'TeamLead', 'SectionHead', 'Manager', 'Consultant']),
+  ]),
+})
+export type JobSeekerJobDataFormValues = z.infer<typeof jobSeekerJobDataSchema>
 
 // Confirmed 2026-11-24: employer registration mirrors job-seeker registration exactly, office
-// choice included — see jobSeekerDetailsSchema's doc comment just above for why there's no Zod
-// .default() on officeIds/allOffices.
+// choice included — see jobSeekerPersonalDataSchema's doc comment just above for why there's no
+// Zod .default() on officeIds/allOffices.
 export const employerDetailsSchema = z
   .object({
     representativeName: z

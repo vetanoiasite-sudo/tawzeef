@@ -216,6 +216,11 @@ function AppLayoutChrome() {
             {t('jobSeekerCourses:pageTitle')}
           </Link>
         )}
+        {user?.role === 'JobSeeker' && (
+          <Link to="/my-languages" className={linkClassName}>
+            {t('jobSeekerLanguages:pageTitle')}
+          </Link>
+        )}
         {user?.role === 'JobSeeker' && hasPermission('jobapplications.viewown') && (
           <Link to="/my-applications" className={linkClassName}>
             {t('jobSeekerApplications:pageTitle')}

@@ -1,0 +1,248 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useRef } from 'react'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import {
+  jobSeekerPersonalDataSchema,
+  type JobSeekerPersonalDataFormValues,
+} from '../schemas/auth.schemas'
+import { TextInput } from '@/shared/ui/TextInput'
+import { Select } from '@/shared/ui/Select'
+import { Button } from '@/shared/ui/Button'
+import { OfficeMultiSelect } from '@/shared/ui/OfficeMultiSelect'
+import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
+
+/**
+ * Registration wizard's "البيانات الشخصية" step (خطوات التسجيل لطالب العمل.docx, confirmed
+ * 2026-12-02: step 5 "بيانات الحساب" split in two) — the account/security essentials (name,
+ * national id, mobile, password, office choice) plus the doc's personal-attribute items (social
+ * status, conscription, address). JobDataStep is the second half.
+ */
+export function PersonalDataStep({
+  email,
+  isSubmitting,
+  onSubmit,
+  onBack,
+}: {
+  /** Already verified in the earlier email-OTP step — shown read-only, not re-collected here. */
+  email: string
+  isSubmitting: boolean
+  onSubmit: (values: JobSeekerPersonalDataFormValues) => void
+  onBack: () => void
+}) {
+  const { t } = useTranslation(['auth', 'jobSeekerProfile', 'validation'])
+  const { data: governorates } = useGovernorates()
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<JobSeekerPersonalDataFormValues>({
+    resolver: zodResolver(jobSeekerPersonalDataSchema),
+    defaultValues: {
+      fullName: '',
+      nationalId: '',
+      mobileNumber: '',
+      password: '',
+      confirmPassword: '',
+      officeIds: [],
+      allOffices: false,
+      governorate: '',
+      city: '',
+      socialStatus: '',
+      conscriptionStatus: '',
+      conscriptionServiceRating: '',
+      conscriptionExemptionReason: '',
+    },
+  })
+  const officeIds = watch('officeIds')
+  const allOffices = watch('allOffices')
+  const conscriptionStatus = watch('conscriptionStatus')
+
+  // Same cascade pattern as every other governorate+city pair in this app (jobseeker-profile's
+  // own ProfileCompletionForm doc comment).
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      previousGovernorateNameRef.current = governorateName
+      setValue('city', '', { shouldDirty: true })
+    }
+  }, [governorateName, setValue])
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
+      <TextInput
+        id="confirmedEmail"
+        type="email"
+        dir="ltr"
+        label={t('auth:emailLabel')}
+        value={email}
+        disabled
+        readOnly
+      />
+
+      <div>
+        <TextInput
+          id="fullName"
+          type="text"
+          autoComplete="name"
+          label={t('auth:fullNameLabel')}
+          error={errors.fullName ? t(errors.fullName.message ?? '') : undefined}
+          {...register('fullName')}
+        />
+        <p className="mt-1 text-xs text-content-tertiary">{t('auth:fullNameArabicHint')}</p>
+      </div>
+
+      <TextInput
+        id="nationalId"
+        type="text"
+        dir="ltr"
+        inputMode="numeric"
+        maxLength={14}
+        autoComplete="off"
+        placeholder={t('auth:nationalIdPlaceholder')}
+        label={t('auth:nationalIdLabel')}
+        error={errors.nationalId ? t(errors.nationalId.message ?? '') : undefined}
+        {...register('nationalId')}
+      />
+
+      <TextInput
+        id="mobileNumber"
+        type="tel"
+        dir="ltr"
+        autoComplete="tel"
+        placeholder={t('auth:phonePlaceholder')}
+        label={t('auth:phoneLabel')}
+        error={errors.mobileNumber ? t(errors.mobileNumber.message ?? '') : undefined}
+        {...register('mobileNumber')}
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Select
+          id="governorate"
+          label={t('jobSeekerProfile:governorateLabel')}
+          {...register('governorate')}
+        >
+          <option value="">—</option>
+          {(governorates ?? []).map((g) => (
+            <option key={g.id} value={g.name}>
+              {g.name}
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          id="city"
+          label={t('jobSeekerProfile:cityLabel')}
+          disabled={!selectedGovernorateId}
+          {...register('city')}
+        >
+          <option value="">—</option>
+          {(cities ?? []).map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <Select
+        id="socialStatus"
+        label={t('jobSeekerProfile:socialStatusLabel')}
+        {...register('socialStatus')}
+      >
+        <option value="">—</option>
+        {(['Single', 'Married', 'MarriedWithDependents'] as const).map((v) => (
+          <option key={v} value={v}>
+            {t(`jobSeekerProfile:socialStatus.${v}`)}
+          </option>
+        ))}
+      </Select>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Select
+          id="conscriptionStatus"
+          label={t('jobSeekerProfile:conscriptionStatusLabel')}
+          {...register('conscriptionStatus')}
+        >
+          <option value="">—</option>
+          {(['Completed', 'Exempted', 'Deferred'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`jobSeekerProfile:conscriptionStatus.${v}`)}
+            </option>
+          ))}
+        </Select>
+
+        {conscriptionStatus === 'Completed' && (
+          <Select
+            id="conscriptionServiceRating"
+            label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
+            {...register('conscriptionServiceRating')}
+          >
+            <option value="">—</option>
+            {(['Acceptable', 'Good', 'VeryGood', 'Excellent'] as const).map((v) => (
+              <option key={v} value={v}>
+                {t(`jobSeekerProfile:conscriptionServiceRating.${v}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+
+        {conscriptionStatus === 'Exempted' && (
+          <TextInput
+            id="conscriptionExemptionReason"
+            type="text"
+            label={t('jobSeekerProfile:conscriptionExemptionReasonLabel')}
+            {...register('conscriptionExemptionReason')}
+          />
+        )}
+      </div>
+
+      <TextInput
+        id="password"
+        type="password"
+        autoComplete="new-password"
+        label={t('auth:passwordLabel')}
+        error={errors.password ? t(errors.password.message ?? '') : undefined}
+        {...register('password')}
+      />
+
+      <TextInput
+        id="confirmPassword"
+        type="password"
+        autoComplete="new-password"
+        label={t('auth:confirmPasswordLabel')}
+        error={errors.confirmPassword ? t(errors.confirmPassword.message ?? '') : undefined}
+        {...register('confirmPassword')}
+      />
+
+      <div className="flex flex-col gap-1.5">
+        <label className="text-[14px] font-bold text-content-primary">
+          {t('auth:officeLabel')}
+        </label>
+        <OfficeMultiSelect
+          value={{ officeIds, allOffices }}
+          onChange={(next) => {
+            setValue('officeIds', next.officeIds, { shouldValidate: true })
+            setValue('allOffices', next.allOffices, { shouldValidate: true })
+          }}
+          error={errors.officeIds ? t(errors.officeIds.message ?? '') : undefined}
+        />
+      </div>
+
+      <div className="flex gap-2">
+        <Button type="submit" variant="primary" disabled={isSubmitting}>
+          {t('auth:continueAction')}
+        </Button>
+        <Button type="button" variant="secondary" onClick={onBack}>
+          {t('auth:termsStepBack')}
+        </Button>
+      </div>
+    </form>
+  )
+}

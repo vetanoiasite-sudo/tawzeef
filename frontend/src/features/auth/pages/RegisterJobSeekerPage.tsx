@@ -7,9 +7,16 @@ import {
   ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
   useSubmitJobSeekerProfileForReview,
+  useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,
   type JobSeekerDocumentTypeCode,
+  type UpdateJobSeekerProfilePayload,
 } from '@/features/jobseeker-profile'
+import {
+  useCreateLanguage,
+  type CreateJobSeekerLanguageFormValues,
+} from '@/features/jobseeker-languages'
+import { useCreateCourse, useUploadCourseCertificate } from '@/features/jobseeker-courses'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useRegisterJobSeeker,
@@ -18,38 +25,50 @@ import {
 } from '../api/auth.queries'
 import { AuthHeader } from '../components/AuthHeader'
 import { AuthScaffold } from '../components/AuthScaffold'
-import { DetailsStep } from '../components/DetailsStep'
 import { DocumentsStageStep } from '../components/DocumentsStageStep'
 import { EmailStep } from '../components/EmailStep'
+import { JobDataStep, type StagedCourse } from '../components/JobDataStep'
 import { OtpStep } from '../components/OtpStep'
-import { REGISTRATION_STEPS_WITH_DOCUMENTS, RegistrationStepper } from '../components/RegistrationStepper'
+import { PersonalDataStep } from '../components/PersonalDataStep'
+import { REGISTRATION_STEPS_JOB_SEEKER, RegistrationStepper } from '../components/RegistrationStepper'
 import { TermsStep } from '../components/TermsStep'
-import type { JobSeekerDetailsFormValues } from '../schemas/auth.schemas'
+import type { JobSeekerJobDataFormValues, JobSeekerPersonalDataFormValues } from '../schemas/auth.schemas'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
 }
 
-// Confirmed 2026-12-01: document staging now runs BEFORE "بيانات الحساب" — the account doesn't
-// exist yet at that point, so files are only picked and held in memory here (DocumentStageCard's
-// own doc comment); the real, authenticated uploads happen in handleRegister's onSuccess, right
-// after the account is created, before navigating away.
+// Confirmed 2026-12-02 (خطوات التسجيل لطالب العمل.docx): document staging runs BEFORE "بيانات
+// الحساب" — the account doesn't exist yet at that point, so files are only picked and held in
+// memory here (DocumentStageCard's own doc comment); the real, authenticated uploads happen in
+// handleFinish's onSuccess, right after the account is created, before navigating away. Same
+// staging approach now covers languages and courses (job-data step), split from "بيانات الحساب"
+// into its own "البيانات الوظيفية" step.
 export default function RegisterJobSeekerPage() {
   const { t } = useTranslation(['auth', 'jobSeekerProfile'])
   const navigate = useNavigate()
   const setSession = useSessionStore((s) => s.setSession)
 
-  const [step, setStep] = useState<'email' | 'otp' | 'terms' | 'documents' | 'details'>('email')
+  const [step, setStep] = useState<
+    'email' | 'otp' | 'terms' | 'documents' | 'personal-data' | 'job-data'
+  >('email')
   const [email, setEmail] = useState('')
   const [otpToken, setOtpToken] = useState('')
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [stagedDocuments, setStagedDocuments] = useState<Partial<Record<JobSeekerDocumentTypeCode, File>>>({})
+  const [personalData, setPersonalData] = useState<JobSeekerPersonalDataFormValues | null>(null)
+  const [stagedLanguages, setStagedLanguages] = useState<CreateJobSeekerLanguageFormValues[]>([])
+  const [stagedCourses, setStagedCourses] = useState<StagedCourse[]>([])
   const [isFinishing, setIsFinishing] = useState(false)
 
   const requestEmailOtp = useRequestEmailOtp()
   const verifyEmailOtp = useVerifyEmailOtp()
   const registerJobSeeker = useRegisterJobSeeker()
   const uploadDocument = useUploadJobSeekerDocument()
+  const updateProfile = useUpdateMyJobSeekerProfile()
+  const createLanguage = useCreateLanguage()
+  const createCourse = useCreateCourse()
+  const uploadCourseCertificate = useUploadCourseCertificate()
   const submitForReview = useSubmitJobSeekerProfileForReview()
 
   function handleRequestOtp(values: { email: string }) {
@@ -76,17 +95,19 @@ export default function RegisterJobSeekerPage() {
     )
   }
 
-  function handleRegister(values: JobSeekerDetailsFormValues) {
+  function handleFinish(jobData: JobSeekerJobDataFormValues) {
+    if (!personalData) return
+
     registerJobSeeker.mutate(
       {
-        fullName: values.fullName,
-        nationalId: values.nationalId,
-        mobileNumber: values.mobileNumber,
+        fullName: personalData.fullName,
+        nationalId: personalData.nationalId,
+        mobileNumber: personalData.mobileNumber,
         email,
         otpToken,
-        password: values.password,
-        officeIds: values.officeIds,
-        allOffices: values.allOffices,
+        password: personalData.password,
+        officeIds: personalData.officeIds,
+        allOffices: personalData.allOffices,
         acceptTerms,
       },
       {
@@ -94,14 +115,56 @@ export default function RegisterJobSeekerPage() {
           setSession(result.accessToken, toSessionUser(result), result.expiresAt)
           setIsFinishing(true)
 
-          // Best-effort — a single failed upload here doesn't block account creation; the job
-          // seeker can always retry from their profile page afterward.
+          // Best-effort — a single failed step here doesn't block account creation; the job
+          // seeker can always retry/add any of this from their profile page afterward.
           for (const [documentType, file] of Object.entries(stagedDocuments) as [
             JobSeekerDocumentTypeCode,
             File,
           ][]) {
             try {
               await uploadDocument.mutateAsync({ documentType, file })
+            } catch {
+              // intentionally swallowed — see comment above
+            }
+          }
+
+          const profilePayload: UpdateJobSeekerProfilePayload = {
+            governorate: personalData.governorate || undefined,
+            city: personalData.city || undefined,
+            socialStatus: personalData.socialStatus || undefined,
+            conscriptionStatus: personalData.conscriptionStatus || undefined,
+            conscriptionServiceRating: personalData.conscriptionServiceRating || undefined,
+            conscriptionExemptionReason: personalData.conscriptionExemptionReason || undefined,
+            jobTitle: jobData.jobTitle || undefined,
+            hasComputerSkills: jobData.hasComputerSkills,
+            computerSkillsDetail: jobData.computerSkillsDetail || undefined,
+            careerLevel: jobData.careerLevel || undefined,
+            detailedCareerLevel: jobData.detailedCareerLevel || undefined,
+          }
+          try {
+            await updateProfile.mutateAsync(profilePayload)
+          } catch {
+            // intentionally swallowed — see comment above
+          }
+
+          for (const language of stagedLanguages) {
+            try {
+              await createLanguage.mutateAsync(language)
+            } catch {
+              // intentionally swallowed — see comment above
+            }
+          }
+
+          for (const course of stagedCourses) {
+            try {
+              const created = await createCourse.mutateAsync({
+                title: course.values.title,
+                institution: course.values.institution,
+                whatLearned: course.values.whatLearned || undefined,
+              })
+              if (course.certificateFile) {
+                await uploadCourseCertificate.mutateAsync({ id: created.id, file: course.certificateFile })
+              }
             } catch {
               // intentionally swallowed — see comment above
             }
@@ -125,7 +188,7 @@ export default function RegisterJobSeekerPage() {
     <AuthScaffold maxWidth={520}>
       <AuthHeader title={t('auth:registerTitle')} />
 
-      <RegistrationStepper current={step} steps={REGISTRATION_STEPS_WITH_DOCUMENTS} />
+      <RegistrationStepper current={step} steps={REGISTRATION_STEPS_JOB_SEEKER} />
 
       {step === 'email' && (
         <>
@@ -174,17 +237,36 @@ export default function RegisterJobSeekerPage() {
           }))}
           hint={t('auth:documentsStepHint')}
           onSelect={(type, file) => setStagedDocuments((prev) => ({ ...prev, [type]: file }))}
-          onContinue={() => setStep('details')}
+          onContinue={() => setStep('personal-data')}
           onBack={() => setStep('terms')}
         />
       )}
 
-      {step === 'details' && (
-        <DetailsStep
+      {step === 'personal-data' && (
+        <PersonalDataStep
           email={email}
+          isSubmitting={false}
+          onSubmit={(values) => {
+            setPersonalData(values)
+            setStep('job-data')
+          }}
+          onBack={() => setStep('documents')}
+        />
+      )}
+
+      {step === 'job-data' && (
+        <JobDataStep
           isSubmitting={registerJobSeeker.isPending || isFinishing}
-          submitError={errorMessage(registerJobSeeker.error)}
-          onSubmit={handleRegister}
+          stagedLanguages={stagedLanguages}
+          onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
+          onRemoveLanguage={(index) => setStagedLanguages((prev) => prev.filter((_, i) => i !== index))}
+          stagedCourses={stagedCourses}
+          onAddCourse={(values, certificateFile) =>
+            setStagedCourses((prev) => [...prev, { values, certificateFile }])
+          }
+          onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
+          onSubmit={handleFinish}
+          onBack={() => setStep('personal-data')}
         />
       )}
 

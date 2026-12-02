@@ -1,0 +1,33 @@
+import { useTranslation } from 'react-i18next'
+import type { JobSeekerLanguage } from '../types/jobSeekerLanguage.types'
+import { Card } from '@/shared/ui/Card'
+import { Button } from '@/shared/ui/Button'
+
+export function LanguageCard({
+  language,
+  isDeleting,
+  onDelete,
+}: {
+  language: JobSeekerLanguage
+  isDeleting: boolean
+  onDelete: () => void
+}) {
+  const { t } = useTranslation('jobSeekerLanguages')
+
+  return (
+    <Card className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-medium text-text">{language.languageName}</span>
+        <Button variant="danger" disabled={isDeleting} onClick={onDelete}>
+          {t('delete')}
+        </Button>
+      </div>
+      <div className="grid grid-cols-2 gap-1 text-sm text-text-muted sm:grid-cols-4">
+        <span>{t('readingLevelLabel')}: {t(`level.${language.readingLevel}`)}</span>
+        <span>{t('writingLevelLabel')}: {t(`level.${language.writingLevel}`)}</span>
+        <span>{t('listeningLevelLabel')}: {t(`level.${language.listeningLevel}`)}</span>
+        <span>{t('speakingLevelLabel')}: {t(`level.${language.speakingLevel}`)}</span>
+      </div>
+    </Card>
+  )
+}

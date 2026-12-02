@@ -16,6 +16,10 @@ const JOB_SEEKER_OWN_PERMISSIONS = [
   'jobseekercourses.create',
   'jobseekercourses.edit',
   'jobseekercourses.delete',
+  'jobseekerlanguages.view',
+  'jobseekerlanguages.create',
+  'jobseekerlanguages.edit',
+  'jobseekerlanguages.delete',
 ]
 
 // Mirrors PermissionChecker's EmployerOwnPermissions.

@@ -10,7 +10,18 @@ const DEFAULT_STEPS = ['email', 'otp', 'terms', 'details'] as const
 // "بيانات الحساب" — files are only staged client-side here (DocumentStageCard's own doc comment)
 // and actually uploaded right after the account is created at the details step.
 export const REGISTRATION_STEPS_WITH_DOCUMENTS = ['email', 'otp', 'terms', 'documents', 'details'] as const
-type Step = 'email' | 'otp' | 'terms' | 'details' | 'documents'
+// Confirmed 2026-12-02 (خطوات التسجيل لطالب العمل.docx): job-seeker registration only — "بيانات
+// الحساب" splits into "البيانات الشخصية" then "البيانات الوظيفية", so this flow gets its own
+// 6-step list instead of REGISTRATION_STEPS_WITH_DOCUMENTS' single "details" step.
+export const REGISTRATION_STEPS_JOB_SEEKER = [
+  'email',
+  'otp',
+  'terms',
+  'documents',
+  'personal-data',
+  'job-data',
+] as const
+type Step = 'email' | 'otp' | 'terms' | 'details' | 'documents' | 'personal-data' | 'job-data'
 
 const LABEL_KEY: Record<Step, string> = {
   email: 'auth:stepEmail',
@@ -18,6 +29,8 @@ const LABEL_KEY: Record<Step, string> = {
   terms: 'auth:stepTerms',
   details: 'auth:stepDetails',
   documents: 'auth:stepDocuments',
+  'personal-data': 'auth:stepPersonalData',
+  'job-data': 'auth:stepJobData',
 }
 
 /**

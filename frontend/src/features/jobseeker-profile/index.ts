@@ -2,6 +2,7 @@ export { jobSeekerProfileRoutes } from './jobseeker-profile.routes'
 export { DocumentUploadCard } from './components/DocumentUploadCard'
 export {
   useSubmitJobSeekerProfileForReview,
+  useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,
 } from './api/jobSeekerProfile.queries'
 export {
@@ -9,4 +10,5 @@ export {
   REQUIRED_DOCUMENT_TYPES,
   type JobSeekerDocument,
   type JobSeekerDocumentTypeCode,
+  type UpdateJobSeekerProfilePayload,
 } from './types/jobSeekerProfile.types'
