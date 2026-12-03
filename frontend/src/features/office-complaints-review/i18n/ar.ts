@@ -42,7 +42,13 @@ export const officeComplaintReviewAr = {
   decideSection: 'قرار إداري',
   decideHint: 'متاح فقط لمدير المكتب، وبعد تحديد الشكوى كصحيحة',
   decideNotValidYet: 'حدّد الشكوى كصحيحة أولًا قبل اتخاذ قرار إداري',
-  decideNotSupportedForEmployer: 'القرار الإداري لأصحاب العمل غير مدعوم بعد',
+  decideStopCooperation: 'إيقاف التعاون مع الشركة',
+  decideResumeCooperation: 'استئناف التعاون مع الشركة',
+  resolveNeedsTriage: 'حدّد الأول الشكوى صحيحة ولا لأ، وبعدها تقدر تقفلها.',
+  senderType: {
+    JobSeeker: 'باحث عن عمل',
+    Employer: 'صاحب عمل',
+  },
   decideSuspend: 'إيقاف ملف الباحث عن عمل',
   decideReinstate: 'إعادة تفعيل ملف الباحث عن عمل',
   reasonPlaceholder: 'اكتب السبب...',
@@ -52,5 +58,7 @@ export const officeComplaintReviewAr = {
   decideResultStatus: {
     Approved: 'تمت الموافقة',
     Suspended: 'موقوف',
+    Active: 'التعاون شغال',
+    Stopped: 'التعاون متوقف',
   },
 }

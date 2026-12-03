@@ -27,7 +27,7 @@ export function DocumentReviewRow({
 }) {
   const { t } = useTranslation('officeEmployerReview')
   const [showReject, setShowReject] = useState(false)
-  const { preview, isLoading: isLoadingPreview, open: openPreview, close: closePreview } = useFilePreview()
+  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
 
   return (
     <Card className="flex flex-col gap-2">
@@ -90,6 +90,8 @@ export function DocumentReviewRow({
         />
       )}
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closePreview} />}
     </Card>
   )

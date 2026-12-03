@@ -18,20 +18,28 @@ import { Select } from '@/shared/ui/Select'
 export function LanguageForm({
   isSubmitting,
   submitError,
+  existingLanguages = [],
   onSubmit,
   onCancel,
 }: {
   isSubmitting: boolean
   submitError?: string
+  /** Languages the seeker already has (saved, or staged during registration) — hidden from the
+   * picker so the same language can't be added twice (confirmed 2026-12-03; the backend rejects a
+   * duplicate too, but during registration that rejection would be swallowed). "Other" stays
+   * available, checked by its typed name instead. */
+  existingLanguages?: { languageCode: string; otherLanguageName?: string | null }[]
   onSubmit: (values: CreateJobSeekerLanguageFormValues) => void
   onCancel: () => void
 }) {
   const { t } = useTranslation(['jobSeekerLanguages', 'jobRequirements', 'validation'])
+  const usedCodes = new Set(existingLanguages.filter((l) => l.languageCode !== 'Other').map((l) => l.languageCode))
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<CreateJobSeekerLanguageFormValues>({
     resolver: zodResolver(createJobSeekerLanguageSchema),
@@ -47,7 +55,23 @@ export function LanguageForm({
   const languageCode = watch('languageCode')
 
   return (
-    <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+    <form
+      onSubmit={(e) =>
+        void handleSubmit((values) => {
+          const otherName = values.otherLanguageName?.trim().toLowerCase()
+          const isDuplicateOther =
+            values.languageCode === 'Other' &&
+            existingLanguages.some(
+              (l) => l.languageCode === 'Other' && l.otherLanguageName?.trim().toLowerCase() === otherName,
+            )
+          if (isDuplicateOther) {
+            setError('otherLanguageName', { message: 'jobSeekerLanguages:duplicateLanguage' })
+            return
+          }
+          onSubmit(values)
+        })(e)
+      }
+    >
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select
@@ -63,7 +87,7 @@ export function LanguageForm({
             <option value="" disabled>
               {t('jobRequirements:languagePlaceholder')}
             </option>
-            {LANGUAGE_CODES.map((c) => (
+            {LANGUAGE_CODES.filter((c) => !usedCodes.has(c)).map((c) => (
               <option key={c} value={c}>
                 {t(`jobRequirements:language.${c}`)}
               </option>

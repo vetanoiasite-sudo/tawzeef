@@ -4,6 +4,7 @@ import { jobSeekerProfileApi } from '../api/jobSeekerProfile.api'
 import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
+import { formatEducationSummary } from '@/shared/lib/educationSummary'
 
 /** The read-only "CV-style" view every edit used to skip straight past (confirmed 2026-11-25
  * user report — there was no profile page, only the edit form). This is what opens by default;
@@ -134,59 +135,6 @@ export function ProfileSummaryCard({
       </div>
     </Card>
   )
-}
-
-/**
- * Confirmed 2026-12-02: `profile.education` (a single free-text string) is the deprecated
- * pre-split field — ProfileCompletionForm no longer writes to it, only to the new structured
- * educationLevel/basicEducationStage/.../graduationYear fields below. This read-only summary had
- * been left showing the stale field, so a job seeker who filled in the new structured section saw
- * nothing here at all. Falls back to the legacy string only for a profile that never set the new
- * fields (registered before this split).
- */
-function formatEducationSummary(profile: JobSeekerProfile, t: (key: string) => string): string | null {
-  switch (profile.educationLevel) {
-    case 'Basic':
-      return [
-        t('jobSeekerProfile:educationLevel.Basic'),
-        profile.basicEducationStage ? t(`jobSeekerProfile:basicEducationStage.${profile.basicEducationStage}`) : null,
-      ]
-        .filter(Boolean)
-        .join(' — ')
-    case 'Intermediate':
-      return [
-        t('jobSeekerProfile:educationLevel.Intermediate'),
-        profile.intermediateEducationTrack
-          ? t(`jobSeekerProfile:intermediateEducationTrack.${profile.intermediateEducationTrack}`)
-          : null,
-      ]
-        .filter(Boolean)
-        .join(' — ')
-    case 'PostIntermediate':
-      return [
-        t('jobSeekerProfile:educationLevel.PostIntermediate'),
-        profile.postIntermediateType ? t(`jobSeekerProfile:postIntermediateType.${profile.postIntermediateType}`) : null,
-        profile.postIntermediateDetail,
-      ]
-        .filter(Boolean)
-        .join(' — ')
-    case 'Higher':
-    case 'Postgraduate': {
-      const specializationPart = profile.specialization
-        ? `${profile.facultyName ?? ''} (${profile.specialization})`
-        : profile.facultyName
-      return [
-        t(`jobSeekerProfile:educationLevel.${profile.educationLevel}`),
-        specializationPart,
-        profile.university,
-        profile.graduationYear ? String(profile.graduationYear) : null,
-      ]
-        .filter(Boolean)
-        .join(' — ')
-    }
-    default:
-      return profile.education
-  }
 }
 
 function PersonIcon() {

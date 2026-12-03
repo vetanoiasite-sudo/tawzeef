@@ -33,6 +33,7 @@ void i18n.use(initReactI18next).init({
         tooLong: 'هذا النص طويل جدًا',
         invalidNumber: 'أدخل رقمًا صحيحًا',
         endDateBeforeStartDate: 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية',
+        dateInFuture: 'التاريخ ده لسه مجاش',
       },
       nav: {},
       jobRequirements: jobRequirementsAr,

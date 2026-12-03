@@ -11,6 +11,7 @@ import { GatedField } from '@/shared/ui/GatedField'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
+import { JobSeekerBackgroundDetails } from '@/features/jobseeker-profile'
 
 /** The employer's "open this applicant's profile" page (2026-11-25 product decision) —
  * job title/skills/career summary/education/photo always show; contact info and the CV stay
@@ -24,7 +25,7 @@ export default function ApplicantProfilePage() {
 
   const { data: applicant, isLoading } = useApplicantProfile(id)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
-  const { preview, isLoading: isLoadingCv, open: openCv, close: closeCv } = useFilePreview()
+  const { preview, isLoading: isLoadingCv, error: previewError, open: openCv, close: closeCv } = useFilePreview()
 
   useEffect(() => {
     let cancelled = false
@@ -50,7 +51,9 @@ export default function ApplicantProfilePage() {
     return <LoadingState />
   }
 
-  const isGated = applicant.phone === undefined && applicant.email === undefined
+  // The API sends these as null (not omitted) until the ad is paid — `=== undefined` never
+  // matched, so the contact section rendered empty instead of the lock (2026-12-03).
+  const isGated = applicant.phone == null && applicant.email == null
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -104,21 +107,12 @@ export default function ApplicantProfilePage() {
           </section>
         )}
 
+        <div className="border-t border-border-primary pt-4">
+          {/* jobTitle is already the heading above — not repeated here. */}
+          <JobSeekerBackgroundDetails profile={{ ...applicant, jobTitle: null }} />
+        </div>
+
         <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border-primary pt-4 sm:grid-cols-2">
-          {applicant.education && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium text-content-tertiary">{t('educationLabel')}</span>
-              <span className="text-sm text-content-primary">{applicant.education}</span>
-            </div>
-          )}
-          {applicant.yearsOfExperience != null && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium text-content-tertiary">
-                {t('yearsOfExperienceLabel')}
-              </span>
-              <span className="text-sm text-content-primary">{applicant.yearsOfExperience}</span>
-            </div>
-          )}
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-medium text-content-tertiary">{t('appliedAtLabel')}</span>
             <span className="text-sm text-content-primary">
@@ -156,6 +150,8 @@ export default function ApplicantProfilePage() {
         </div>
       </Card>
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closeCv} />}
     </div>
   )

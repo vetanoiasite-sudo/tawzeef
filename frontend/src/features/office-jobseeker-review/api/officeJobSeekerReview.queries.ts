@@ -39,6 +39,17 @@ export function useRejectDocument(profileId: string) {
   })
 }
 
+/** Confirmed 2026-12-03: a profile can sit at UnderReview with every required document already
+ * Approved (e.g. the seeker edited text only, or another office approved the shared documents) —
+ * auto-approval only fires on a document approval, so this explicit action is the way out. */
+export function useApproveProfile(profileId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => officeJobSeekerReviewApi.approveProfile(profileId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeJobSeekerReviewKeys.all }),
+  })
+}
+
 export function useRejectProfile(profileId: string) {
   const queryClient = useQueryClient()
   return useMutation({

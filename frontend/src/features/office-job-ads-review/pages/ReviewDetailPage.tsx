@@ -19,6 +19,7 @@ import {
 } from '../api/officeJobAdsReview.queries'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
+import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -50,13 +51,18 @@ export default function ReviewDetailPage() {
     return <LoadingState />
   }
 
-  const canEdit = hasPermission('jobadvertisements.edit')
+  // Mirrors JobAdvertisementReviewService.IsOfficeEditable (2026-12-03): not the employer's own
+  // Draft/Rejected copy, not Closed/Expired history.
+  const canEdit =
+    ['SubmittedForReview', 'UnderReview', 'Published', 'Paused'].includes(ad.status) &&
+    hasPermission('jobadvertisements.edit')
   const canAssignCategory = ad.status === 'UnderReview' && hasPermission('jobadvertisements.approve')
   const canDecide = ad.status === 'UnderReview' && hasPermission('jobadvertisements.approve')
   // Confirmed 2026-11-30: approval publishes immediately now, so "awaiting payment" is Published
   // with no payment recorded yet (ApprovedAwaitingPayment is kept in the enum for old data only).
   const canConfirmPayment =
-    ad.status === 'Published' && !ad.payment && hasPermission('advertisementpayments.record')
+    // Any ad that was ever published can be paid for — also after it expired/closed (2026-12-03).
+    !!ad.publishedAt && !ad.payment && hasPermission('advertisementpayments.record')
   const canPause = ad.status === 'Published' && hasPermission('jobadvertisements.pause')
   const canResume = ad.status === 'Paused' && hasPermission('jobadvertisements.pause')
 
@@ -143,6 +149,11 @@ export default function ReviewDetailPage() {
             <h2 className="mb-1 font-semibold text-text">{t('paymentSection')}</h2>
             <p className="text-sm text-text">
               {t('paymentAmount')}: {ad.payment.amount} {ad.payment.currency}
+              {ad.payment.isOldPrice && (
+                <span className="ms-2">
+                  <OldPriceBadge currentPrice={ad.payment.currentPackagePrice} currency={ad.payment.currency} />
+                </span>
+              )}
             </p>
             <p className="text-sm text-text">
               {t('paymentStatus')}: {ad.payment.paymentStatus}
@@ -193,8 +204,7 @@ export default function ReviewDetailPage() {
                 isSubmitting={reject.isPending}
                 error={errorMessage(reject.error)}
                 onConfirm={(reason) => {
-                  reject.mutate(reason)
-                  setShowReject(false)
+                  reject.mutate(reason, { onSuccess: () => setShowReject(false) })
                 }}
                 onCancel={() => setShowReject(false)}
               />
@@ -216,8 +226,7 @@ export default function ReviewDetailPage() {
                 isSubmitting={confirmPayment.isPending}
                 error={errorMessage(confirmPayment.error)}
                 onConfirm={(file) => {
-                  confirmPayment.mutate({ file })
-                  setShowPayment(false)
+                  confirmPayment.mutate({ file }, { onSuccess: () => setShowPayment(false) })
                 }}
                 onCancel={() => setShowPayment(false)}
               />
@@ -252,6 +261,9 @@ export default function ReviewDetailPage() {
             <Button variant="secondary">{t('applicantsAction')}</Button>
           </Link>
         </div>
+        {(errorMessage(pause.error) ?? errorMessage(resume.error)) && (
+          <p className="text-sm text-danger">{errorMessage(pause.error) ?? errorMessage(resume.error)}</p>
+        )}
       </Card>
     </div>
   )

@@ -54,7 +54,22 @@ export function CourseForm({
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit((values) => onSubmit(values, certificateFile))(e)}>
+    <form
+      onSubmit={(e) =>
+        void handleSubmit((values) =>
+          // Hidden fields keep their last value after switching kind — drop the one that doesn't
+          // apply so it never gets saved (month is Training-only, grade is Certificate-only).
+          onSubmit(
+            {
+              ...values,
+              achievedMonth: values.kind === 'Training' ? values.achievedMonth : '',
+              grade: values.kind === 'Certificate' ? values.grade : '',
+            },
+            certificateFile,
+          ),
+        )(e)
+      }
+    >
       <Card className="flex flex-col gap-4">
         <Select id="kind" label={t('jobSeekerCourses:kindLabel')} {...register('kind')}>
           {(['Training', 'Certificate'] as const).map((v) => (

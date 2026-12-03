@@ -26,6 +26,11 @@ export const advertiserDashboardAr = {
   paymentAmount: 'المبلغ',
   expiresAtLabel: 'تاريخ الانتهاء',
   submitAction: 'إرسال للمراجعة',
+  editAction: 'تعديل الإعلان',
+  saveChangesAction: 'حفظ التعديلات',
+  cancelAction: 'إلغاء',
+  editSuccess: 'تم حفظ التعديلات',
+  rejectedEditHint: 'عدّل الإعلان حسب سبب الرفض، وبعدها ابعته للمراجعة تاني.',
   submitSuccess: 'تم إرسال الإعلان للمراجعة',
   status: {
     Draft: 'مسودة',

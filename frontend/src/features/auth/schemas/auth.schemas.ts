@@ -64,7 +64,7 @@ export const jobSeekerPersonalDataSchema = z
     socialStatus: z.union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])]),
     conscriptionStatus: z.union([z.literal(''), z.enum(['Completed', 'Exempted', 'Deferred'])]),
     conscriptionServiceRating: z.union([z.literal(''), z.enum(['Acceptable', 'Good', 'VeryGood', 'Excellent'])]),
-    conscriptionExemptionReason: z.string().trim().max(500, 'validation:tooLong').optional(),
+    conscriptionExemptionReason: z.string().trim().max(300, 'validation:tooLong').optional(),
   })
   .refine((v) => v.password === v.confirmPassword, {
     message: 'validation:passwordMismatch',
@@ -83,9 +83,9 @@ export const jobSeekerJobDataSchema = z.object({
   // UI-only (drives the category->title cascade and the detailedCareerLevel gating below) — never
   // sent to the backend, which only stores the resolved jobTitle string.
   jobTitleCategoryId: z.string().optional(),
-  jobTitle: z.string().trim().min(1, 'validation:required').max(200, 'validation:tooLong'),
+  jobTitle: z.string().trim().min(1, 'validation:required').max(150, 'validation:tooLong'),
   hasComputerSkills: z.boolean(),
-  computerSkillsDetail: z.string().trim().max(200, 'validation:tooLong').optional(),
+  computerSkillsDetail: z.string().trim().max(500, 'validation:tooLong').optional(),
   careerLevel: z.union([z.literal(''), z.enum(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'])]),
   detailedCareerLevel: z.union([
     z.literal(''),

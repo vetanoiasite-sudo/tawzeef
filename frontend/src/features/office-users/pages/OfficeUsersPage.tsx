@@ -60,6 +60,9 @@ export default function OfficeUsersPage() {
         />
       )}
 
+      {/* e.g. "can't revoke yourself" / "last admin" — used to fail silently (2026-12-03). */}
+      {deactivateUser.error && <p className="text-sm text-danger">{errorMessage(deactivateUser.error)}</p>}
+
       {isLoading && <LoadingState />}
 
       {!isLoading && users && users.length === 0 && <EmptyState message={t('emptyList')} />}
@@ -81,10 +84,15 @@ export default function OfficeUsersPage() {
                   : undefined
               }
               isRevoking={deactivateUser.isPending && deactivateUser.variables === user.membershipId}
-              onSavePermissions={(permissionCodes) =>
+              onSavePermissions={(permissionCodes, onDone) =>
                 updatePermissions.mutate(
                   { membershipId: user.membershipId, permissionCodes },
-                  { onSuccess: () => toast.success(t('permissionsSaveSuccess')) },
+                  {
+                    onSuccess: () => {
+                      onDone()
+                      toast.success(t('permissionsSaveSuccess'))
+                    },
+                  },
                 )
               }
               onRevoke={() => deactivateUser.mutate(user.membershipId)}

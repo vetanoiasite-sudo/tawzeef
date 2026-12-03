@@ -16,6 +16,7 @@ import {
 import { env } from '@/shared/config/env'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
+import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -111,6 +112,11 @@ export default function ReviewDetailPage() {
             <h2 className="mb-1 font-semibold text-text">{t('paymentSection')}</h2>
             <p className="text-sm text-text">
               {t('paymentAmount')}: {ad.payment.amount} {ad.payment.currency}
+              {ad.payment.isOldPrice && (
+                <span className="ms-2">
+                  <OldPriceBadge currentPrice={ad.payment.currentPackagePrice} currency={ad.payment.currency} />
+                </span>
+              )}
             </p>
           </section>
         )}
@@ -138,8 +144,7 @@ export default function ReviewDetailPage() {
                 isSubmitting={reject.isPending}
                 error={errorMessage(reject.error)}
                 onConfirm={(reason) => {
-                  reject.mutate(reason)
-                  setShowReject(false)
+                  reject.mutate(reason, { onSuccess: () => setShowReject(false) })
                 }}
                 onCancel={() => setShowReject(false)}
               />
@@ -162,8 +167,7 @@ export default function ReviewDetailPage() {
                 isSubmitting={confirmPayment.isPending}
                 error={errorMessage(confirmPayment.error)}
                 onConfirm={(file) => {
-                  confirmPayment.mutate({ file })
-                  setShowPayment(false)
+                  confirmPayment.mutate({ file }, { onSuccess: () => setShowPayment(false) })
                 }}
                 onCancel={() => setShowPayment(false)}
               />
@@ -196,6 +200,9 @@ export default function ReviewDetailPage() {
               </Button>
             )}
           </div>
+        )}
+        {(errorMessage(pause.error) ?? errorMessage(resume.error)) && (
+          <p className="text-sm text-danger">{errorMessage(pause.error) ?? errorMessage(resume.error)}</p>
         )}
       </Card>
     </div>

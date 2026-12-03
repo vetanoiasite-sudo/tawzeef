@@ -18,7 +18,8 @@ export function OfficeUserRow({
   isSavingPermissions: boolean
   permissionsError?: string
   isRevoking: boolean
-  onSavePermissions: (permissionCodes: string[]) => void
+  /** onDone closes the editor — called only once the save succeeded, so permissionsError stays visible. */
+  onSavePermissions: (permissionCodes: string[], onDone: () => void) => void
   onRevoke: () => void
 }) {
   const { t } = useTranslation('officeUsers')
@@ -84,8 +85,7 @@ export function OfficeUserRow({
               variant="primary"
               disabled={isSavingPermissions}
               onClick={() => {
-                onSavePermissions(draftPermissions)
-                setEditing(false)
+                onSavePermissions(draftPermissions, () => setEditing(false))
               }}
             >
               {t('saveChanges')}

@@ -26,6 +26,7 @@ export function ExperienceForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<CreateJobSeekerExperienceFormValues>({
     resolver: zodResolver(createJobSeekerExperienceSchema),
@@ -34,9 +35,12 @@ export function ExperienceForm({
       jobTitle: '',
       responsibilities: '',
       startDate: '',
+      isCurrent: false,
       endDate: '',
     },
   })
+  const isCurrent = watch('isCurrent')
+  const maxDate = new Date().toISOString().slice(0, 10)
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
@@ -63,21 +67,30 @@ export function ExperienceForm({
           {...register('responsibilities')}
         />
 
+        <label className="flex items-center gap-2 text-sm text-content-primary">
+          <input type="checkbox" className="size-4 accent-brand" {...register('isCurrent')} />
+          {t('jobSeekerExperiences:isCurrentLabel')}
+        </label>
+
         <div className="grid grid-cols-2 gap-3">
           <TextInput
             id="startDate"
             type="date"
+            max={maxDate}
             label={t('jobSeekerExperiences:startDateLabel')}
             error={errors.startDate ? t(errors.startDate.message ?? '') : undefined}
             {...register('startDate')}
           />
-          <TextInput
-            id="endDate"
-            type="date"
-            label={t('jobSeekerExperiences:endDateLabel')}
-            error={errors.endDate ? t(errors.endDate.message ?? '') : undefined}
-            {...register('endDate')}
-          />
+          {!isCurrent && (
+            <TextInput
+              id="endDate"
+              type="date"
+              max={maxDate}
+              label={t('jobSeekerExperiences:endDateLabel')}
+              error={errors.endDate ? t(errors.endDate.message ?? '') : undefined}
+              {...register('endDate')}
+            />
+          )}
         </div>
 
         {submitError && <p className="text-sm text-danger">{submitError}</p>}

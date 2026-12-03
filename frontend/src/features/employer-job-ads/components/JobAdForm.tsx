@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -12,6 +12,7 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { toJobRequirementsValue, type JobRequirementsValue } from '@/shared/lib/jobRequirements'
 import { JobRequirementsSection } from './JobRequirementsSection'
 
@@ -29,7 +30,11 @@ export function JobAdForm({
   const { t } = useTranslation(['employerJobAds', 'validation'])
   const { data: governorates } = useGovernorates()
   const { data: offices } = useMyEmployerOffices()
-  const approvedOffices = (offices ?? []).filter((o) => o.verificationStatus === 'Approved')
+  // Approved AND cooperation active — the backend refuses ads at an office that stopped
+  // cooperating (2026-12-03), so such an office isn't offered at all.
+  const approvedOffices = (offices ?? []).filter(
+    (o) => o.verificationStatus === 'Approved' && o.cooperationStatus === 'Active',
+  )
   const {
     register,
     handleSubmit,
@@ -63,11 +68,17 @@ export function JobAdForm({
   const governorateName = watch('governorate')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
   const { data: cities } = useCities(selectedGovernorateId)
+  // Async <option>s — re-show the saved value once they load (useReapplySelectValue's doc).
+  useReapplySelectValue('governorate', governorates, getValues, setValue)
+  useReapplySelectValue('city', cities, getValues, setValue)
   const previousGovernorateNameRef = useRef(governorateName)
   useEffect(() => {
     if (previousGovernorateNameRef.current !== governorateName) {
+      // Only a switch AWAY from a real governorate invalidates the city — going from '' (incl.
+      // watch()'s initial '' before defaultValues settle) to one never had a city to clear.
+      const hadGovernorate = !!previousGovernorateNameRef.current
       previousGovernorateNameRef.current = governorateName
-      setValue('city', '', { shouldDirty: true })
+      if (hadGovernorate) setValue('city', '', { shouldDirty: true })
     }
   }, [governorateName, setValue])
 
@@ -83,7 +94,17 @@ export function JobAdForm({
   }, [approvedOffices.length])
 
   const { data: packages } = useActiveJobAdPackages(officeId || '')
-  const activePackages = packages ?? []
+  const isPackageLocked = !!ad?.publishedAt
+  // A published ad keeps its own package even if the office deactivated it since — it must
+  // still appear (and stay selected) in the locked picker.
+  const lockedPackage = isPackageLocked ? ad?.package : undefined
+  const activePackages = useMemo(
+    () => [
+      ...(lockedPackage && !(packages ?? []).some((p) => p.id === lockedPackage.id) ? [lockedPackage] : []),
+      ...(packages ?? []),
+    ],
+    [lockedPackage, packages],
+  )
   // Falls back to the first active package, computed at render time rather than synced via an
   // effect — same pattern CommercialAdForm (advertiser-dashboard) uses for its own package Select.
   const effectivePackageId = jobAdvertisementPackageId || activePackages[0]?.id || ''
@@ -156,6 +177,10 @@ export function JobAdForm({
               error={errors.jobAdvertisementPackageId ? t(errors.jobAdvertisementPackageId.message ?? '') : undefined}
               value={effectivePackageId}
               onChange={(e) => setValue('jobAdvertisementPackageId', e.target.value)}
+              // Locked once the ad has been published (backend refuses the change too — the
+              // payment is recorded against this package).
+              disabled={isPackageLocked}
+              helperText={isPackageLocked ? t('employerJobAds:packageLockedHint') : undefined}
             >
               {activePackages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>

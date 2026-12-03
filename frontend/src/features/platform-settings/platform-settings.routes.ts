@@ -6,7 +6,7 @@ export const platformSettingsRoutes: AppRouteDef[] = [
   {
     path: '/super-admin/settings',
     Component: lazy(() => import('./pages/PlatformSettingsPage')),
-    access: { permission: 'platformsettings.view' },
+    access: { permission: 'platformsettings.view', superAdminOnly: true },
     nav: { labelKey: 'platformSettings:nav' },
   },
 ]

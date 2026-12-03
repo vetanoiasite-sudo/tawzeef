@@ -52,7 +52,8 @@ export default function ComplaintDetailPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-bold text-text">{complaint.subjectName}</h1>
           <p className="text-sm text-text-muted">
-            {t('senderLabel')}: {complaint.senderType}
+            {t('senderLabel')}: {complaint.senderName ? `${complaint.senderName} — ` : ''}
+            {t(`senderType.${complaint.senderType}`)}
           </p>
         </div>
 
@@ -95,7 +96,11 @@ export default function ComplaintDetailPage() {
           </div>
         )}
 
-        {canResolve && (
+        {canResolve && complaint.validityDecision === 'Pending' && (
+          <p className="border-t border-surface-muted pt-4 text-sm text-text-muted">{t('resolveNeedsTriage')}</p>
+        )}
+
+        {canResolve && complaint.validityDecision !== 'Pending' && (
           <div className="border-t border-surface-muted pt-4">
             <ResolveControl
               isSubmitting={resolve.isPending}
@@ -126,8 +131,8 @@ export default function ComplaintDetailPage() {
                       onSuccess: (data) =>
                         toast.success(
                           t('decideSuccess', {
-                            status: t(`decideResultStatus.${data.reviewStatus}`, {
-                              defaultValue: data.reviewStatus,
+                            status: t(`decideResultStatus.${data.status}`, {
+                              defaultValue: data.status,
                             }),
                           }),
                         ),

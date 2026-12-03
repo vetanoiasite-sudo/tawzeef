@@ -13,7 +13,9 @@ function guard(element: ReactNode, access: AppRouteDef['access']): ReactNode {
   if (access.public) return element
   return (
     <RequireAuth>
-      <RequireAccess permission={access.permission}>{element}</RequireAccess>
+      <RequireAccess permission={access.permission} superAdminOnly={access.superAdminOnly}>
+        {element}
+      </RequireAccess>
     </RequireAuth>
   )
 }

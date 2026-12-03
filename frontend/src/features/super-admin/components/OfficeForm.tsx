@@ -47,7 +47,11 @@ export function OfficeForm({
       phone: phone.trim() || undefined,
       email: email.trim() || undefined,
     }
-    onSubmit(office ? base : { ...base, code: code.trim() })
+    onSubmit(
+      office
+        ? { ...base, paymentContactPhone: office.paymentContactPhone ?? undefined }
+        : { ...base, code: code.trim() },
+    )
   }
 
   return (

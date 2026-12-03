@@ -2,6 +2,7 @@
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
 import type { RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+import type { JobSeekerBackground } from '@/features/jobseeker-profile'
 
 export type JobAdvertisementStatusCode =
   | 'Draft'
@@ -150,7 +151,9 @@ export type ApplicantsFilter = {
  * of experience/photo always present; phone/email/cvDownloadUrl follow the same payment gate as
  * ApplicantListItem (undefined, not null, until it passes). Deliberately never includes a
  * verification document (recommendation letter, national ID) — office-only. */
-export type ApplicantProfile = {
+/** Mirrors ApplicantProfileDto — JobSeekerBackground adds the structured job data (career
+ * level, education, computer skills, languages, experiences; confirmed 2026-12-03). */
+export type ApplicantProfile = JobSeekerBackground & {
   applicationId: string
   jobSeekerName: string
   jobTitle: string | null

@@ -22,7 +22,7 @@ function errorMessage(error: unknown): string | undefined {
 export default function OfficeProfilePage() {
   const { t } = useTranslation('officeProfile')
   const toast = useToast()
-  const { hasPermission } = useAccess()
+  const { hasPermission, isSuperAdmin } = useAccess()
   const { data: office, isLoading } = useMyOffice()
   const updateOffice = useUpdateMyOffice()
   const uploadLogo = useUploadMyOfficeLogo()
@@ -40,6 +40,9 @@ export default function OfficeProfilePage() {
         name: values.name,
         arName: values.arName || undefined,
         address: values.address || undefined,
+        // PUT is a full replace — omitting governorate wiped it on every save (confirmed bug
+        // 2026-12-03: all 5 offices had lost theirs), which then also locked the city picker.
+        governorate: values.governorate || undefined,
         city: values.city || undefined,
         phone: values.phone || undefined,
         email: values.email || undefined,
@@ -93,7 +96,9 @@ export default function OfficeProfilePage() {
        *  section rather than blended into the office's own profile form above, so the scope stays
        *  honest. Only rendered for someone who actually holds platformsettings.view (every role
        *  that can reach this page today does, but this stays correct if that ever changes). */}
-      {hasPermission('platformsettings.view') && (
+      {/* SuperAdmin-only since 2026-12-03 (product owner) — office members no longer see or edit
+          platform-wide settings here; SuperAdmin has its own /super-admin/settings page. */}
+      {isSuperAdmin && hasPermission('platformsettings.view') && (
         <section className="flex flex-col gap-4 border-t border-border-primary pt-6">
           <PlatformSettingsSection
             title={t('platformSettingsSectionTitle')}

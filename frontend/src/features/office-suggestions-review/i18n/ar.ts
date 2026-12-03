@@ -12,6 +12,11 @@ export const officeSuggestionsReviewAr = {
     Closed: 'مغلق',
   },
   viewAction: 'عرض',
+  senderLabel: 'المرسل',
+  senderType: {
+    JobSeeker: 'باحث عن عمل',
+    Employer: 'صاحب عمل',
+  },
   backToQueue: 'عودة لقائمة الاقتراحات',
   officeNotesLabel: 'رد المكتب',
   respondLabel: 'اكتب الرد هنا',

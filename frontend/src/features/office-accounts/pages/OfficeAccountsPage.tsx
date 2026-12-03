@@ -10,6 +10,7 @@ import { Pagination } from '@/shared/ui/Pagination'
 import { TextInput } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
+import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 
 const PAGE_SIZE = 20
@@ -111,6 +112,11 @@ export default function OfficeAccountsPage() {
                     </td>
                     <td className="px-4 py-3 font-bold text-content-primary">
                       {item.amount.toLocaleString('ar')} {item.currency}
+                      {item.isOldPrice && (
+                        <div className="mt-1">
+                          <OldPriceBadge currentPrice={item.currentPackagePrice} currency={item.currency} />
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <Button variant="secondary" size="sm" onClick={() => void preview.open(item.receiptUrl)}>
@@ -132,6 +138,7 @@ export default function OfficeAccountsPage() {
                     {item.amount.toLocaleString('ar')} {item.currency}
                   </span>
                 </div>
+                {item.isOldPrice && <OldPriceBadge currentPrice={item.currentPackagePrice} currency={item.currency} />}
                 <div className="flex justify-between text-sm text-content-secondary">
                   <span>{t('columnRecordedBy')}</span>
                   <span>{item.recordedByName || '—'}</span>
@@ -158,6 +165,7 @@ export default function OfficeAccountsPage() {
         <Pagination pageIndex={pageIndex} totalPages={data.pagination.totalPages} onChange={setPageIndex} />
       )}
 
+      {preview.error && <p className="text-sm text-danger">{preview.error}</p>}
       {preview.preview && <FilePreviewModal preview={preview.preview} onClose={preview.close} />}
     </div>
   )

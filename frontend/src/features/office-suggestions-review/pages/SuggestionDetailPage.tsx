@@ -47,6 +47,11 @@ export default function SuggestionDetailPage() {
           />
         </div>
 
+        <p className="text-sm text-text-muted">
+          {t('senderLabel')}: {suggestion.senderName ? `${suggestion.senderName} — ` : ''}
+          {t(`senderType.${suggestion.senderType}`)}
+        </p>
+
         <p className="text-text">{suggestion.content}</p>
 
         {suggestion.officeNotes && (

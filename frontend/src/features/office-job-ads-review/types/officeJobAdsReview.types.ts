@@ -23,6 +23,9 @@ export type AdvertisementPayment = {
   currency: string
   paymentMethod: string
   paidAt: string | null
+  /** Paid at a price that's no longer the package's current one (2026-12-03). */
+  isOldPrice: boolean
+  currentPackagePrice: number | null
 }
 
 /** The package the employer picked at ad-creation time (confirmed 2026-11-30) — present from

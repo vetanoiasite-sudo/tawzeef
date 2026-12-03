@@ -26,7 +26,7 @@ export function EmployerDocumentUploadCard({
 }) {
   const { t } = useTranslation('employerProfile')
   const inputRef = useRef<HTMLInputElement>(null)
-  const { preview, isLoading: isLoadingPreview, open: openPreview, close: closePreview } = useFilePreview()
+  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
   // Whether a document was already sitting in this slot right when the file picker opened — set
   // before onUpload fires, so it still reflects "replace vs first upload" after the mutation
   // refetches and `document` becomes the new one.
@@ -100,6 +100,8 @@ export function EmployerDocumentUploadCard({
         </div>
       )}
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closePreview} />}
     </Card>
   )

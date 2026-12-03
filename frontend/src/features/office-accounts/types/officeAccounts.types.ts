@@ -8,6 +8,10 @@ export type AccountsPaymentListItem = {
   paidAt: string | null
   recordedByName: string
   receiptUrl: string
+  /** Paid at a price that's no longer the package's current one (2026-12-03). */
+  isOldPrice: boolean
+  currentPackagePrice: number | null
+  packageName: string | null
 }
 
 export type AccountsMonthSummary = {

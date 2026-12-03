@@ -8,6 +8,7 @@ import { ReasonForm } from '../components/ReasonForm'
 import { officeJobSeekerReviewApi } from '../api/officeJobSeekerReview.api'
 import {
   useApproveDocument,
+  useApproveProfile,
   useOfficeJobSeekerDetail,
   useReinstateProfile,
   useRejectDocument,
@@ -18,6 +19,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { JobSeekerBackgroundDetails, REQUIRED_DOCUMENT_TYPES } from '@/features/jobseeker-profile'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -36,6 +38,7 @@ export default function ReviewDetailPage() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const approveDocument = useApproveDocument(profileId)
   const rejectDocument = useRejectDocument(profileId)
+  const approveProfile = useApproveProfile(profileId)
   const rejectProfile = useRejectProfile(profileId)
   const suspendProfile = useSuspendProfile(profileId)
   const reinstateProfile = useReinstateProfile(profileId)
@@ -63,6 +66,13 @@ export default function ReviewDetailPage() {
   }
 
   const canDecideProfile = profile.officeApplication.reviewStatus === 'UnderReview'
+  // Every required document already Approved but the profile still UnderReview (auto-approval only
+  // fires on a document approval) — the office approves the profile explicitly (2026-12-03).
+  const allRequiredDocumentsApproved = REQUIRED_DOCUMENT_TYPES.every((type) =>
+    profile.documents.some((d) => d.documentType === type && d.reviewStatus === 'Approved'),
+  )
+  const canApproveProfile =
+    canDecideProfile && allRequiredDocumentsApproved && hasPermission('jobseekers.approve')
   const canSuspend =
     profile.officeApplication.reviewStatus === 'Approved' && hasPermission('jobseekers.suspend')
   const canReinstate =
@@ -133,21 +143,50 @@ export default function ReviewDetailPage() {
           <p className="text-text-muted">{t('jobRequirements:genderLabel')}</p>
           <p className="text-text">{profile.gender ? t(`jobRequirements:gender.${profile.gender}`) : '—'}</p>
         </div>
+        {/* Governorate, date of birth, social status and military service are collected at
+            registration — the reviewer never saw them (added 2026-12-03). */}
+        <div>
+          <p className="text-text-muted">{t('jobSeekerProfile:dateOfBirthLabel')}</p>
+          <p className="text-text">{profile.dateOfBirth ?? '—'}</p>
+        </div>
+        <div>
+          <p className="text-text-muted">{t('jobSeekerProfile:socialStatusLabel')}</p>
+          <p className="text-text">
+            {profile.socialStatus ? t(`jobSeekerProfile:socialStatus.${profile.socialStatus}`) : '—'}
+          </p>
+        </div>
+        <div>
+          <p className="text-text-muted">{t('jobSeekerProfile:governorateLabel')}</p>
+          <p className="text-text">{profile.governorate ?? '—'}</p>
+        </div>
         <div>
           <p className="text-text-muted">{t('cityLabel')}</p>
           <p className="text-text">{profile.city ?? '—'}</p>
         </div>
-        <div>
+        <div className="sm:col-span-2">
           <p className="text-text-muted">{t('addressLabel')}</p>
           <p className="text-text">{profile.address ?? '—'}</p>
         </div>
-        <div>
-          <p className="text-text-muted">{t('educationLabel')}</p>
-          <p className="text-text">{profile.education ?? '—'}</p>
-        </div>
-        <div>
-          <p className="text-text-muted">{t('yearsOfExperienceLabel')}</p>
-          <p className="text-text">{profile.yearsOfExperience ?? '—'}</p>
+        {profile.gender === 'Male' && (
+          <div className="sm:col-span-2">
+            <p className="text-text-muted">{t('jobSeekerProfile:conscriptionStatusLabel')}</p>
+            <p className="text-text">
+              {profile.conscriptionStatus
+                ? [
+                    t(`jobSeekerProfile:conscriptionStatus.${profile.conscriptionStatus}`),
+                    profile.conscriptionServiceRating
+                      ? t(`jobSeekerProfile:conscriptionServiceRating.${profile.conscriptionServiceRating}`)
+                      : null,
+                    profile.conscriptionExemptionReason,
+                  ]
+                    .filter(Boolean)
+                    .join(' — ')
+                : '—'}
+            </p>
+          </div>
+        )}
+        <div className="sm:col-span-2">
+          <JobSeekerBackgroundDetails profile={profile} />
         </div>
         <div className="sm:col-span-2">
           <p className="text-text-muted">{t('skillsLabel')}</p>
@@ -178,7 +217,9 @@ export default function ReviewDetailPage() {
                 : undefined
             }
             onApprove={() => approveDocument.mutate(document.id)}
-            onReject={(reason) => rejectDocument.mutate({ documentId: document.id, reason })}
+            onReject={(reason, onDone) =>
+              rejectDocument.mutate({ documentId: document.id, reason }, { onSuccess: onDone })
+            }
           />
         ))}
       </section>
@@ -187,14 +228,27 @@ export default function ReviewDetailPage() {
         <section className="flex flex-col gap-2">
           {!showRejectProfile ? (
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-content-tertiary">{t('autoApproveHint')}</p>
-              <Button
-                variant="danger"
-                className="self-start"
-                onClick={() => setShowRejectProfile(true)}
-              >
-                {t('rejectProfile')}
-              </Button>
+              {!allRequiredDocumentsApproved && (
+                <p className="text-sm text-content-tertiary">{t('autoApproveHint')}</p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {canApproveProfile && (
+                  <Button
+                    variant="primary"
+                    disabled={approveProfile.isPending}
+                    loading={approveProfile.isPending}
+                    onClick={() => approveProfile.mutate()}
+                  >
+                    {t('approveProfile')}
+                  </Button>
+                )}
+                <Button variant="danger" onClick={() => setShowRejectProfile(true)}>
+                  {t('rejectProfile')}
+                </Button>
+              </div>
+              {approveProfile.error && (
+                <p className="text-sm text-danger">{errorMessage(approveProfile.error)}</p>
+              )}
             </div>
           ) : (
             <ReasonForm
@@ -202,8 +256,7 @@ export default function ReviewDetailPage() {
               isSubmitting={rejectProfile.isPending}
               error={errorMessage(rejectProfile.error)}
               onConfirm={(reason) => {
-                rejectProfile.mutate(reason)
-                setShowRejectProfile(false)
+                rejectProfile.mutate(reason, { onSuccess: () => setShowRejectProfile(false) })
               }}
               onCancel={() => setShowRejectProfile(false)}
             />
@@ -223,8 +276,7 @@ export default function ReviewDetailPage() {
               isSubmitting={suspendProfile.isPending}
               error={errorMessage(suspendProfile.error)}
               onConfirm={(reason) => {
-                suspendProfile.mutate(reason)
-                setShowSuspend(false)
+                suspendProfile.mutate(reason, { onSuccess: () => setShowSuspend(false) })
               }}
               onCancel={() => setShowSuspend(false)}
             />
@@ -245,8 +297,7 @@ export default function ReviewDetailPage() {
               isSubmitting={reinstateProfile.isPending}
               error={errorMessage(reinstateProfile.error)}
               onConfirm={(reason) => {
-                reinstateProfile.mutate(reason)
-                setShowReinstate(false)
+                reinstateProfile.mutate(reason, { onSuccess: () => setShowReinstate(false) })
               }}
               onCancel={() => setShowReinstate(false)}
             />

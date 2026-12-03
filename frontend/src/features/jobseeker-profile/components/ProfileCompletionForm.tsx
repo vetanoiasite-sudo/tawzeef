@@ -15,6 +15,7 @@ import { useCities } from '@/features/cities'
 import { useJobTitleOptions, useResolveJobTitleCategory } from '@/features/job-titles'
 import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
+import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { ENGINEERING_CATEGORY_NAME, GENDERS } from '@/shared/lib/jobRequirements'
 
 export function ProfileCompletionForm({
@@ -139,19 +140,15 @@ export function ProfileCompletionForm({
     setValue('jobTitleCategoryId', resolvedCategoryId)
   }, [resolvedCategoryId, jobTitleCategoryId, setValue])
 
-  // Confirmed 2026-12-02: a native <select>'s defaultValue only applies once, at mount — the
-  // jobTitle select mounts with just the placeholder option (jobTitleOptions is still loading),
-  // so even though RHF's own form state correctly still holds the saved jobTitle, the browser
-  // never visually selects it once the real <option>s arrive afterward. Once this category's
-  // options load for the first time, re-push the (untouched) current value into the field so the
-  // DOM catches up.
-  const hasAppliedInitialJobTitleRef = useRef(false)
-  useEffect(() => {
-    if (hasAppliedInitialJobTitleRef.current) return
-    if (!jobTitleOptions || jobTitleOptions.length === 0) return
-    hasAppliedInitialJobTitleRef.current = true
-    setValue('jobTitle', getValues('jobTitle'))
-  }, [jobTitleOptions, setValue, getValues])
+  // Async <option>s — re-show the saved value once they load (useReapplySelectValue's doc).
+  useReapplySelectValue('jobTitleCategoryId', jobTitleCategories, getValues, setValue)
+  useReapplySelectValue('jobTitle', jobTitleOptions, getValues, setValue)
+
+  // A title saved before the fixed list existed (or no longer in it) has no <option> — show it as
+  // its own option so the select displays what will actually be saved instead of "—" (confirmed
+  // 2026-12-03: titles stay list-only; this old value stays selectable until the seeker changes it).
+  const isTitleMissingFromOptions =
+    !!currentJobTitle && !!jobTitleOptions && !jobTitleOptions.some((o) => o.name === currentJobTitle)
 
   // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
   // was (confusingly) populated from the governorate list itself; now it's a real city/markaz list
@@ -159,11 +156,16 @@ export function ProfileCompletionForm({
   const governorateName = watch('governorate')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
   const { data: cities } = useCities(selectedGovernorateId)
+  useReapplySelectValue('governorate', governorates, getValues, setValue)
+  useReapplySelectValue('city', cities, getValues, setValue)
   const previousGovernorateNameRef = useRef(governorateName)
   useEffect(() => {
     if (previousGovernorateNameRef.current !== governorateName) {
+      // Only a switch AWAY from a real governorate invalidates the city — going from '' (incl.
+      // watch()'s initial '' before defaultValues settle) to one never had a city to clear.
+      const hadGovernorate = !!previousGovernorateNameRef.current
       previousGovernorateNameRef.current = governorateName
-      setValue('city', '', { shouldDirty: true })
+      if (hadGovernorate) setValue('city', '', { shouldDirty: true })
     }
   }, [governorateName, setValue])
 
@@ -173,8 +175,14 @@ export function ProfileCompletionForm({
     if (!cvSuggestions) return
     const nextSuggested = new Set<'jobTitle' | 'yearsOfExperience'>()
 
-    if (cvSuggestions.jobTitle && getValues('jobTitle') === '') {
-      setValue('jobTitle', cvSuggestions.jobTitle)
+    // Job titles are list-only (confirmed 2026-12-03) — a CV's free-text guess is applied only
+    // when it's exactly one of the currently selected category's titles.
+    if (
+      cvSuggestions.jobTitle &&
+      getValues('jobTitle') === '' &&
+      jobTitleOptions?.some((o) => o.name === cvSuggestions.jobTitle)
+    ) {
+      setValue('jobTitle', cvSuggestions.jobTitle, { shouldDirty: true })
       nextSuggested.add('jobTitle')
     }
     if (cvSuggestions.yearsOfExperience != null && getValues('yearsOfExperience') === '') {
@@ -256,11 +264,8 @@ export function ProfileCompletionForm({
         />
 
         <div>
-          <TextInput
+          <Select
             id="yearsOfExperience"
-            type="number"
-            min={0}
-            max={80}
             label={t('jobSeekerProfile:yearsOfExperienceLabel')}
             error={errors.yearsOfExperience ? t(errors.yearsOfExperience.message ?? '') : undefined}
             {...register('yearsOfExperience', {
@@ -272,7 +277,14 @@ export function ProfileCompletionForm({
                   return next
                 }),
             })}
-          />
+          >
+            <option value="">—</option>
+            {Array.from({ length: 41 }, (_, i) => i).map((y) => (
+              <option key={y} value={String(y)}>
+                {y}
+              </option>
+            ))}
+          </Select>
           {suggestedFields.has('yearsOfExperience') && (
             <p className="mt-1 text-xs text-brand">{t('jobSeekerProfile:cvSuggestionHint')}</p>
           )}
@@ -314,6 +326,7 @@ export function ProfileCompletionForm({
               })}
             >
               <option value="">—</option>
+              {isTitleMissingFromOptions && <option value={currentJobTitle}>{currentJobTitle}</option>}
               {(jobTitleOptions ?? []).map((o) => (
                 <option key={o.id} value={o.name}>
                   {o.name}
@@ -432,16 +445,6 @@ export function ProfileCompletionForm({
               </Select>
             </>
           )}
-        </div>
-
-        <div className="sm:col-span-2">
-          <TextInput
-            id="education"
-            type="text"
-            label={t('jobSeekerProfile:educationLabel')}
-            error={errors.education ? t(errors.education.message ?? '') : undefined}
-            {...register('education')}
-          />
         </div>
 
         <div className="sm:col-span-2">

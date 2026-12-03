@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { ExperienceCard } from '../components/ExperienceCard'
 import { ExperienceForm } from '../components/ExperienceForm'
+import { toExperiencePayload } from '../schemas/jobSeekerExperience.schema'
 import { useCreateExperience, useDeleteExperience, useMyExperiences } from '../api/jobSeekerExperience.queries'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -40,7 +41,9 @@ export default function MyExperiencesPage() {
         <ExperienceForm
           isSubmitting={createExperience.isPending}
           submitError={errorMessage(createExperience.error)}
-          onSubmit={(values) => createExperience.mutate(values, { onSuccess: () => setShowForm(false) })}
+          onSubmit={(values) =>
+            createExperience.mutate(toExperiencePayload(values), { onSuccess: () => setShowForm(false) })
+          }
           onCancel={() => setShowForm(false)}
         />
       )}

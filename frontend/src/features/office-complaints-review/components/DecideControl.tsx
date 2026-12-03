@@ -22,14 +22,18 @@ export function DecideControl({
   const [decisionType, setDecisionType] = useState<OfficeDecisionTypeCode | null>(null)
   const [reason, setReason] = useState('')
 
-  if (subjectType === 'Employer') {
-    return (
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-text">{t('decideSection')}</h3>
-        <p className="text-sm text-text-muted">{t('decideNotSupportedForEmployer')}</p>
-      </div>
-    )
-  }
+  // Confirmed 2026-12-03: the backend supports cooperation stop/resume for an Employer subject —
+  // the UI used to say "not supported", leaving no action for the 3-complaints employer case.
+  const isEmployer = subjectType === 'Employer'
+  const negative: OfficeDecisionTypeCode = isEmployer ? 'StopCooperation' : 'Suspend'
+  const positive: OfficeDecisionTypeCode = isEmployer ? 'ResumeCooperation' : 'Reinstate'
+  const label = (d: OfficeDecisionTypeCode) =>
+    ({
+      Suspend: t('decideSuspend'),
+      Reinstate: t('decideReinstate'),
+      StopCooperation: t('decideStopCooperation'),
+      ResumeCooperation: t('decideResumeCooperation'),
+    })[d]
 
   return (
     <div className="flex flex-col gap-3">
@@ -38,11 +42,11 @@ export function DecideControl({
 
       {!decisionType && (
         <div className="flex gap-2">
-          <Button variant="danger" onClick={() => setDecisionType('Suspend')}>
-            {t('decideSuspend')}
+          <Button variant="danger" onClick={() => setDecisionType(negative)}>
+            {label(negative)}
           </Button>
-          <Button variant="primary" onClick={() => setDecisionType('Reinstate')}>
-            {t('decideReinstate')}
+          <Button variant="primary" onClick={() => setDecisionType(positive)}>
+            {label(positive)}
           </Button>
         </div>
       )}
@@ -61,10 +65,10 @@ export function DecideControl({
               variant="danger"
               disabled={isSubmitting || !reason.trim()}
               loading={isSubmitting}
-              loadingText={decisionType === 'Suspend' ? 'جارِ الإيقاف...' : 'جارِ إعادة التفعيل...'}
+              loadingText="جارِ التنفيذ..."
               onClick={() => onDecide(decisionType, reason.trim())}
             >
-              {decisionType === 'Suspend' ? t('decideSuspend') : t('decideReinstate')}
+              {label(decisionType)}
             </Button>
             <Button variant="secondary" onClick={() => setDecisionType(null)}>
               {t('cancel')}

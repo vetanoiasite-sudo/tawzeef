@@ -1,6 +1,10 @@
 export { jobSeekerProfileRoutes } from './jobseeker-profile.routes'
 export { DocumentUploadCard } from './components/DocumentUploadCard'
 export {
+  JobSeekerBackgroundDetails,
+  type JobSeekerBackground,
+} from './components/JobSeekerBackgroundDetails'
+export {
   useSubmitJobSeekerProfileForReview,
   useUpdateMyJobSeekerProfile,
   useUploadJobSeekerDocument,

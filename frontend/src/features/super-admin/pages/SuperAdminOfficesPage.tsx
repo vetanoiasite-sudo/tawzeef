@@ -123,10 +123,11 @@ export default function SuperAdminOfficesPage() {
                   { onSuccess: () => toast.success(t('updateSuccess')) },
                 )
               }
+              // Failures used to vanish silently (2026-12-03) — surface them as a toast.
               onToggleStatus={() =>
                 office.status === 'Active'
-                  ? deactivateOffice.mutate(office.id)
-                  : activateOffice.mutate(office.id)
+                  ? deactivateOffice.mutate(office.id, { onError: (e) => toast.error(errorMessage(e) ?? '') })
+                  : activateOffice.mutate(office.id, { onError: (e) => toast.error(errorMessage(e) ?? '') })
               }
               onInviteAdmin={(payload) =>
                 inviteOfficeAdmin.mutate(payload, {
@@ -134,7 +135,9 @@ export default function SuperAdminOfficesPage() {
                 })
               }
               isUploadingLogo={uploadLogo.isPending && uploadLogo.variables?.id === office.id}
-              onUploadLogo={(file) => uploadLogo.mutate({ id: office.id, file })}
+              onUploadLogo={(file) =>
+                uploadLogo.mutate({ id: office.id, file }, { onError: (e) => toast.error(errorMessage(e) ?? '') })
+              }
             />
           ))}
         </div>

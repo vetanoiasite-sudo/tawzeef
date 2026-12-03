@@ -6,7 +6,8 @@ export type JobSeekerExperience = {
   jobTitle: string
   responsibilities: string | null
   startDate: string
-  endDate: string
+  /** null = still working here. */
+  endDate: string | null
 }
 
 export type CreateJobSeekerExperiencePayload = {
@@ -14,7 +15,8 @@ export type CreateJobSeekerExperiencePayload = {
   jobTitle: string
   responsibilities?: string
   startDate: string
-  endDate: string
+  /** Omitted = still working here. */
+  endDate?: string
 }
 
 export type UpdateJobSeekerExperiencePayload = CreateJobSeekerExperiencePayload

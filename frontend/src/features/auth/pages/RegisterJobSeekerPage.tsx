@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
+import { useToast } from '@/shared/ui/useToast'
 import {
   ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
@@ -19,6 +20,7 @@ import {
 } from '@/features/jobseeker-languages'
 import { useCreateCourse, useUploadCourseCertificate } from '@/features/jobseeker-courses'
 import {
+  toExperiencePayload,
   useCreateExperience,
   type CreateJobSeekerExperienceFormValues,
 } from '@/features/jobseeker-experiences'
@@ -56,6 +58,7 @@ function errorMessage(error: unknown): string | undefined {
 export default function RegisterJobSeekerPage() {
   const { t } = useTranslation(['auth', 'jobSeekerProfile'])
   const navigate = useNavigate()
+  const toast = useToast()
   const setSession = useSessionStore((s) => s.setSession)
 
   const [step, setStep] = useState<
@@ -93,7 +96,14 @@ export default function RegisterJobSeekerPage() {
 
   async function handleRequestOtp(values: { email: string }) {
     setEmailCheckError(undefined)
-    const availability = await checkAvailability.mutateAsync({ email: values.email })
+    let availability
+    try {
+      availability = await checkAvailability.mutateAsync({ email: values.email })
+    } catch (error) {
+      // Network/server failure — say so instead of leaving the button doing nothing.
+      setEmailCheckError(errorMessage(error) ?? t('auth:availabilityCheckFailed'))
+      return
+    }
     if (availability.emailTaken) {
       setEmailCheckError(t('auth:emailAlreadyRegistered'))
       return
@@ -124,10 +134,16 @@ export default function RegisterJobSeekerPage() {
 
   async function handlePersonalDataSubmit(values: JobSeekerPersonalDataFormValues) {
     setPersonalDataCheckError(undefined)
-    const availability = await checkAvailability.mutateAsync({
-      mobileNumber: values.mobileNumber,
-      nationalId: values.nationalId,
-    })
+    let availability
+    try {
+      availability = await checkAvailability.mutateAsync({
+        mobileNumber: values.mobileNumber,
+        nationalId: values.nationalId,
+      })
+    } catch (error) {
+      setPersonalDataCheckError(errorMessage(error) ?? t('auth:availabilityCheckFailed'))
+      return
+    }
     if (availability.mobileNumberTaken) {
       setPersonalDataCheckError(t('auth:mobileNumberAlreadyRegistered'))
       return
@@ -162,19 +178,29 @@ export default function RegisterJobSeekerPage() {
           setIsFinishing(true)
 
           // Best-effort — a single failed step here doesn't block account creation; the job
-          // seeker can always retry/add any of this from their profile page afterward.
+          // seeker can always retry/add any of this from their profile page afterward. Failed
+          // documents ARE reported though (2026-12-03) — they used to vanish without a word.
+          const uploadedTypes = new Set<JobSeekerDocumentTypeCode>()
+          const failedDocumentLabels: string[] = []
           for (const [documentType, file] of Object.entries(stagedDocuments) as [
             JobSeekerDocumentTypeCode,
             File,
           ][]) {
             try {
               await uploadDocument.mutateAsync({ documentType, file })
+              uploadedTypes.add(documentType)
             } catch {
-              // intentionally swallowed — see comment above
+              failedDocumentLabels.push(t(`jobSeekerProfile:documentType.${documentType}`))
             }
           }
+          if (failedDocumentLabels.length > 0) {
+            toast.error(t('auth:documentsUploadFailed', { documents: failedDocumentLabels.join('، ') }))
+          }
 
+          // PUT /me is a full replace — Email MUST be sent or it wipes the verified address
+          // registration just stored (confirmed bug 2026-12-03).
           const profilePayload: UpdateJobSeekerProfilePayload = {
+            email,
             governorate: personalData.governorate || undefined,
             city: personalData.city || undefined,
             gender: personalData.gender || undefined,
@@ -246,19 +272,14 @@ export default function RegisterJobSeekerPage() {
 
           for (const experience of stagedExperiences) {
             try {
-              await createExperience.mutateAsync({
-                companyName: experience.companyName,
-                jobTitle: experience.jobTitle,
-                responsibilities: experience.responsibilities || undefined,
-                startDate: experience.startDate,
-                endDate: experience.endDate,
-              })
+              await createExperience.mutateAsync(toExperiencePayload(experience))
             } catch {
               // intentionally swallowed — see comment above
             }
           }
 
-          const allPresent = REQUIRED_DOCUMENT_TYPES.every((type) => stagedDocuments[type])
+          // Only what actually reached the server counts — not what was merely picked.
+          const allPresent = REQUIRED_DOCUMENT_TYPES.every((type) => uploadedTypes.has(type))
           if (allPresent) {
             submitForReview.mutate(undefined, {
               onSuccess: () => void navigate('/dashboard', { replace: true }),
@@ -285,7 +306,7 @@ export default function RegisterJobSeekerPage() {
             defaultEmail={email}
             isSubmitting={checkAvailability.isPending || requestEmailOtp.isPending}
             submitError={emailCheckError ?? errorMessage(requestEmailOtp.error)}
-            onSubmit={handleRequestOtp}
+            onSubmit={(values) => void handleRequestOtp(values)}
           />
         </>
       )}
@@ -295,7 +316,7 @@ export default function RegisterJobSeekerPage() {
           contact={email}
           isSubmitting={verifyEmailOtp.isPending}
           isResending={requestEmailOtp.isPending}
-          submitError={errorMessage(verifyEmailOtp.error)}
+          submitError={errorMessage(verifyEmailOtp.error) ?? errorMessage(requestEmailOtp.error)}
           onSubmit={handleVerifyOtp}
           onResend={() => requestEmailOtp.mutate({ email })}
           onChangeContact={() => setStep('email')}
@@ -335,7 +356,7 @@ export default function RegisterJobSeekerPage() {
           defaultValues={personalData ?? undefined}
           isSubmitting={checkAvailability.isPending}
           submitError={personalDataCheckError}
-          onSubmit={handlePersonalDataSubmit}
+          onSubmit={(values) => void handlePersonalDataSubmit(values)}
           onBack={(values) => {
             setPersonalData(values)
             setStep('documents')
@@ -362,6 +383,9 @@ export default function RegisterJobSeekerPage() {
           onSubmit={handleFinish}
           onBack={(values) => {
             setJobDataDraft(values)
+            // A stale registration error (e.g. "national ID taken") must not still show after
+            // going back to fix it.
+            registerJobSeeker.reset()
             setStep('personal-data')
           }}
         />

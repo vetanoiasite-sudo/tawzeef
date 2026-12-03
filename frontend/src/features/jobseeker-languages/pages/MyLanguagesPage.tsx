@@ -40,6 +40,7 @@ export default function MyLanguagesPage() {
         <LanguageForm
           isSubmitting={createLanguage.isPending}
           submitError={errorMessage(createLanguage.error)}
+          existingLanguages={languages ?? []}
           onSubmit={(values) => createLanguage.mutate(values, { onSuccess: () => setShowForm(false) })}
           onCancel={() => setShowForm(false)}
         />

@@ -12,6 +12,8 @@ export type Office = {
   city: string | null
   phone: string | null
   email: string | null
+  /** The office's own payment-inquiry number (set by the office on its profile page). */
+  paymentContactPhone: string | null
   status: OfficeStatusCode
   /** A relative API path (e.g. /api/offices/{id}/logo) — null when no logo was uploaded yet.
    * The endpoint it points to is public (AllowAnonymous), same as an employer's logo. */
@@ -37,6 +39,9 @@ export type UpdateOfficePayload = {
   city?: string
   phone?: string
   email?: string
+  /** PUT is a full replace — carried through unchanged so a SuperAdmin edit doesn't wipe the
+   * number the office set for itself (confirmed bug 2026-12-03). */
+  paymentContactPhone?: string
 }
 
 export type OfficePlatformStats = {

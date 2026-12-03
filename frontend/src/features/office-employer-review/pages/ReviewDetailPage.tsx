@@ -200,8 +200,7 @@ export default function ReviewDetailPage() {
               isSubmitting={rejectProfile.isPending}
               error={errorMessage(rejectProfile.error)}
               onConfirm={(reason) => {
-                rejectProfile.mutate(reason)
-                setShowRejectProfile(false)
+                rejectProfile.mutate(reason, { onSuccess: () => setShowRejectProfile(false) })
               }}
               onCancel={() => setShowRejectProfile(false)}
             />
@@ -225,8 +224,7 @@ export default function ReviewDetailPage() {
               isSubmitting={stopCooperation.isPending}
               error={errorMessage(stopCooperation.error)}
               onConfirm={(reason) => {
-                stopCooperation.mutate(reason)
-                setShowStopCooperation(false)
+                stopCooperation.mutate(reason, { onSuccess: () => setShowStopCooperation(false) })
               }}
               onCancel={() => setShowStopCooperation(false)}
             />
@@ -247,8 +245,7 @@ export default function ReviewDetailPage() {
               isSubmitting={resumeCooperation.isPending}
               error={errorMessage(resumeCooperation.error)}
               onConfirm={(reason) => {
-                resumeCooperation.mutate(reason)
-                setShowResumeCooperation(false)
+                resumeCooperation.mutate(reason, { onSuccess: () => setShowResumeCooperation(false) })
               }}
               onCancel={() => setShowResumeCooperation(false)}
             />

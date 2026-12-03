@@ -70,7 +70,7 @@ export const jobSeekerProfileAr = {
     Unspecified: 'غير محدد',
   },
   detailedCareerLevelLabel: 'التدرج الوظيفي التفصيلي',
-  detailedCareerLevelHint: 'المستوى التفصيلي لخبرتك — ينطبق على كل التخصصات، مش بس الهندسية.',
+  detailedCareerLevelHint: 'التدرج الوظيفي داخل التخصصات الهندسية.',
   detailedCareerLevel: {
     Intern: 'متدرب',
     Junior: 'حديث التخرج',

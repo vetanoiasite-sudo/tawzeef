@@ -1,8 +1,15 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useToast } from '@/shared/ui/useToast'
-import { useMyCommercialAdDetail, useSubmitCommercialAd } from '../api/advertiserDashboard.queries'
+import {
+  useMyCommercialAdDetail,
+  useSubmitCommercialAd,
+  useUpdateCommercialAd,
+} from '../api/advertiserDashboard.queries'
+import { CommercialAdEditForm } from '../components/CommercialAdEditForm'
+import { EmptyState } from '@/shared/ui/EmptyState'
 import { env } from '@/shared/config/env'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -20,12 +27,17 @@ export default function CommercialAdDetailPage() {
   const { id } = useParams<{ id: string }>()
   const adId = id ?? ''
 
-  const { data: ad, isLoading } = useMyCommercialAdDetail(adId)
+  const { data: ad, isLoading, error } = useMyCommercialAdDetail(adId)
   const submit = useSubmitCommercialAd(adId)
+  const update = useUpdateCommercialAd(adId)
+  const [isEditing, setIsEditing] = useState(false)
 
+  // A 404/403 used to spin forever (isLoading false, ad undefined) — show the error instead.
+  if (error) return <EmptyState message={errorMessage(error) ?? t('loadError', { defaultValue: 'تعذر تحميل الإعلان.' })} />
   if (isLoading || !ad) {
     return <LoadingState />
   }
+  const canEdit = ad.status === 'Draft' || ad.status === 'Rejected'
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -94,8 +106,36 @@ export default function CommercialAdDetailPage() {
           </section>
         )}
 
-        {ad.status === 'Draft' && (
+        {canEdit && isEditing && (
+          <CommercialAdEditForm
+            ad={ad}
+            isSubmitting={update.isPending}
+            error={errorMessage(update.error)}
+            onSubmit={(payload) =>
+              update.mutate(payload, {
+                onSuccess: () => {
+                  setIsEditing(false)
+                  toast.success(t('editSuccess'))
+                },
+              })
+            }
+            onCancel={() => setIsEditing(false)}
+          />
+        )}
+
+        {canEdit && !isEditing && (
           <div className="flex flex-col gap-2 border-t border-surface-muted pt-5">
+            {ad.status === 'Rejected' && <p className="text-sm text-content-tertiary">{t('rejectedEditHint')}</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                {t('editAction')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {ad.status === 'Draft' && !isEditing && (
+          <div className="flex flex-col gap-2">
             <Button
               variant="primary"
               className="self-start"

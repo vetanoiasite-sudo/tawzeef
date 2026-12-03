@@ -23,7 +23,7 @@ export function CourseCard({
 }) {
   const { t } = useTranslation('jobSeekerCourses')
   const inputRef = useRef<HTMLInputElement>(null)
-  const { preview, isLoading: isLoadingPreview, open: openPreview, close: closePreview } = useFilePreview()
+  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -88,6 +88,8 @@ export function CourseCard({
       </div>
       {certificateError && <p className="text-sm text-danger">{certificateError}</p>}
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closePreview} />}
     </Card>
   )

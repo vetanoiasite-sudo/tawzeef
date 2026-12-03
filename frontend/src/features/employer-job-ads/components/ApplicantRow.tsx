@@ -27,7 +27,7 @@ export function ApplicantRow({
   onUpdateOutcome: (outcome: EmployerFacingStatusCode) => void
 }) {
   const { t } = useTranslation('employerJobAds')
-  const { preview, isLoading: isLoadingPreview, open: openPreview, close: closePreview } = useFilePreview()
+  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
   const isGated = applicant.cvDownloadUrl !== undefined && applicant.cvDownloadUrl !== null
 
   return (
@@ -92,6 +92,8 @@ export function ApplicantRow({
         </Link>
       </div>
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closePreview} />}
     </Card>
   )

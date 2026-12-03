@@ -20,6 +20,9 @@ export type CommercialAdPaymentInfo = {
   paymentMethod: string
   paidAt: string | null
   receiptUrl: string
+  /** Paid at a price that's no longer the package's current one (2026-12-03). */
+  isOldPrice: boolean
+  currentPackagePrice: number | null
 }
 
 /** What the advertiser picked at ad-creation time — present from Draft onward, independent of

@@ -4,11 +4,14 @@ import { useAccess } from '@/shared/auth/useAccess'
 
 export function RequireAccess({
   permission,
+  superAdminOnly = false,
   children,
 }: {
   permission: string
+  superAdminOnly?: boolean
   children: ReactNode
 }) {
-  const { hasPermission } = useAccess()
-  return hasPermission(permission) ? children : <Navigate to="/forbidden" replace />
+  const { hasPermission, isSuperAdmin } = useAccess()
+  const allowed = superAdminOnly ? isSuperAdmin : hasPermission(permission)
+  return allowed ? children : <Navigate to="/forbidden" replace />
 }

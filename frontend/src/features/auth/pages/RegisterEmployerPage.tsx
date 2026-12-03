@@ -143,7 +143,7 @@ export default function RegisterEmployerPage() {
           contact={email}
           isSubmitting={verifyEmailOtp.isPending}
           isResending={requestEmailOtp.isPending}
-          submitError={errorMessage(verifyEmailOtp.error)}
+          submitError={errorMessage(verifyEmailOtp.error) ?? errorMessage(requestEmailOtp.error)}
           onSubmit={handleVerifyOtp}
           onResend={() => requestEmailOtp.mutate({ email })}
           onChangeContact={() => setStep('email')}

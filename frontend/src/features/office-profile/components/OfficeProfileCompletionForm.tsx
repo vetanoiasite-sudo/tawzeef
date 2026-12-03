@@ -12,6 +12,7 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 
 export function OfficeProfileCompletionForm({
   office,
@@ -55,11 +56,17 @@ export function OfficeProfileCompletionForm({
   const governorateName = watch('governorate')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
   const { data: cities } = useCities(selectedGovernorateId)
+  // Async <option>s — re-show the saved value once they load (useReapplySelectValue's doc).
+  useReapplySelectValue('governorate', governorates, getValues, setValue)
+  useReapplySelectValue('city', cities, getValues, setValue)
   const previousGovernorateNameRef = useRef(governorateName)
   useEffect(() => {
     if (previousGovernorateNameRef.current !== governorateName) {
+      // Only a switch AWAY from a real governorate invalidates the city — going from '' (incl.
+      // watch()'s initial '' before defaultValues settle) to one never had a city to clear.
+      const hadGovernorate = !!previousGovernorateNameRef.current
       previousGovernorateNameRef.current = governorateName
-      setValue('city', '', { shouldDirty: true })
+      if (hadGovernorate) setValue('city', '', { shouldDirty: true })
     }
   }, [governorateName, setValue])
 

@@ -1,6 +1,21 @@
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
+
+/** Same limits the server enforces on upload (appsettings Uploads:MaxFileSizeBytes = 2 MB, and
+ * JobSeekerProfileService/EmployerProfileService's allowed types). Confirmed 2026-12-03: staging
+ * used to accept anything, the real upload then failed after the account was created and the error
+ * was swallowed — the seeker landed on the dashboard with the document silently missing. */
+const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024
+const ALLOWED_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]
 
 const ACCEPT =
   '.pdf,.jpg,.jpeg,.png,.xlsx,.xls,.doc,.docx,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -31,11 +46,22 @@ export function DocumentStageCard({
   onSelect: (file: File) => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const [fileError, setFileError] = useState<string | undefined>()
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const selected = e.target.files?.[0]
-    if (selected) onSelect(selected)
     e.target.value = ''
+    if (!selected) return
+    if (!ALLOWED_TYPES.includes(selected.type)) {
+      setFileError('نوع الملف ده مش مدعوم — ارفع PDF أو صورة JPG/PNG أو ملف Word/Excel.')
+      return
+    }
+    if (selected.size > MAX_FILE_SIZE_BYTES) {
+      setFileError('حجم الملف أكبر من 2 ميجابايت — صغّره أو ارفع صورة أوضح بحجم أقل.')
+      return
+    }
+    setFileError(undefined)
+    onSelect(selected)
   }
 
   return (
@@ -47,6 +73,7 @@ export function DocumentStageCard({
       <Button variant="secondary" onClick={() => inputRef.current?.click()} className="self-start">
         {file ? replaceLabel : selectLabel}
       </Button>
+      {fileError && <p className="text-sm text-danger">{fileError}</p>}
       <p className="text-xs text-text-muted">{hint}</p>
     </Card>
   )

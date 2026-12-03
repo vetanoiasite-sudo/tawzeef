@@ -23,5 +23,17 @@ export type Complaint = {
 export type CreateComplaintPayload = {
   subjectType: ComplaintSubjectTypeCode
   subjectId: string
+  /** The office where the two parties dealt with each other (from the chosen option). */
+  officeId: string
   complaintText: string
+}
+
+/** Mirrors ComplaintSubjectOptionDto — a party the user really dealt with (2026-12-03). */
+export type ComplaintSubjectOption = {
+  subjectType: ComplaintSubjectTypeCode
+  subjectId: string
+  subjectName: string
+  officeId: string
+  officeName: string
+  jobTitles: string[]
 }

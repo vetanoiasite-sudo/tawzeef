@@ -3,6 +3,19 @@ import type { JobSeekerExperience } from '../types/jobSeekerExperience.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 
+/** "من 2021-01-01 إلى 2024-06-01" / "… إلى حتى الآن" — worded so the order reads correctly
+ * in RTL without forcing dir="ltr" (which reversed it for Arabic readers). Shared with the
+ * office/employer views of a job seeker. */
+export function formatExperienceRange(
+  experience: Pick<JobSeekerExperience, 'startDate' | 'endDate'>,
+  t: (key: string) => string,
+): string {
+  const from = `${t('jobSeekerExperiences:rangeFrom')} ${experience.startDate}`
+  return experience.endDate
+    ? `${from} ${t('jobSeekerExperiences:rangeTo')} ${experience.endDate}`
+    : `${from} ${t('jobSeekerExperiences:present')}`
+}
+
 export function ExperienceCard({
   experience,
   isDeleting,
@@ -24,10 +37,8 @@ export function ExperienceCard({
           {t('delete')}
         </Button>
       </div>
-      {/* dir="ltr" — otherwise the surrounding RTL context visually reverses the "start — end"
-          order even though the DOM order here is correct (confirmed 2026-12-02). */}
-      <span className="text-sm text-text-muted" dir="ltr">
-        {experience.startDate} — {experience.endDate}
+      <span className="text-sm text-text-muted">
+        {formatExperienceRange(experience, t)}
       </span>
       {experience.responsibilities && (
         <p className="text-sm text-text">{experience.responsibilities}</p>

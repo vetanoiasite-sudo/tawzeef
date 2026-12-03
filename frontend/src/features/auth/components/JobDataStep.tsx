@@ -20,6 +20,7 @@ import { ExperienceForm, type CreateJobSeekerExperienceFormValues } from '@/feat
 import { useJobTitleOptions } from '@/features/job-titles'
 import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
+import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { ENGINEERING_CATEGORY_NAME } from '@/shared/lib/jobRequirements'
 
 export type StagedCourse = { values: CreateJobSeekerCourseFormValues; certificateFile: File | null }
@@ -136,18 +137,10 @@ export function JobDataStep({
     }
   }, [jobTitleCategoryId, jobTitleCategories, setValue])
 
-  // Confirmed 2026-12-02 (ProfileCompletionForm's own copy of this fix): a native <select>'s
-  // defaultValue only applies once, at mount — if jobTitleCategoryId arrives pre-filled (e.g.
-  // restoring jobDataDraft after a "back"), the jobTitle select mounts before its real options
-  // have loaded, so the DOM never visually catches up once they arrive. Re-push the value once
-  // this category's options load for the first time.
-  const hasAppliedInitialJobTitleRef = useRef(false)
-  useEffect(() => {
-    if (hasAppliedInitialJobTitleRef.current) return
-    if (!jobTitleOptions || jobTitleOptions.length === 0) return
-    hasAppliedInitialJobTitleRef.current = true
-    setValue('jobTitle', getValues('jobTitle'))
-  }, [jobTitleOptions, setValue, getValues])
+  // Async <option>s (e.g. restoring jobDataDraft after a "back") — re-show the saved value once
+  // they load (useReapplySelectValue's doc).
+  useReapplySelectValue('jobTitleCategoryId', jobTitleCategories, getValues, setValue)
+  useReapplySelectValue('jobTitle', jobTitleOptions, getValues, setValue)
 
   const [showLanguageForm, setShowLanguageForm] = useState(false)
   const [showCourseForm, setShowCourseForm] = useState(false)
@@ -389,6 +382,7 @@ export function JobDataStep({
         {showLanguageForm ? (
           <LanguageForm
             isSubmitting={false}
+            existingLanguages={stagedLanguages}
             onSubmit={(values) => {
               onAddLanguage(values)
               setShowLanguageForm(false)

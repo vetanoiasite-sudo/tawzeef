@@ -6,12 +6,13 @@ import type {
   OfficeDecisionTypeCode,
 } from '../types/officeComplaintReview.types'
 
-/** Only the fields this feature reads from the decide call's result — the full shape is
- * backend/src/Tawzeef.Application/Features/JobSeekers/JobSeekerProfileDtos.cs's JobSeekerProfileDto. */
+/** Mirrors ComplaintDtos.cs's DecideResultDto (fixed 2026-12-03 — this used to expect a
+ * JobSeekerProfileDto shape, so the success message always showed a blank status). Status is the
+ * subject's new ReviewStatus (job seeker) or CooperationStatus (employer). */
 export type DecideResult = {
-  id: string
-  fullName: string
-  reviewStatus: string
+  subjectId: string
+  subjectName: string
+  status: string
 }
 
 export const officeComplaintReviewApi = {

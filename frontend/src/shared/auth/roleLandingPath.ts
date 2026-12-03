@@ -13,6 +13,10 @@ export function roleLandingPath(role: string): string {
       return '/advertiser/dashboard'
     case 'OfficeAdmin':
     case 'OfficeStaff':
+    // Office roles added 2026-11-26 — they used to fall through to the public homepage.
+    case 'Viewer':
+    case 'FinanceAccounts':
+    case 'RecruitmentOfficer':
       return '/office/dashboard'
     default:
       return '/'

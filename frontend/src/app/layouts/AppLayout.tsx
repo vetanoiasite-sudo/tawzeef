@@ -149,6 +149,11 @@ function AppLayoutChrome() {
   // (بياناتي الشخصية moved out of its old spot right after the dashboard link) — instead of the
   // accumulated "whichever feature got built when" order this list used to have.
   function renderNavLinks(linkClassName: string) {
+    // Confirmed 2026-12-03: SuperAdmin passes every hasPermission() check but has no office, so
+    // office-scoped pages (and the JobSeeker/Employer-only complaints/suggestions) failed for them —
+    // the backend used to answer 401 and log them out. Office-scoped links use this instead.
+    const isSuperAdmin = user?.role === 'SuperAdmin'
+    const officeCan = (code: string) => !isSuperAdmin && hasPermission(code)
     // Confirmed 2026-11-29: a flat reordered list still read as one undifferentiated block once
     // it reached ~15 items for an office role — these labels give each group a visible heading
     // instead of just a code comment, so the grouping is actually visible while scrolling the
@@ -156,23 +161,23 @@ function AppLayoutChrome() {
     // group's links already use, so a group with zero visible links never shows an orphaned
     // heading.
     const showWorkQueuesGroup =
-      hasPermission('jobadvertisements.review') ||
-      hasPermission('commercialads.review') ||
-      hasPermission('jobseekers.view') ||
-      hasPermission('employers.view') ||
-      (user?.role !== 'Employer' && user?.role !== 'JobSeeker' && hasPermission('hiringfollowupreports.view'))
+      officeCan('jobadvertisements.review') ||
+      officeCan('commercialads.review') ||
+      officeCan('jobseekers.view') ||
+      officeCan('employers.view') ||
+      (user?.role !== 'Employer' && user?.role !== 'JobSeeker' && officeCan('hiringfollowupreports.view'))
     const showCommunicationGroup =
-      hasPermission('complaints.viewown') ||
-      hasPermission('complaints.view') ||
-      hasPermission('suggestions.viewown') ||
-      hasPermission('suggestions.view')
+      officeCan('complaints.viewown') ||
+      officeCan('complaints.view') ||
+      officeCan('suggestions.viewown') ||
+      officeCan('suggestions.view')
     const showAdminGroup =
-      hasPermission('officeusers.view') ||
-      hasPermission('offices.view') ||
-      hasPermission('banners.view') ||
-      hasPermission('advertisementpayments.view') ||
+      officeCan('officeusers.view') ||
+      officeCan('offices.view') ||
+      officeCan('banners.view') ||
+      officeCan('advertisementpayments.view') ||
       hasPermission('auditlogs.view') ||
-      hasPermission('commercialadpackages.manage') ||
+      officeCan('commercialadpackages.manage') ||
       (user?.role === 'SuperAdmin' && hasPermission('platformsettings.view'))
     const showPersonalGroup = hasPermission('officeuserprofile.view')
 
@@ -193,7 +198,7 @@ function AppLayoutChrome() {
             {t('advertiserDashboard:dashboardNav')}
           </Link>
         )}
-        {(user?.role === 'OfficeAdmin' || user?.role === 'OfficeStaff') && (
+        {user && roleLandingPath(user.role) === '/office/dashboard' && (
           <Link to="/office/dashboard" className={linkClassName}>
             {t('officeDashboard:dashboardNav')}
           </Link>
@@ -245,27 +250,27 @@ function AppLayoutChrome() {
 
         {/* --- Office work queues --- */}
         {showWorkQueuesGroup && <NavGroupLabel>مراجعة الطلبات</NavGroupLabel>}
-        {hasPermission('jobadvertisements.review') && (
+        {officeCan('jobadvertisements.review') && (
           <Link to="/office/job-advertisements" className={linkClassName}>
             {t('officeJobAdsReview:queueTitle')}
           </Link>
         )}
-        {hasPermission('commercialads.review') && (
+        {officeCan('commercialads.review') && (
           <Link to="/office/commercial-ads" className={linkClassName}>
             {t('officeCommercialAdsReview:queueTitle')}
           </Link>
         )}
-        {hasPermission('jobseekers.view') && (
+        {officeCan('jobseekers.view') && (
           <Link to="/office/job-seekers" className={linkClassName}>
             {t('officeJobSeekerReview:queueTitle')}
           </Link>
         )}
-        {hasPermission('jobseekers.view') && (
+        {officeCan('jobseekers.view') && (
           <Link to="/office/job-seekers/employed" className={linkClassName}>
             {t('officeEmployedJobSeekers:pageTitle')}
           </Link>
         )}
-        {hasPermission('employers.view') && (
+        {officeCan('employers.view') && (
           <Link to="/office/employers" className={linkClassName}>
             {t('officeEmployerReview:queueTitle')}
           </Link>
@@ -276,7 +281,7 @@ function AppLayoutChrome() {
             not an OfficeId, and /api/office/hiring-follow-ups/due requires one. */}
         {user?.role !== 'Employer' &&
           user?.role !== 'JobSeeker' &&
-          hasPermission('hiringfollowupreports.view') && (
+          officeCan('hiringfollowupreports.view') && (
             <Link to="/office/hiring-follow-ups" className={linkClassName}>
               {t('interviewsAndReports:dueFollowUpsTitle')}
             </Link>
@@ -284,22 +289,22 @@ function AppLayoutChrome() {
 
         {/* --- Communication --- */}
         {showCommunicationGroup && <NavGroupLabel>التواصل</NavGroupLabel>}
-        {hasPermission('complaints.viewown') && (
+        {officeCan('complaints.viewown') && (
           <Link to="/complaints" className={linkClassName}>
             {t('complaints:pageTitle')}
           </Link>
         )}
-        {hasPermission('complaints.view') && (
+        {officeCan('complaints.view') && (
           <Link to="/office/complaints" className={linkClassName}>
             {t('officeComplaintReview:queueTitle')}
           </Link>
         )}
-        {hasPermission('suggestions.viewown') && (
+        {officeCan('suggestions.viewown') && (
           <Link to="/suggestions" className={linkClassName}>
             {t('suggestions:pageTitle')}
           </Link>
         )}
-        {hasPermission('suggestions.view') && (
+        {officeCan('suggestions.view') && (
           <Link to="/office/suggestions" className={linkClassName}>
             {t('officeSuggestionsReview:queueTitle')}
           </Link>
@@ -307,27 +312,27 @@ function AppLayoutChrome() {
 
         {/* --- Office administration --- */}
         {showAdminGroup && <NavGroupLabel>إدارة المكتب</NavGroupLabel>}
-        {hasPermission('officeusers.view') && (
+        {officeCan('officeusers.view') && (
           <Link to="/office/users" className={linkClassName}>
             {t('officeUsers:pageTitle')}
           </Link>
         )}
-        {hasPermission('offices.view') && (
+        {officeCan('offices.view') && (
           <Link to="/office/profile" className={linkClassName}>
             {t('officeProfile:pageTitle')}
           </Link>
         )}
-        {hasPermission('banners.view') && (
+        {officeCan('banners.view') && (
           <Link to="/office/banners" className={linkClassName}>
             {t('officeBanners:pageTitle')}
           </Link>
         )}
-        {hasPermission('commercialadpackages.manage') && (
+        {officeCan('commercialadpackages.manage') && (
           <Link to="/office/commercial-ad-packages" className={linkClassName}>
             {t('officeCommercialAdPackages:pageTitle')}
           </Link>
         )}
-        {hasPermission('advertisementpayments.view') && (
+        {officeCan('advertisementpayments.view') && (
           <Link to="/office/accounts" className={linkClassName}>
             {t('officeAccounts:pageTitle')}
           </Link>

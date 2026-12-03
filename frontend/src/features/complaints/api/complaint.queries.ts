@@ -9,6 +9,11 @@ export function useMyComplaints(pageIndex: number, pageSize: number) {
   })
 }
 
+/** The parties this user may complain about (people/companies they actually dealt with). */
+export function useComplaintSubjects() {
+  return useQuery({ queryKey: complaintKeys.subjects, queryFn: complaintApi.listSubjects })
+}
+
 export function useCreateComplaint() {
   const queryClient = useQueryClient()
   return useMutation({

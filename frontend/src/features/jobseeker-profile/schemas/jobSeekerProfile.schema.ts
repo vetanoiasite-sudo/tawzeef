@@ -12,7 +12,7 @@ export const jobSeekerProfileFormSchema = z.object({
   education: z.string().trim().max(200, 'validation:tooLong'),
   yearsOfExperience: z
     .string()
-    .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 80), 'validation:invalidNumber'),
+    .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 40), 'validation:invalidNumber'),
   skills: z.string().trim().max(1000, 'validation:tooLong'),
   careerSummary: z.string().trim().max(2000, 'validation:tooLong'),
   // UI-only (drives the category->title cascade and the detailedCareerLevel gating below) — never

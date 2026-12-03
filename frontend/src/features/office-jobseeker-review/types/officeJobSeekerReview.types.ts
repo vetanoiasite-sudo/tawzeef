@@ -1,6 +1,7 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobSeekers/JobSeekerReviewDtos.cs. */
 
 import type { GenderCode } from '@/shared/lib/jobRequirements'
+import type { JobSeekerBackground } from '@/features/jobseeker-profile'
 
 export type JobSeekerReviewStatusCode =
   'Draft' | 'Submitted' | 'UnderReview' | 'Approved' | 'Rejected' | 'Suspended'
@@ -40,14 +41,22 @@ export type OfficeJobSeekerApplication = {
   suspensionReason: string | null
 }
 
-export type OfficeJobSeekerDetail = {
+/** JobSeekerBackground carries the structured job data (title, career level, education,
+ * computer skills, languages, experiences) — JobSeekerReviewService.GetByIdAsync fills languages,
+ * experiences and desiredCategoryName for this view only. */
+export type OfficeJobSeekerDetail = JobSeekerBackground & {
   id: string
   fullName: string
   nationalId: string
   mobileNumber: string
   email: string | null
   address: string | null
+  governorate: string | null
   city: string | null
+  socialStatus: string | null
+  conscriptionStatus: string | null
+  conscriptionServiceRating: string | null
+  conscriptionExemptionReason: string | null
   dateOfBirth: string | null
   gender: GenderCode | null
   education: string | null

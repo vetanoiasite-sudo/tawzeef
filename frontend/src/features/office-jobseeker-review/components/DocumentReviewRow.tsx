@@ -23,11 +23,12 @@ export function DocumentReviewRow({
   isRejecting: boolean
   rejectError?: string
   onApprove: () => void
-  onReject: (reason: string) => void
+  /** onDone closes the reason form — called only once the reject succeeded, so a failure stays visible. */
+  onReject: (reason: string, onDone: () => void) => void
 }) {
   const { t } = useTranslation('officeJobSeekerReview')
   const [showReject, setShowReject] = useState(false)
-  const { preview, isLoading: isLoadingPreview, open: openPreview, close: closePreview } = useFilePreview()
+  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
 
   return (
     <Card className="flex flex-col gap-2">
@@ -83,13 +84,14 @@ export function DocumentReviewRow({
           isSubmitting={isRejecting}
           error={rejectError}
           onConfirm={(reason) => {
-            onReject(reason)
-            setShowReject(false)
+            onReject(reason, () => setShowReject(false))
           }}
           onCancel={() => setShowReject(false)}
         />
       )}
 
+      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closePreview} />}
     </Card>
   )

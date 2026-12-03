@@ -25,6 +25,8 @@ export const authAr = {
   fullNameLabel: 'الاسم الكامل',
   fullNameArabicHint: 'من فضلك اكتب الاسم بالعربي زي ما هو مكتوب في البطاقة.',
   emailAlreadyRegistered: 'هذا البريد الإلكتروني مسجل بالفعل.',
+  documentsUploadFailed: 'حسابك اتعمل، بس المستندات دي مترفعتش: {{documents}} — ارفعها تاني من صفحة ملفك.',
+  availabilityCheckFailed: 'تعذر التحقق من البيانات الآن — تأكد من الاتصال وحاول مرة أخرى.',
   mobileNumberAlreadyRegistered: 'رقم الهاتف هذا مسجل بالفعل.',
   nationalIdAlreadyRegistered: 'هذا الرقم القومي مسجل بالفعل.',
   nationalIdLabel: 'الرقم القومي',

@@ -13,6 +13,8 @@ export type OfficeDecisionTypeCode =
 export type OfficeComplaint = {
   id: string
   senderType: 'JobSeeker' | 'Employer'
+  /** Who sent it — office views only (2026-12-03). */
+  senderName: string | null
   subjectType: ComplaintSubjectTypeCode
   subjectId: string
   subjectName: string
