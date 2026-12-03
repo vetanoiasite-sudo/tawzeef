@@ -85,10 +85,13 @@ export function useAccess() {
     if (user.role === 'Advertiser' && ADVERTISER_OWN_PERMISSIONS.includes(permissionCode))
       return true
     if (
-      (user.role === 'JobSeeker' || user.role === 'Employer' || user.role === 'Advertiser') &&
+      (user.role === 'JobSeeker' || user.role === 'Employer') &&
       SHARED_OWN_PERMISSIONS.includes(permissionCode)
     )
       return true
+    // Confirmed 2026-12-03 (audit 🟡 option A): advertisers get notifications only — no complaints
+    // or suggestions. Mirrors PermissionChecker's AdvertiserSharedPermissions.
+    if (user.role === 'Advertiser' && permissionCode === 'notifications.viewown') return true
     return user.permissions.includes(permissionCode)
   }
 

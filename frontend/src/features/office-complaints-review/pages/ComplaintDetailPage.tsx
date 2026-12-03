@@ -15,6 +15,7 @@ import {
 import { Card } from '@/shared/ui/Card'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -27,10 +28,12 @@ export default function ComplaintDetailPage() {
   const { id } = useParams<{ id: string }>()
   const complaintId = id ?? ''
 
-  const { data: complaint, isLoading } = useOfficeComplaintDetail(complaintId)
+  const { data: complaint, isLoading, error: loadError } = useOfficeComplaintDetail(complaintId)
   const triage = useTriageComplaint(complaintId)
   const resolve = useResolveComplaint(complaintId)
   const decide = useDecideComplaint(complaintId)
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/complaints" />
 
   if (isLoading || !complaint) {
     return <LoadingState />

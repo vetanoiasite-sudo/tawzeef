@@ -19,6 +19,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -34,13 +35,15 @@ export default function ReviewDetailPage() {
   const [showResumeCooperation, setShowResumeCooperation] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
 
-  const { data: employer, isLoading } = useOfficeEmployerDetail(employerId)
+  const { data: employer, isLoading, error: loadError } = useOfficeEmployerDetail(employerId)
   const approveDocument = useApproveDocument(employerId)
   const rejectDocument = useRejectDocument(employerId)
   const rejectProfile = useRejectProfile(employerId)
   const stopCooperation = useStopCooperation(employerId)
   const resumeCooperation = useResumeCooperation(employerId)
   const updateProfile = useUpdateEmployerProfile(employerId)
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/employers" />
 
   if (isLoading || !employer) {
     return <LoadingState />

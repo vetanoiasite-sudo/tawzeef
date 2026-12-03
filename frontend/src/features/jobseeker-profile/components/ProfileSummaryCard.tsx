@@ -42,7 +42,7 @@ export function ProfileSummaryCard({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [profile.hasPhoto])
+  }, [profile.hasPhoto, profile.photoVersion])
 
   const infoRows: { label: string; value: string | null }[] = [
     { label: t('emailLabel'), value: profile.email },

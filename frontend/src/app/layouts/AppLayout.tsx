@@ -591,7 +591,7 @@ function JobSeekerAvatar() {
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [profile?.hasPhoto])
+  }, [profile?.hasPhoto, profile?.photoVersion])
 
   return (
     <AvatarFrame>
@@ -638,7 +638,7 @@ function OfficeAvatar({ officeId }: { officeId: string | null }) {
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [myProfile?.hasPhoto])
+  }, [myProfile?.hasPhoto, myProfile?.photoVersion])
 
   return (
     <AvatarFrame>

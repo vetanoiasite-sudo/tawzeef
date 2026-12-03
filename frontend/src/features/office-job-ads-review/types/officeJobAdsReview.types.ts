@@ -26,6 +26,8 @@ export type AdvertisementPayment = {
   /** Paid at a price that's no longer the package's current one (2026-12-03). */
   isOldPrice: boolean
   currentPackagePrice: number | null
+  /** Authenticated GET (accounts endpoint, needs advertisementpayments.view). */
+  receiptUrl: string
 }
 
 /** The package the employer picked at ad-creation time (confirmed 2026-11-30) — present from

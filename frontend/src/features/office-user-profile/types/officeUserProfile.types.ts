@@ -15,6 +15,8 @@ export type OfficeUserProfile = {
   role: OfficeUserRoleCode
   officeName: string | null
   hasPhoto: boolean
+  /** Changes on every new upload (audit 🟡 2026-12-03) — re-fetch the photo when it changes. */
+  photoVersion: string | null
 }
 
 export type UpdateOfficeUserProfilePayload = {

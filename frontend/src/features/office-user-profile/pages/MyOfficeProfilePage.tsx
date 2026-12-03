@@ -15,6 +15,7 @@ import { TextInput } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { useToast } from '@/shared/ui/useToast'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -23,9 +24,11 @@ function errorMessage(error: unknown): string | undefined {
 export default function MyOfficeProfilePage() {
   const { t } = useTranslation('officeUserProfile')
   const toast = useToast()
-  const { data: profile, isLoading } = useMyOfficeUserProfile()
+  const { data: profile, isLoading, error: loadError } = useMyOfficeUserProfile()
   const updateProfile = useUpdateMyOfficeUserProfile()
   const uploadPhoto = useUploadOfficeUserPhoto()
+
+  if (loadError) return <QueryErrorState error={loadError} />
 
   if (isLoading || !profile) {
     return <LoadingState />
@@ -38,6 +41,7 @@ export default function MyOfficeProfilePage() {
 
       <MyPhotoCard
         hasPhoto={profile.hasPhoto}
+        photoVersion={profile.photoVersion}
         isUploading={uploadPhoto.isPending}
         error={errorMessage(uploadPhoto.error)}
         onUpload={(file) => uploadPhoto.mutate(file)}

@@ -8,11 +8,13 @@ import { Button } from '@/shared/ui/Button'
  * authenticated-blob pattern used for CV downloads elsewhere in this app. */
 export function PhotoUploadCard({
   hasPhoto,
+  photoVersion,
   isUploading,
   error,
   onUpload,
 }: {
   hasPhoto: boolean
+  photoVersion?: string | null
   isUploading: boolean
   error?: string
   onUpload: (file: File) => void
@@ -37,7 +39,7 @@ export function PhotoUploadCard({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [hasPhoto])
+  }, [hasPhoto, photoVersion])
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]

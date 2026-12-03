@@ -13,13 +13,16 @@ import {
   useRejectCommercialAd,
   useResumeCommercialAd,
 } from '../api/officeCommercialAdsReview.queries'
-import { env } from '@/shared/config/env'
+import { useAuthenticatedImage } from '@/shared/hooks/useAuthenticatedImage'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
+import { useFilePreview } from '@/shared/hooks/useFilePreview'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -33,12 +36,16 @@ export default function ReviewDetailPage() {
   const [showReject, setShowReject] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
 
-  const { data: ad, isLoading } = useOfficeCommercialAdDetail(adId)
+  const { data: ad, isLoading, error: loadError } = useOfficeCommercialAdDetail(adId)
   const approve = useApproveCommercialAd(adId)
   const reject = useRejectCommercialAd(adId)
   const pause = usePauseCommercialAd(adId)
   const resume = useResumeCommercialAd(adId)
   const confirmPayment = useConfirmCommercialAdPayment(adId)
+  const receipt = useFilePreview()
+  const imageSrc = useAuthenticatedImage(ad?.imageUrl)
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/commercial-ads" />
 
   if (isLoading || !ad) {
     return <LoadingState />
@@ -64,7 +71,7 @@ export default function ReviewDetailPage() {
         <p className="text-sm text-text-muted">{ad.advertiserDisplayName}</p>
 
         <div className="aspect-[16/5] w-full overflow-hidden rounded-200 bg-surface-muted">
-          <img src={`${env.apiBaseUrl}${ad.imageUrl}`} alt="" className="size-full object-cover" />
+          {imageSrc && <img src={imageSrc} alt="" className="size-full object-cover" />}
         </div>
         {ad.clickThroughUrl && (
           <a
@@ -118,8 +125,23 @@ export default function ReviewDetailPage() {
                 </span>
               )}
             </p>
+            {/* Audit 🟡 (2026-12-03): the receipt existed but had no link anywhere on this page. The
+                endpoint needs commercialads.review — the same permission as this page itself. */}
+            {ad.payment.receiptUrl && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-2 self-start"
+                loading={receipt.isLoading}
+                onClick={() => void receipt.open(ad.payment!.receiptUrl)}
+              >
+                {t('viewReceiptAction')}
+              </Button>
+            )}
+            {receipt.error && <p className="text-sm text-danger">{receipt.error}</p>}
           </section>
         )}
+        {receipt.preview && <FilePreviewModal preview={receipt.preview} onClose={receipt.close} />}
 
         {canDecide && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">

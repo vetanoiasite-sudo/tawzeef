@@ -24,9 +24,19 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
+import { useFilePreview } from '@/shared/hooks/useFilePreview'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
+}
+
+function formatSalary(min: number | null, max: number | null): string | null {
+  if (min != null && max != null) return min === max ? `${min}` : `${min} – ${max}`
+  if (min != null) return `من ${min}`
+  if (max != null) return `حتى ${max}`
+  return null
 }
 
 export default function ReviewDetailPage() {
@@ -38,7 +48,7 @@ export default function ReviewDetailPage() {
   const [showPayment, setShowPayment] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
 
-  const { data: ad, isLoading } = useOfficeJobAdDetail(adId)
+  const { data: ad, isLoading, error: loadError } = useOfficeJobAdDetail(adId)
   const approve = useApproveJobAd(adId)
   const reject = useRejectJobAd(adId)
   const pause = usePauseJobAd(adId)
@@ -46,6 +56,9 @@ export default function ReviewDetailPage() {
   const confirmPayment = useConfirmPayment(adId)
   const update = useUpdateJobAd(adId)
   const assignCategory = useAssignCategory(adId)
+  const receipt = useFilePreview()
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/job-advertisements" />
 
   if (isLoading || !ad) {
     return <LoadingState />
@@ -131,6 +144,29 @@ export default function ReviewDetailPage() {
             <p className="text-text-muted">{t('columnCity')}</p>
             <p className="text-text">{ad.city ?? '—'}</p>
           </div>
+          {/* Audit 🟡 (2026-12-03): the office approved ads without ever seeing the salary or the
+              package the employer picked — the package shows its saved (agreed) price. */}
+          <div>
+            <p className="text-text-muted">{t('salaryLabel')}</p>
+            <p className="text-text">{formatSalary(ad.salaryMin, ad.salaryMax) ?? t('salaryNotSpecified')}</p>
+          </div>
+          <div>
+            <p className="text-text-muted">{t('packageLabel')}</p>
+            {ad.package ? (
+              <p className="text-text">
+                {ad.package.name} —{' '}
+                {t('packageDetails', {
+                  price: ad.package.price,
+                  currency: ad.package.currency,
+                  days: ad.package.durationDays,
+                })}
+                {' · '}
+                {t('packageCvLimit', { count: ad.package.cvViewLimit ?? t('cvQuotaUnlimited') })}
+              </p>
+            ) : (
+              <p className="text-text">{t('noPackage')}</p>
+            )}
+          </div>
           <div>
             <p className="text-text-muted">{t('columnSubmittedAt')}</p>
             <p className="text-text">
@@ -162,8 +198,22 @@ export default function ReviewDetailPage() {
               {t('cvQuotaLabel')}: {ad.cvViewsUsed}
               {ad.cvViewLimit !== null ? ` / ${ad.cvViewLimit}` : ` (${t('cvQuotaUnlimited')})`}
             </p>
+            {/* Same endpoint + permission as the accounts page's receipt button. */}
+            {hasPermission('advertisementpayments.view') && ad.payment.receiptUrl && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-2 self-start"
+                loading={receipt.isLoading}
+                onClick={() => void receipt.open(ad.payment!.receiptUrl)}
+              >
+                {t('viewReceiptAction')}
+              </Button>
+            )}
+            {receipt.error && <p className="text-sm text-danger">{receipt.error}</p>}
           </section>
         )}
+        {receipt.preview && <FilePreviewModal preview={receipt.preview} onClose={receipt.close} />}
 
         {canAssignCategory && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">

@@ -9,11 +9,13 @@ import { Button } from '@/shared/ui/Button'
  * (jobseeker-profile/components/PhotoUploadCard.tsx). */
 export function MyPhotoCard({
   hasPhoto,
+  photoVersion,
   isUploading,
   error,
   onUpload,
 }: {
   hasPhoto: boolean
+  photoVersion?: string | null
   isUploading: boolean
   error?: string
   onUpload: (file: File) => void
@@ -35,7 +37,7 @@ export function MyPhotoCard({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [hasPhoto])
+  }, [hasPhoto, photoVersion])
 
   // Never show a stale blob URL from a previous hasPhoto=true photo once the server says there's
   // none anymore (e.g. right after a fresh profile with no photo loads) — computed at render time

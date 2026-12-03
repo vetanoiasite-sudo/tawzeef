@@ -111,6 +111,8 @@ export type JobSeekerProfile = {
   /** No raw URL — the photo is private, fetched through the authenticated
    * GET /api/jobseekers/me/photo (see photoApi). */
   hasPhoto: boolean
+  /** Changes on every new upload (audit 🟡 2026-12-03) — re-fetch the photo when it changes. */
+  photoVersion: string | null
   officeApplication: JobSeekerOfficeStatus | null
   documents: JobSeekerDocument[]
 }

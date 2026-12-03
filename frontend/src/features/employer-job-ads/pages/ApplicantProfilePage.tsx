@@ -12,6 +12,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { JobSeekerBackgroundDetails } from '@/features/jobseeker-profile'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 /** The employer's "open this applicant's profile" page (2026-11-25 product decision) —
  * job title/skills/career summary/education/photo always show; contact info and the CV stay
@@ -23,7 +24,7 @@ export default function ApplicantProfilePage() {
   const { adId, applicationId } = useParams<{ adId: string; applicationId: string }>()
   const id = applicationId ?? ''
 
-  const { data: applicant, isLoading } = useApplicantProfile(id)
+  const { data: applicant, isLoading, error: loadError } = useApplicantProfile(id)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const { preview, isLoading: isLoadingCv, error: previewError, open: openCv, close: closeCv } = useFilePreview()
 
@@ -46,6 +47,8 @@ export default function ApplicantProfilePage() {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [applicant?.hasPhoto, id])
+
+  if (loadError) return <QueryErrorState error={loadError} />
 
   if (isLoading || !applicant) {
     return <LoadingState />

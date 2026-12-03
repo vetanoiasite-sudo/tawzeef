@@ -26,6 +26,7 @@ export const officeCommercialAdsReviewAr = {
   packageShowsIn: 'بتظهر في:',
   paymentSection: 'بيانات السداد',
   paymentAmount: 'المبلغ',
+  viewReceiptAction: 'عرض صورة الإيصال',
   paymentPackageLabel: 'الباقة',
   paymentReceiptLabel: 'صورة إيصال الدفع',
   uploadReceipt: 'رفع صورة الإيصال',

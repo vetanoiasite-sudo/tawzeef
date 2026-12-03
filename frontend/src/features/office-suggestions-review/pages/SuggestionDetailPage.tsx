@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/Button'
 import { TextArea } from '@/shared/ui/TextInput'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -22,8 +23,10 @@ export default function SuggestionDetailPage() {
   const suggestionId = id ?? ''
   const [officeNotes, setOfficeNotes] = useState('')
 
-  const { data: suggestion, isLoading } = useOfficeSuggestionDetail(suggestionId)
+  const { data: suggestion, isLoading, error: loadError } = useOfficeSuggestionDetail(suggestionId)
   const respond = useRespondToSuggestion(suggestionId)
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/suggestions" />
 
   if (isLoading || !suggestion) {
     return <LoadingState />

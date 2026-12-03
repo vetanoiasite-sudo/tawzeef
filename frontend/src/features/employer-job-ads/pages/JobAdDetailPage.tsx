@@ -16,6 +16,7 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -28,11 +29,13 @@ export default function JobAdDetailPage() {
   const adId = id ?? ''
   const [isEditing, setIsEditing] = useState(false)
 
-  const { data: ad, isLoading } = useMyJobAdDetail(adId)
+  const { data: ad, isLoading, error: loadError } = useMyJobAdDetail(adId)
   const update = useUpdateJobAd(adId)
   const submit = useSubmitJobAd(adId)
   const close = useCloseJobAd(adId)
   const renew = useRenewJobAd(adId)
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/employer/job-advertisements" />
 
   if (isLoading || !ad) {
     return <LoadingState />

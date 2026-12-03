@@ -25,6 +25,7 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -33,7 +34,7 @@ function errorMessage(error: unknown): string | undefined {
 export default function EmployerProfilePage() {
   const { t } = useTranslation('employerProfile')
   const toast = useToast()
-  const { data: profile, isLoading } = useMyEmployerProfile()
+  const { data: profile, isLoading, error: loadError } = useMyEmployerProfile()
   const { data: offices } = useMyEmployerOffices()
   const updateProfile = useUpdateMyEmployerProfile()
   const uploadDocument = useUploadEmployerDocument()
@@ -42,6 +43,8 @@ export default function EmployerProfilePage() {
   // View-first, edit-on-demand (confirmed 2026-11-25 user report — same gap as the job seeker's
   // own profile: there was no read-only profile page, only the edit form shown straight away).
   const [isEditing, setIsEditing] = useState(false)
+
+  if (loadError) return <QueryErrorState error={loadError} />
 
   if (isLoading || !profile) {
     return <LoadingState />

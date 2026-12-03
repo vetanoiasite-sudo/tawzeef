@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { OfficeMultiSelect, type OfficeMultiSelectValue } from '@/shared/ui/OfficeMultiSelect'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -16,13 +17,15 @@ function errorMessage(error: unknown): string | undefined {
  * reviewing independently — replaces the old single status badge. */
 export function MyOfficesCard() {
   const { t } = useTranslation(['jobSeekerProfile', 'validation'])
-  const { data: offices, isLoading } = useMyJobSeekerOffices()
+  const { data: offices, isLoading, error: loadError } = useMyJobSeekerOffices()
   const submitToOffices = useSubmitJobSeekerOffices()
   const [showAddMore, setShowAddMore] = useState(false)
   const [selection, setSelection] = useState<OfficeMultiSelectValue>({
     officeIds: [],
     allOffices: false,
   })
+
+  if (loadError) return <QueryErrorState error={loadError} />
 
   if (isLoading || !offices) return <LoadingState />
 

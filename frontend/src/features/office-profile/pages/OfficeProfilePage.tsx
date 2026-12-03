@@ -14,6 +14,7 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -23,12 +24,14 @@ export default function OfficeProfilePage() {
   const { t } = useTranslation('officeProfile')
   const toast = useToast()
   const { hasPermission, isSuperAdmin } = useAccess()
-  const { data: office, isLoading } = useMyOffice()
+  const { data: office, isLoading, error: loadError } = useMyOffice()
   const updateOffice = useUpdateMyOffice()
   const uploadLogo = useUploadMyOfficeLogo()
   // View-first, edit-on-demand — same pattern as every other profile in this app
   // (2026-11-25 product decision).
   const [isEditing, setIsEditing] = useState(false)
+
+  if (loadError) return <QueryErrorState error={loadError} />
 
   if (isLoading || !office) {
     return <LoadingState />

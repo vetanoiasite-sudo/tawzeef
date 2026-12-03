@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Pagination } from '@/shared/ui/Pagination'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { useMyCommercialAds } from '../api/advertiserDashboard.queries'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -9,6 +11,8 @@ import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
+const PAGE_SIZE = 20
+
 /** The page an Advertiser lands on right after login — their own ads list plus a "create new ad"
  * CTA, same single-page simplicity as the advertiser account itself (no KYC/document step, unlike
  * Employer's own dashboard). */
@@ -16,7 +20,9 @@ export default function AdvertiserDashboardPage() {
   const { t } = useTranslation('advertiserDashboard')
   const user = useSessionStore((s) => s.user)
 
-  const { data: ads, isLoading } = useMyCommercialAds({ pageIndex: 0, pageSize: 20 })
+  // Audit 🟡 (2026-12-03): this used to show only the first 20 ads with no way to see the rest.
+  const [pageIndex, setPageIndex] = useState(0)
+  const { data: ads, isLoading } = useMyCommercialAds({ pageIndex, pageSize: PAGE_SIZE })
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -58,6 +64,10 @@ export default function AdvertiserDashboardPage() {
             </Link>
           ))}
         </div>
+      )}
+
+      {ads && (
+        <Pagination pageIndex={pageIndex} totalPages={ads.pagination.totalPages} onChange={setPageIndex} />
       )}
     </div>
   )

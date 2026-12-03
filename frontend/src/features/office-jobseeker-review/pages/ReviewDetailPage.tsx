@@ -20,6 +20,7 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobSeekerBackgroundDetails, REQUIRED_DOCUMENT_TYPES } from '@/features/jobseeker-profile'
+import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -34,7 +35,7 @@ export default function ReviewDetailPage() {
   const [showSuspend, setShowSuspend] = useState(false)
   const [showReinstate, setShowReinstate] = useState(false)
 
-  const { data: profile, isLoading } = useOfficeJobSeekerDetail(profileId)
+  const { data: profile, isLoading, error: loadError } = useOfficeJobSeekerDetail(profileId)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const approveDocument = useApproveDocument(profileId)
   const rejectDocument = useRejectDocument(profileId)
@@ -60,6 +61,8 @@ export default function ReviewDetailPage() {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [profile?.hasPhoto, profile?.id])
+
+  if (loadError) return <QueryErrorState error={loadError} backTo="/office/job-seekers" />
 
   if (isLoading || !profile) {
     return <LoadingState />

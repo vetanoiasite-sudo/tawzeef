@@ -10,7 +10,7 @@ import {
 } from '../api/advertiserDashboard.queries'
 import { CommercialAdEditForm } from '../components/CommercialAdEditForm'
 import { EmptyState } from '@/shared/ui/EmptyState'
-import { env } from '@/shared/config/env'
+import { useAuthenticatedImage } from '@/shared/hooks/useAuthenticatedImage'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -31,6 +31,7 @@ export default function CommercialAdDetailPage() {
   const submit = useSubmitCommercialAd(adId)
   const update = useUpdateCommercialAd(adId)
   const [isEditing, setIsEditing] = useState(false)
+  const imageSrc = useAuthenticatedImage(ad?.imageUrl)
 
   // A 404/403 used to spin forever (isLoading false, ad undefined) — show the error instead.
   if (error) return <EmptyState message={errorMessage(error) ?? t('loadError', { defaultValue: 'تعذر تحميل الإعلان.' })} />
@@ -50,7 +51,7 @@ export default function CommercialAdDetailPage() {
         <p className="text-sm text-text-muted">{ad.officeName}</p>
 
         <div className="aspect-[16/5] w-full overflow-hidden rounded-200 bg-surface-muted">
-          <img src={`${env.apiBaseUrl}${ad.imageUrl}`} alt="" className="size-full object-cover" />
+          {imageSrc && <img src={imageSrc} alt="" className="size-full object-cover" />}
         </div>
 
         <div className="flex flex-col gap-2 rounded-md bg-surface-muted p-4">
