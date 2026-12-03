@@ -51,6 +51,7 @@ const TONE_BY_EVENT_TYPE: Record<string, StatusTone> = {
   'EmployerDocument.Rejected': 'danger',
   'EmployerProfile.Approved': 'success',
   'EmployerProfile.Rejected': 'danger',
+  'EmployerProfile.DocumentsRequired': 'warning',
   'HiringFollowUp.CheckIn': 'warning',
   'HiringFollowUp.EmployerCheckIn': 'warning',
   'Interview.ReminderDayBefore': 'warning',

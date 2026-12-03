@@ -3,11 +3,11 @@ import {
   CONSCRIPTION_REQUIREMENTS,
   DETAILED_CAREER_LEVELS,
   LANGUAGE_PROFICIENCY_LEVELS,
-  MAX_REQUIRED_YEARS_OF_EXPERIENCE,
   REQUIRABLE_LANGUAGE_CODES,
   REQUIRED_CAREER_LEVELS,
   REQUIRED_EDUCATION_LEVELS,
 } from '@/shared/lib/jobRequirements'
+import { validateJobTerms, type JobTermsValue } from '@/shared/lib/jobTerms'
 
 export const jobAdFormSchema = z.object({
   /** Which of the employer's own Approved offices this ad posts through — fixed once set on an
@@ -18,13 +18,10 @@ export const jobAdFormSchema = z.object({
   jobAdvertisementPackageId: z.string().min(1, 'validation:required'),
   title: z.string().trim().min(1, 'validation:required').max(200, 'validation:tooLong'),
   description: z.string().trim().max(4000, 'validation:tooLong'),
-  workingHours: z.string().trim().max(100, 'validation:tooLong'),
   address: z.string().trim().max(300, 'validation:tooLong'),
   governorate: z.string().trim().max(100, 'validation:tooLong'),
   city: z.string().trim().max(100, 'validation:tooLong'),
-  employmentType: z.union([z.literal(''), z.enum(['FullTime', 'PartTime', 'Contract'])]),
   salaryMin: z.union([z.literal(''), z.coerce.number().nonnegative('validation:invalid')]),
-  salaryMax: z.union([z.literal(''), z.coerce.number().nonnegative('validation:invalid')]),
   vacancyCount: z.coerce.number().int().min(1, 'validation:invalid'),
   // Structured requirements — edited as one block by JobRequirementsSection; null = "غير ملزم".
   categoryId: z.string().min(1, 'jobRequirements:categoryRequired'),
@@ -33,7 +30,6 @@ export const jobAdFormSchema = z.object({
   requiredDetailedCareerLevel: z.enum(DETAILED_CAREER_LEVELS).nullable(),
   requiredComputerSkills: z.boolean(),
   requiredEducationLevel: z.enum(REQUIRED_EDUCATION_LEVELS).nullable(),
-  requiredMinYearsOfExperience: z.number().int().min(1).max(MAX_REQUIRED_YEARS_OF_EXPERIENCE).nullable(),
   requiredConscription: z.enum(CONSCRIPTION_REQUIREMENTS).nullable(),
   requiredLanguages: z
     .array(
@@ -43,5 +39,10 @@ export const jobAdFormSchema = z.object({
       }),
     )
     .refine((langs) => new Set(langs.map((l) => l.languageCode)).size === langs.length, 'validation:invalid'),
+  // 2026-12-03 job terms — edited as one block by JobTermsSection; same checks as the backend.
+  terms: z.custom<JobTermsValue>().superRefine((terms, ctx) => {
+    const problem = validateJobTerms(terms)
+    if (problem) ctx.addIssue({ code: 'custom', message: `jobRequirements:${problem}` })
+  }),
 })
 export type JobAdFormValues = z.infer<typeof jobAdFormSchema>

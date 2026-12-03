@@ -12,5 +12,16 @@ export const employerProfileFormSchema = z.object({
     .refine((v) => v === '' || /^\+?[0-9]{8,15}$/.test(v), 'validation:phoneFormat'),
   representativeName: z.string().trim().max(200, 'validation:tooLong'),
   representativeRole: z.string().trim().max(100, 'validation:tooLong'),
+  // 2026-12-03 (product owner): business type decides the extra documents; website optional;
+  // recruitment officer name + phone required, email optional.
+  businessType: z.enum(['Other', 'Pharmacy', 'Shop']),
+  website: z.string().trim().max(300, 'validation:tooLong'),
+  hiringContactName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
+  hiringContactPhone: z
+    .string()
+    .trim()
+    .min(1, 'validation:required')
+    .regex(/^\+?[0-9]{8,15}$/, 'validation:phoneFormat'),
+  hiringContactEmail: z.union([z.literal(''), z.email('validation:emailFormat')]),
 })
 export type EmployerProfileFormValues = z.infer<typeof employerProfileFormSchema>

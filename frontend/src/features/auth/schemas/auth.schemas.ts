@@ -125,6 +125,11 @@ export const employerDetailsSchema = z
     mobileNumber: phoneSchema,
     legalName: z.string().trim().min(2, 'validation:required').max(250, 'validation:tooLong'),
     displayName: z.string().trim().min(2, 'validation:required').max(250, 'validation:tooLong'),
+    // 2026-12-03: optional website/page; recruitment officer name + phone required, email optional.
+    website: z.string().trim().max(300, 'validation:tooLong'),
+    hiringContactName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
+    hiringContactPhone: phoneSchema,
+    hiringContactEmail: z.union([z.literal(''), z.email('validation:emailFormat')]),
     password: z.string().min(8, 'validation:passwordTooShort'),
     confirmPassword: z.string().min(1, 'validation:required'),
     officeIds: z.array(z.string()),

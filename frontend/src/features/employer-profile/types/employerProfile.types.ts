@@ -1,6 +1,16 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/Employers/EmployerProfileDtos.cs. */
 
-export type EmployerDocumentTypeCode = 'CommercialRegister' | 'TaxCard' | 'OwnerNationalId'
+export type EmployerDocumentTypeCode =
+  | 'CommercialRegister'
+  | 'TaxCard'
+  | 'OwnerNationalId'
+  | 'PharmacyLicense'
+  | 'ShopLeaseContract'
+  | 'ShopLicense'
+
+/** Confirmed 2026-12-03 (product owner): decides the extra required documents. */
+export type EmployerBusinessTypeCode = 'Other' | 'Pharmacy' | 'Shop'
+export const EMPLOYER_BUSINESS_TYPES: EmployerBusinessTypeCode[] = ['Pharmacy', 'Shop', 'Other']
 
 export type DocumentReviewStatusCode = 'Pending' | 'Approved' | 'Rejected'
 
@@ -45,6 +55,13 @@ export type EmployerProfile = {
   companyPhone: string | null
   representativeName: string | null
   representativeRole: string | null
+  businessType: EmployerBusinessTypeCode
+  website: string | null
+  hiringContactName: string | null
+  hiringContactPhone: string | null
+  hiringContactEmail: string | null
+  /** Server-driven: the documents this employer must have for its business type. */
+  requiredDocumentTypes: EmployerDocumentTypeCode[]
   logoUrl: string | null
   officeApplication: EmployerOfficeStatus | null
   documents: EmployerDocument[]
@@ -64,11 +81,18 @@ export type UpdateEmployerProfilePayload = {
   companyPhone?: string
   representativeName?: string
   representativeRole?: string
+  businessType?: EmployerBusinessTypeCode
+  website?: string
+  hiringContactName?: string
+  hiringContactPhone?: string
+  hiringContactEmail?: string
 }
 
-/** The 3 required legal documents (WORKFLOWS_AND_STATE_MACHINES.md §3) — fixed, not server-driven. */
-export const REQUIRED_DOCUMENT_TYPES: EmployerDocumentTypeCode[] = [
-  'CommercialRegister',
-  'TaxCard',
-  'OwnerNationalId',
-]
+/** Mirrors backend EmployerRequiredDocuments.For — used only during registration, before a
+ * profile (and its server-driven requiredDocumentTypes) exists. */
+export function requiredDocumentTypesFor(businessType: EmployerBusinessTypeCode): EmployerDocumentTypeCode[] {
+  const base: EmployerDocumentTypeCode[] = ['CommercialRegister', 'TaxCard', 'OwnerNationalId']
+  if (businessType === 'Pharmacy') return [...base, 'PharmacyLicense']
+  if (businessType === 'Shop') return [...base, 'ShopLeaseContract', 'ShopLicense']
+  return base
+}

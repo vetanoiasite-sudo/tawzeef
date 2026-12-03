@@ -15,6 +15,8 @@ import { useCities } from '@/features/cities'
 import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { toJobRequirementsValue, type JobRequirementsValue } from '@/shared/lib/jobRequirements'
 import { JobRequirementsSection } from './JobRequirementsSection'
+import { JobTermsSection } from './JobTermsSection'
+import { toJobTermsValue } from '@/shared/lib/jobTerms'
 
 export function JobAdForm({
   ad,
@@ -49,15 +51,13 @@ export function JobAdForm({
       jobAdvertisementPackageId: ad?.package?.id ?? '',
       title: ad?.title ?? '',
       description: ad?.description ?? '',
-      workingHours: ad?.workingHours ?? '',
       address: ad?.address ?? '',
       governorate: ad?.governorate ?? '',
       city: ad?.city ?? '',
-      employmentType: ad?.employmentType ?? '',
       salaryMin: ad?.salaryMin ?? '',
-      salaryMax: ad?.salaryMax ?? '',
       vacancyCount: ad?.vacancyCount ?? 1,
       ...toJobRequirementsValue(ad),
+      terms: toJobTermsValue(ad?.terms),
     },
   })
   const officeId = watch('officeId')
@@ -127,10 +127,12 @@ export function JobAdForm({
     requiredDetailedCareerLevel: watch('requiredDetailedCareerLevel'),
     requiredComputerSkills: watch('requiredComputerSkills'),
     requiredEducationLevel: watch('requiredEducationLevel'),
-    requiredMinYearsOfExperience: watch('requiredMinYearsOfExperience'),
     requiredConscription: watch('requiredConscription'),
     requiredLanguages: watch('requiredLanguages'),
   }
+  const terms = watch('terms')
+  const salaryMinValue = watch('salaryMin')
+
   const handleRequirementsChange = useCallback(
     (next: JobRequirementsValue) => {
       for (const key of Object.keys(next) as (keyof JobRequirementsValue)[]) {
@@ -232,42 +234,11 @@ export function JobAdForm({
           ))}
         </Select>
 
-        <Select
-          id="employmentType"
-          label={t('employerJobAds:employmentTypeLabel')}
-          {...register('employmentType')}
-        >
-          <option value="">—</option>
-          <option value="FullTime">{t('employerJobAds:employmentType.FullTime')}</option>
-          <option value="PartTime">{t('employerJobAds:employmentType.PartTime')}</option>
-          <option value="Contract">{t('employerJobAds:employmentType.Contract')}</option>
-        </Select>
-
-        <TextInput
-          id="workingHours"
-          label={t('employerJobAds:workingHoursLabel')}
-          {...register('workingHours')}
-        />
-
         <TextInput
           id="address"
           label={t('employerJobAds:addressLabel')}
           className="sm:col-span-2"
           {...register('address')}
-        />
-
-        <TextInput
-          id="salaryMin"
-          type="number"
-          label={t('employerJobAds:salaryMinLabel')}
-          {...register('salaryMin')}
-        />
-
-        <TextInput
-          id="salaryMax"
-          type="number"
-          label={t('employerJobAds:salaryMaxLabel')}
-          {...register('salaryMax')}
         />
 
         <TextInput
@@ -285,6 +256,18 @@ export function JobAdForm({
           value={requirements}
           onChange={handleRequirementsChange}
           categoryError={errors.categoryId ? t(errors.categoryId.message ?? '') : undefined}
+        />
+
+        <JobTermsSection
+          className="sm:col-span-2"
+          idPrefix="jobAdTerms"
+          value={terms}
+          onChange={(next) => setValue('terms', next, { shouldDirty: true, shouldValidate: !!errors.terms })}
+          salaryMin={typeof salaryMinValue === 'number' || typeof salaryMinValue === 'string' ? String(salaryMinValue) : ''}
+          onSalaryMinChange={(next) => setValue('salaryMin', next, { shouldDirty: true })}
+          salaryMinError={errors.salaryMin ? t(errors.salaryMin.message ?? '') : undefined}
+          computerSkillsRequired={requirements.requiredComputerSkills}
+          error={errors.terms ? t(errors.terms.message ?? '') : undefined}
         />
       </div>
 

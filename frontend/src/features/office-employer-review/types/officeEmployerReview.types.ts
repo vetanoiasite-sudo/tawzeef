@@ -7,7 +7,17 @@ export type EmployerCooperationStatusCode = 'Active' | 'Stopped'
 
 export type DocumentReviewStatusCode = 'Pending' | 'Approved' | 'Rejected'
 
-export type EmployerDocumentTypeCode = 'CommercialRegister' | 'TaxCard' | 'OwnerNationalId'
+export type EmployerDocumentTypeCode =
+  | 'CommercialRegister'
+  | 'TaxCard'
+  | 'OwnerNationalId'
+  | 'PharmacyLicense'
+  | 'ShopLeaseContract'
+  | 'ShopLicense'
+
+/** 2026-12-03: decides the extra required documents. */
+export type EmployerBusinessTypeCode = 'Other' | 'Pharmacy' | 'Shop'
+export const EMPLOYER_BUSINESS_TYPES: EmployerBusinessTypeCode[] = ['Pharmacy', 'Shop', 'Other']
 
 export type OfficeEmployerListItem = {
   id: string
@@ -54,6 +64,13 @@ export type OfficeEmployerDetail = {
   companyPhone: string | null
   representativeName: string | null
   representativeRole: string | null
+  businessType: EmployerBusinessTypeCode
+  website: string | null
+  hiringContactName: string | null
+  hiringContactPhone: string | null
+  hiringContactEmail: string | null
+  /** Server-driven: the documents required for this employer's business type. */
+  requiredDocumentTypes: EmployerDocumentTypeCode[]
   validComplaintCount: number
   officeApplication: OfficeEmployerApplication
   documents: OfficeEmployerDocument[]
@@ -70,6 +87,11 @@ export type UpdateEmployerPayload = {
   companyPhone?: string
   representativeName?: string
   representativeRole?: string
+  businessType?: EmployerBusinessTypeCode
+  website?: string
+  hiringContactName?: string
+  hiringContactPhone?: string
+  hiringContactEmail?: string
 }
 
 export type ReviewQueueFilter = {

@@ -2,6 +2,7 @@
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
 import type { RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+import type { JobTermsResponse } from '@/shared/lib/jobTerms'
 import type { JobSeekerBackground } from '@/features/jobseeker-profile'
 
 export type JobAdvertisementStatusCode =
@@ -17,8 +18,6 @@ export type JobAdvertisementStatusCode =
   | 'Closed'
   | 'Expired'
   | 'Cancelled'
-
-export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
 
 /** Mirrors the job seeker's own profile enums; 'Unspecified' only appears on legacy ads (new ads
  * send null for "غير ملزم"). */
@@ -63,7 +62,7 @@ export type JobAdListItem = {
   requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
   requiredComputerSkills: boolean
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
+  requiredExperience: string | null
   requiredConscription: string | null
   submittedAt: string | null
   publishedAt: string | null
@@ -80,22 +79,21 @@ export type JobAdDetail = {
   id: string
   title: string
   description: string | null
-  workingHours: string | null
   address: string | null
   categoryId: string | null
   categoryName: string | null
   governorate: string | null
   city: string | null
-  employmentType: EmploymentTypeCode | null
+  /** The minimum salary (2026-12-03: no maximum anymore). */
   salaryMin: number | null
-  salaryMax: number | null
   vacancyCount: number
+  /** 2026-12-03 job terms. */
+  terms: JobTermsResponse
   requiredCareerLevel: RequiredCareerLevelCode | null
   requiredDetailedCareerLevel: RequiredDetailedCareerLevelCode | null
   requiredComputerSkills: boolean
   requiredJobTitle: string | null
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: string | null
   requiredLanguages: RequiredLanguageResponse[]
   status: JobAdvertisementStatusCode

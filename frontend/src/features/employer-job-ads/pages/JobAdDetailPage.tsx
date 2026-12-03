@@ -16,6 +16,7 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 
 function errorMessage(error: unknown): string | undefined {
@@ -120,6 +121,10 @@ export default function JobAdDetailPage() {
           <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
             <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
             <JobRequirementsDetails requirements={ad} categoryName={ad.categoryName} />
+          </section>
+
+          <section className="border-t border-surface-muted pt-5">
+            <JobTermsDetails terms={ad.terms} salaryMin={ad.salaryMin} />
           </section>
 
           {ad.status === 'Published' && !ad.payment && ad.officePaymentContactPhone && (

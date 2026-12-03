@@ -1,8 +1,7 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/PublicJobs/PublicJobDtos.cs. */
 
 import type { RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
-
-export type EmploymentTypeCode = 'FullTime' | 'PartTime' | 'Contract'
+import type { JobTermsResponse, WorkShiftCode } from '@/shared/lib/jobTerms'
 
 /** Mirrors the same enums on JobSeekerProfile — 'Unspecified' only appears on legacy ads. */
 export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'SeniorManagement' | 'Unspecified'
@@ -20,8 +19,14 @@ export type JobListItem = {
   officeName: string
   city: string | null
   category: string | null
-  employmentType: EmploymentTypeCode | null
-  requiredMinYearsOfExperience: number | null
+  /** 2026-12-03: what the card shows — minimum salary, shifts and benefit badges. */
+  salaryMin: number | null
+  requiredExperience: string | null
+  workShifts: string[]
+  socialInsurance: boolean
+  healthInsurance: boolean
+  transportProvided: boolean
+  accommodationProvided: boolean
   publishedAt: string | null
   expiresAt: string | null
 } & JobMatch
@@ -38,14 +43,13 @@ export type JobDetails = {
   id: string
   title: string
   description: string | null
-  workingHours: string | null
   address: string | null
   governorate: string | null
   city: string | null
   category: string | null
-  employmentType: EmploymentTypeCode | null
   salaryMin: number | null
-  salaryMax: number | null
+  /** 2026-12-03 job terms. */
+  terms: JobTermsResponse
   // No vacancyCount — never shown to a job seeker (employer/office only), per explicit product
   // decision; the backend DTO doesn't carry it at all.
   requiredCareerLevel: RequiredCareerLevelCode | null
@@ -53,7 +57,6 @@ export type JobDetails = {
   requiredComputerSkills: boolean
   requiredJobTitle: string | null
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: string | null
   requiredLanguages: RequiredLanguageResponse[]
   employerDisplayName: string
@@ -88,7 +91,8 @@ export type JobSearchFilter = {
   city?: string
   category?: string
   employerName?: string
-  employmentType?: EmploymentTypeCode
+  /** 2026-12-03: replaces the employment-type filter. */
+  workShift?: WorkShiftCode
   pageIndex: number
   pageSize: number
 }

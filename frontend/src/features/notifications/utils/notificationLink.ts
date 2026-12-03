@@ -48,6 +48,7 @@ export function getNotificationLink(
     case 'EmployerDocument.Rejected':
     case 'EmployerProfile.Approved':
     case 'EmployerProfile.Rejected':
+    case 'EmployerProfile.DocumentsRequired':
     case 'EmployerCooperation.Stopped':
     case 'EmployerCooperation.Resumed':
       return '/company-profile'

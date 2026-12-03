@@ -4,5 +4,9 @@ export {
   useSubmitEmployerProfileForReview,
   useUploadEmployerDocument,
 } from './api/employerProfile.queries'
-export { REQUIRED_DOCUMENT_TYPES } from './types/employerProfile.types'
-export type { EmployerDocument, EmployerDocumentTypeCode } from './types/employerProfile.types'
+export { requiredDocumentTypesFor, EMPLOYER_BUSINESS_TYPES } from './types/employerProfile.types'
+export type {
+  EmployerBusinessTypeCode,
+  EmployerDocument,
+  EmployerDocumentTypeCode,
+} from './types/employerProfile.types'

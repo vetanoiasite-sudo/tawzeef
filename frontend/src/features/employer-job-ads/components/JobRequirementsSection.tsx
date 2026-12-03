@@ -13,7 +13,6 @@ import {
   REQUIRABLE_LANGUAGE_CODES,
   REQUIRED_CAREER_LEVELS,
   REQUIRED_EDUCATION_LEVELS,
-  REQUIRED_YEARS_OF_EXPERIENCE_OPTIONS,
   type ConscriptionRequirementCode,
   type DetailedCareerLevelCode,
   type JobRequirementsValue,
@@ -195,20 +194,6 @@ export function JobRequirementsSection({
             </label>
           </div>
         </div>
-
-        <Select
-          id={`${idPrefix}-requiredMinYearsOfExperience`}
-          label={t('minYearsOfExperienceLabel')}
-          value={value.requiredMinYearsOfExperience?.toString() ?? ''}
-          onChange={(e) => patch({ requiredMinYearsOfExperience: e.target.value ? Number(e.target.value) : null })}
-        >
-          <option value="">{t('notRequired')}</option>
-          {REQUIRED_YEARS_OF_EXPERIENCE_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {t('yearsOfExperienceValue', { count: n })}
-            </option>
-          ))}
-        </Select>
 
         <Select
           id={`${idPrefix}-requiredConscription`}

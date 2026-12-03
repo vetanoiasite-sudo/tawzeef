@@ -6,7 +6,11 @@ import {
   employerProfileFormSchema,
   type EmployerProfileFormValues,
 } from '../schemas/employerProfile.schema'
-import type { EmployerProfile } from '../types/employerProfile.types'
+import {
+  EMPLOYER_BUSINESS_TYPES,
+  requiredDocumentTypesFor,
+  type EmployerProfile,
+} from '../types/employerProfile.types'
 import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
@@ -49,8 +53,18 @@ export function EmployerProfileCompletionForm({
       companyPhone: profile.companyPhone ?? '',
       representativeName: profile.representativeName ?? '',
       representativeRole: profile.representativeRole ?? '',
+      businessType: profile.businessType,
+      website: profile.website ?? '',
+      hiringContactName: profile.hiringContactName ?? '',
+      hiringContactPhone: profile.hiringContactPhone ?? '',
+      hiringContactEmail: profile.hiringContactEmail ?? '',
     },
   })
+  const businessType = watch('businessType')
+  // Changing the type to one that needs more documents sends the profile back to review.
+  const addsDocuments =
+    businessType !== profile.businessType &&
+    requiredDocumentTypesFor(businessType).some((d) => !profile.requiredDocumentTypes.includes(d))
 
   // The city picker cascades on the chosen governorate — confirmed 2026-12-02: previously "city"
   // was (confusingly) populated from the governorate list itself.
@@ -85,6 +99,25 @@ export function EmployerProfileCompletionForm({
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Select
+            id="businessType"
+            label={t('employerProfile:businessTypeLabel')}
+            error={errors.businessType ? t(errors.businessType.message ?? '') : undefined}
+            {...register('businessType')}
+          >
+            {EMPLOYER_BUSINESS_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`employerProfile:businessType.${type}`)}
+              </option>
+            ))}
+          </Select>
+          <p className="text-xs text-content-tertiary">{t('employerProfile:businessTypeHint')}</p>
+          {addsDocuments && (
+            <p className="text-xs font-medium text-warning">{t('employerProfile:businessTypeChangeNote')}</p>
+          )}
+        </div>
+
         <TextInput
           id="representativeName"
           type="text"
@@ -165,6 +198,48 @@ export function EmployerProfileCompletionForm({
             label={t('employerProfile:companyEmailLabel')}
             error={errors.companyEmail ? t(errors.companyEmail.message ?? '') : undefined}
             {...register('companyEmail')}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <TextInput
+            id="website"
+            type="text"
+            dir="ltr"
+            inputMode="url"
+            placeholder={t('employerProfile:websitePlaceholder')}
+            label={t('employerProfile:websiteLabel')}
+            error={errors.website ? t(errors.website.message ?? '') : undefined}
+            {...register('website')}
+          />
+        </div>
+
+        <h3 className="text-sm font-bold text-content-primary sm:col-span-2">
+          {t('employerProfile:hiringContactSection')}
+        </h3>
+        <TextInput
+          id="hiringContactName"
+          type="text"
+          label={t('employerProfile:hiringContactNameLabel')}
+          error={errors.hiringContactName ? t(errors.hiringContactName.message ?? '') : undefined}
+          {...register('hiringContactName')}
+        />
+        <TextInput
+          id="hiringContactPhone"
+          type="tel"
+          dir="ltr"
+          label={t('employerProfile:hiringContactPhoneLabel')}
+          error={errors.hiringContactPhone ? t(errors.hiringContactPhone.message ?? '') : undefined}
+          {...register('hiringContactPhone')}
+        />
+        <div className="sm:col-span-2">
+          <TextInput
+            id="hiringContactEmail"
+            type="email"
+            dir="ltr"
+            label={t('employerProfile:hiringContactEmailLabel')}
+            error={errors.hiringContactEmail ? t(errors.hiringContactEmail.message ?? '') : undefined}
+            {...register('hiringContactEmail')}
           />
         </div>
       </div>

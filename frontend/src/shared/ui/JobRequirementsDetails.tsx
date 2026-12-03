@@ -7,7 +7,6 @@ export type JobRequirementsDisplay = {
   requiredDetailedCareerLevel: string | null
   requiredComputerSkills: boolean
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: string | null
   requiredLanguages: RequiredLanguageResponse[]
 }
@@ -47,13 +46,6 @@ export function JobRequirementsDetails({
   rows.push({
     label: t('computerSkillsLabel'),
     value: r.requiredComputerSkills ? t('computerSkillsRequired') : notRequired,
-  })
-  rows.push({
-    label: t('minYearsOfExperienceLabel'),
-    value:
-      r.requiredMinYearsOfExperience != null
-        ? t('yearsOfExperienceValue', { count: r.requiredMinYearsOfExperience })
-        : notRequired,
   })
   rows.push({
     label: t('conscriptionLabel'),

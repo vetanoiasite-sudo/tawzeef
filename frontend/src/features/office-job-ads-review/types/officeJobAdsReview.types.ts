@@ -2,6 +2,7 @@
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
 import type { JobRequirementsRequest, RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
+import type { JobTermsRequest, JobTermsResponse } from '@/shared/lib/jobTerms'
 
 export type JobAdvertisementStatusCode =
   | 'Draft'
@@ -56,7 +57,7 @@ export type OfficeJobAdListItem = {
   requiredDetailedCareerLevel: string | null
   requiredComputerSkills: boolean
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
+  requiredExperience: string | null
   requiredConscription: string | null
   submittedAt: string | null
   publishedAt: string | null
@@ -69,7 +70,6 @@ export type OfficeJobAdDetail = {
   id: string
   title: string
   description: string | null
-  workingHours: string | null
   address: string | null
   /** Picked by the employer from the fixed list; the office confirms/changes it before approval. */
   categoryId: string | null
@@ -79,14 +79,13 @@ export type OfficeJobAdDetail = {
   requiredDetailedCareerLevel: string | null
   requiredComputerSkills: boolean
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: string | null
   requiredLanguages: RequiredLanguageResponse[]
   governorate: string | null
   city: string | null
-  employmentType: string | null
   salaryMin: number | null
-  salaryMax: number | null
+  /** 2026-12-03 job terms. */
+  terms: JobTermsResponse
   vacancyCount: number
   status: JobAdvertisementStatusCode
   submittedAt: string | null
@@ -110,13 +109,11 @@ export type OfficeJobAdDetail = {
 export type UpdateJobAdPayload = JobRequirementsRequest & {
   title: string
   description?: string
-  workingHours?: string
   address?: string
   governorate?: string
   city?: string
-  employmentType?: string
   salaryMin?: number
-  salaryMax?: number
+  terms: JobTermsRequest
   vacancyCount: number
 }
 

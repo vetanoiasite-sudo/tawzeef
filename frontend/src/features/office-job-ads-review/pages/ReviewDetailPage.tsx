@@ -24,6 +24,7 @@ import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
@@ -32,12 +33,7 @@ function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
 }
 
-function formatSalary(min: number | null, max: number | null): string | null {
-  if (min != null && max != null) return min === max ? `${min}` : `${min} – ${max}`
-  if (min != null) return `من ${min}`
-  if (max != null) return `حتى ${max}`
-  return null
-}
+
 
 export default function ReviewDetailPage() {
   const { t } = useTranslation('officeJobAdsReview')
@@ -148,7 +144,7 @@ export default function ReviewDetailPage() {
               package the employer picked — the package shows its saved (agreed) price. */}
           <div>
             <p className="text-text-muted">{t('salaryLabel')}</p>
-            <p className="text-text">{formatSalary(ad.salaryMin, ad.salaryMax) ?? t('salaryNotSpecified')}</p>
+            <p className="text-text">{ad.salaryMin != null ? `من ${ad.salaryMin}` : t('salaryNotSpecified')}</p>
           </div>
           <div>
             <p className="text-text-muted">{t('packageLabel')}</p>
@@ -178,6 +174,10 @@ export default function ReviewDetailPage() {
         <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
           <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
           <JobRequirementsDetails requirements={ad} categoryName={ad.categoryName} />
+        </section>
+
+        <section className="border-t border-surface-muted pt-5">
+          <JobTermsDetails terms={ad.terms} salaryMin={ad.salaryMin} />
         </section>
 
         {ad.payment && (

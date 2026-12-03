@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { JobCard } from '../components/JobCard'
 import { useJobSearch } from '../api/publicJobs.queries'
-import type { EmploymentTypeCode } from '../types/publicJobs.types'
+import { WORK_SHIFTS, type WorkShiftCode } from '@/shared/lib/jobTerms'
 import { useJobCategories } from '@/features/job-categories'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
@@ -19,10 +19,9 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 
 const PAGE_SIZE = 20
-const EMPLOYMENT_TYPES: EmploymentTypeCode[] = ['FullTime', 'PartTime', 'Contract']
 
 export default function JobListPage() {
-  const { t } = useTranslation('publicJobs')
+  const { t } = useTranslation(['publicJobs', 'jobRequirements'])
   // Pre-filled from the URL (e.g. a "browse by category/city" tile on the home page linking to
   // /jobs?category=... or /jobs?city=...) — read once on mount, same as every other filter here.
   const [searchParams] = useSearchParams()
@@ -31,7 +30,8 @@ export default function JobListPage() {
   const [city, setCity] = useState(searchParams.get('city') ?? '')
   const [category, setCategory] = useState(searchParams.get('category') ?? '')
   const [employerName, setEmployerName] = useState('')
-  const [employmentType, setEmploymentType] = useState<EmploymentTypeCode | ''>('')
+  // 2026-12-03: the shift filter replaces the removed employment type.
+  const [workShift, setWorkShift] = useState<WorkShiftCode | ''>('')
   const [pageIndex, setPageIndex] = useState(0)
 
   /* Debounced: the DB must not get a request per keystroke. The query only fires once the
@@ -51,7 +51,7 @@ export default function JobListPage() {
     city: city || undefined,
     category: category || undefined,
     employerName: debouncedEmployerName.trim() || undefined,
-    employmentType: employmentType || undefined,
+    workShift: workShift || undefined,
     pageIndex,
     pageSize: PAGE_SIZE,
   })
@@ -140,17 +140,17 @@ export default function JobListPage() {
             placeholder={t('employerFilterLabel')}
           />
           <Select
-            label={t('employmentTypeAll')}
-            value={employmentType}
+            label={t('workShiftAll')}
+            value={workShift}
             onChange={(e) => {
-              setEmploymentType(e.target.value as EmploymentTypeCode | '')
+              setWorkShift(e.target.value as WorkShiftCode | '')
               setPageIndex(0)
             }}
           >
-            <option value="">{t('employmentTypeAll')}</option>
-            {EMPLOYMENT_TYPES.map((et) => (
-              <option key={et} value={et}>
-                {t(`employmentType.${et}`)}
+            <option value="">{t('workShiftAll')}</option>
+            {WORK_SHIFTS.map((shift) => (
+              <option key={shift} value={shift}>
+                {t(`jobRequirements:terms.shift.${shift}`)}
               </option>
             ))}
           </Select>

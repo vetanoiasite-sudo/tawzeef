@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { OfficeEmployerDetail, UpdateEmployerPayload } from '../types/officeEmployerReview.types'
+import {
+  EMPLOYER_BUSINESS_TYPES,
+  type EmployerBusinessTypeCode,
+  type OfficeEmployerDetail,
+  type UpdateEmployerPayload,
+} from '../types/officeEmployerReview.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
@@ -35,6 +40,11 @@ export function OfficeEmployerEditForm({
   const [companyPhone, setCompanyPhone] = useState(employer.companyPhone ?? '')
   const [representativeName, setRepresentativeName] = useState(employer.representativeName ?? '')
   const [representativeRole, setRepresentativeRole] = useState(employer.representativeRole ?? '')
+  const [businessType, setBusinessType] = useState<EmployerBusinessTypeCode>(employer.businessType)
+  const [website, setWebsite] = useState(employer.website ?? '')
+  const [hiringContactName, setHiringContactName] = useState(employer.hiringContactName ?? '')
+  const [hiringContactPhone, setHiringContactPhone] = useState(employer.hiringContactPhone ?? '')
+  const [hiringContactEmail, setHiringContactEmail] = useState(employer.hiringContactEmail ?? '')
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -47,6 +57,11 @@ export function OfficeEmployerEditForm({
       companyPhone: companyPhone.trim() || undefined,
       representativeName: representativeName.trim() || undefined,
       representativeRole: representativeRole.trim() || undefined,
+      businessType,
+      website: website.trim() || undefined,
+      hiringContactName: hiringContactName.trim() || undefined,
+      hiringContactPhone: hiringContactPhone.trim() || undefined,
+      hiringContactEmail: hiringContactEmail.trim() || undefined,
     })
   }
 
@@ -56,6 +71,24 @@ export function OfficeEmployerEditForm({
         <p className="text-sm text-content-secondary">{t('editProfileHint')}</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Select
+              id="editBusinessType"
+              label={t('businessTypeLabel')}
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value as EmployerBusinessTypeCode)}
+            >
+              {EMPLOYER_BUSINESS_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(`businessType.${type}`)}
+                </option>
+              ))}
+            </Select>
+            {businessType !== employer.businessType && businessType !== 'Other' && (
+              <p className="text-xs font-medium text-warning">{t('businessTypeChangeNote')}</p>
+            )}
+          </div>
+
           <TextInput
             id="editRepresentativeName"
             label={t('representativeLabel')}
@@ -123,6 +156,39 @@ export function OfficeEmployerEditForm({
             label={t('addressLabel')}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
+          />
+
+          <TextInput
+            id="editWebsite"
+            dir="ltr"
+            label={t('websiteLabel')}
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+
+          <TextInput
+            id="editHiringContactName"
+            label={t('hiringContactNameLabel')}
+            value={hiringContactName}
+            onChange={(e) => setHiringContactName(e.target.value)}
+          />
+
+          <TextInput
+            id="editHiringContactPhone"
+            type="tel"
+            dir="ltr"
+            label={t('hiringContactPhoneLabel')}
+            value={hiringContactPhone}
+            onChange={(e) => setHiringContactPhone(e.target.value)}
+          />
+
+          <TextInput
+            id="editHiringContactEmail"
+            type="email"
+            dir="ltr"
+            label={t('hiringContactEmailLabel')}
+            value={hiringContactEmail}
+            onChange={(e) => setHiringContactEmail(e.target.value)}
           />
 
           <div className="sm:col-span-2">

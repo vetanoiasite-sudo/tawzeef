@@ -62,12 +62,6 @@ export type DetailedCareerLevelCode = (typeof DETAILED_CAREER_LEVELS)[number]
 // Matched by name: the backend exposes no stable id/enum for this category.
 export const ENGINEERING_CATEGORY_NAME = 'هندسة وإنتاج'
 
-export const MAX_REQUIRED_YEARS_OF_EXPERIENCE = 30
-export const REQUIRED_YEARS_OF_EXPERIENCE_OPTIONS = Array.from(
-  { length: MAX_REQUIRED_YEARS_OF_EXPERIENCE },
-  (_, i) => i + 1,
-)
-
 export type RequiredLanguage = {
   languageCode: RequirableLanguageCode
   minLevel: LanguageProficiencyLevelCode
@@ -89,7 +83,6 @@ export type JobRequirementsValue = {
   requiredDetailedCareerLevel: DetailedCareerLevelCode | null
   requiredComputerSkills: boolean
   requiredEducationLevel: RequiredEducationLevelCode | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: ConscriptionRequirementCode | null
   requiredLanguages: RequiredLanguage[]
 }
@@ -106,7 +99,6 @@ export function toJobRequirementsValue(ad?: {
   requiredDetailedCareerLevel: string | null
   requiredComputerSkills: boolean
   requiredEducationLevel: string | null
-  requiredMinYearsOfExperience: number | null
   requiredConscription: string | null
   requiredLanguages: RequiredLanguageResponse[]
 }): JobRequirementsValue {
@@ -121,7 +113,6 @@ export function toJobRequirementsValue(ad?: {
     requiredEducationLevel: isOneOf(REQUIRED_EDUCATION_LEVELS, ad?.requiredEducationLevel)
       ? ad.requiredEducationLevel
       : null,
-    requiredMinYearsOfExperience: ad?.requiredMinYearsOfExperience ?? null,
     requiredConscription: isOneOf(CONSCRIPTION_REQUIREMENTS, ad?.requiredConscription)
       ? ad.requiredConscription
       : null,
@@ -142,7 +133,6 @@ export function toJobRequirementsRequest(value: JobRequirementsValue) {
     requiredDetailedCareerLevel: value.requiredDetailedCareerLevel,
     requiredComputerSkills: value.requiredComputerSkills,
     requiredEducationLevel: value.requiredEducationLevel,
-    requiredMinYearsOfExperience: value.requiredMinYearsOfExperience,
     requiredConscription: value.requiredConscription,
     requiredLanguages: value.requiredLanguages,
   }

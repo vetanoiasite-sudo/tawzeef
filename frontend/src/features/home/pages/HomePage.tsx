@@ -11,6 +11,7 @@ import { useSessionStore } from '@/shared/auth/sessionStore'
 import { Button } from '@/shared/ui/Button'
 import { Reveal } from '@/shared/ui/Reveal'
 import { HomeAdCarousel } from '../components/HomeAdCarousel'
+import { JobTermsChips } from '@/shared/ui/JobTermsChips'
 
 export default function HomePage() {
   return (
@@ -290,7 +291,6 @@ function LatestJobs() {
 }
 
 function JobCard({ job }: { job: JobListItem }) {
-  const { t } = useTranslation('jobRequirements')
   return (
     <Link
       to={`/jobs/${job.id}`}
@@ -305,26 +305,10 @@ function JobCard({ job }: { job: JobListItem }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
         {job.city && <Chip>{job.city}</Chip>}
-        {job.employmentType && <Chip>{employmentTypeLabel(job.employmentType)}</Chip>}
-        {job.requiredMinYearsOfExperience != null && (
-          <Chip>{t('jobRequirements:yearsOfExperienceChip', { count: job.requiredMinYearsOfExperience })}</Chip>
-        )}
+        <JobTermsChips job={job} />
       </div>
     </Link>
   )
-}
-
-function employmentTypeLabel(t: JobListItem['employmentType']) {
-  switch (t) {
-    case 'FullTime':
-      return 'دوام كامل'
-    case 'PartTime':
-      return 'دوام جزئي'
-    case 'Contract':
-      return 'عقد'
-    default:
-      return ''
-  }
 }
 
 function Chip({ children }: { children: React.ReactNode }) {

@@ -58,6 +58,9 @@ export default function ReviewDetailPage() {
   const canResumeCooperation =
     employer.officeApplication.cooperationStatus === 'Stopped' && hasPermission('complaints.decide')
   const overComplaintThreshold = employer.validComplaintCount >= 3
+  const missingDocuments = employer.requiredDocumentTypes.filter(
+    (type) => !employer.documents.some((d) => d.documentType === type),
+  )
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -130,6 +133,38 @@ export default function ReviewDetailPage() {
             </div>
           )}
           <div>
+            <p className="text-text-muted">{t('businessTypeLabel')}</p>
+            <p className="text-text">{t(`businessType.${employer.businessType}`)}</p>
+          </div>
+          <div>
+            <p className="text-text-muted">{t('websiteLabel')}</p>
+            {employer.website ? (
+              <a
+                href={employer.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="break-all text-brand hover:underline"
+              >
+                {employer.website}
+              </a>
+            ) : (
+              <p className="text-text">—</p>
+            )}
+          </div>
+          <div>
+            <p className="text-text-muted">{t('hiringContactNameLabel')}</p>
+            <p className="text-text">{employer.hiringContactName ?? '—'}</p>
+          </div>
+          <div>
+            <p className="text-text-muted">{t('hiringContactPhoneLabel')}</p>
+            <p className="text-text" dir="ltr">{employer.hiringContactPhone ?? '—'}</p>
+          </div>
+          <div>
+            <p className="text-text-muted">{t('hiringContactEmailLabel')}</p>
+            <p className="text-text" dir="ltr">{employer.hiringContactEmail ?? '—'}</p>
+          </div>
+          <div>
             <p className="text-text-muted">{t('representativeLabel')}</p>
             <p className="text-text">{employer.representativeName ?? '—'}</p>
           </div>
@@ -162,6 +197,15 @@ export default function ReviewDetailPage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-text">{t('documentsSection')}</h2>
+        {/* 2026-12-03: the required set depends on the business type — say what's still missing,
+            otherwise the office can't tell why the profile never auto-approves. */}
+        {missingDocuments.length > 0 && (
+          <Card className="border-warning bg-warning/10">
+            <p className="text-sm font-medium text-text">
+              {t('missingDocumentsLabel')}: {missingDocuments.map((d) => t(`documentType.${d}`)).join('، ')}
+            </p>
+          </Card>
+        )}
         {employer.documents.map((document) => (
           <DocumentReviewRow
             key={document.id}

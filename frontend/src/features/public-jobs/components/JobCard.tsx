@@ -4,6 +4,7 @@ import { Card } from '@/shared/ui/Card'
 import { env } from '@/shared/config/env'
 import type { JobListItem } from '../types/publicJobs.types'
 import { MatchBadge } from './MatchBadge'
+import { JobTermsChips } from '@/shared/ui/JobTermsChips'
 
 /** UI_UX_GUIDELINES.md §4.2 anatomy — more breathing room than Wuzzuf's dense card, per the
  * "trust before volume" principle (§1.1). */
@@ -40,16 +41,7 @@ export function JobCard({ job }: { job: JobListItem }) {
               {job.category}
             </span>
           )}
-          {job.employmentType && (
-            <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
-              {t(`publicJobs:employmentType.${job.employmentType}`)}
-            </span>
-          )}
-          {job.requiredMinYearsOfExperience != null && (
-            <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
-              {t('jobRequirements:yearsOfExperienceChip', { count: job.requiredMinYearsOfExperience })}
-            </span>
-          )}
+          <JobTermsChips job={job} />
         </div>
         <p className="text-xs font-medium text-brand">
           {t('publicJobs:officeLabel', { defaultValue: 'مكتب التوظيف' })}: {job.officeName}

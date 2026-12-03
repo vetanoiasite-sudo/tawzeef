@@ -69,6 +69,12 @@ export type RegisterEmployerPayload = {
   password: string
   legalName: string
   displayName: string
+  /** 2026-12-03: decides the extra required documents. */
+  businessType: 'Other' | 'Pharmacy' | 'Shop'
+  website?: string
+  hiringContactName: string
+  hiringContactPhone: string
+  hiringContactEmail?: string
   /** At least one, or allOffices — confirmed 2026-11-24 (same as RegisterJobSeekerPayload). */
   officeIds: string[]
   allOffices: boolean

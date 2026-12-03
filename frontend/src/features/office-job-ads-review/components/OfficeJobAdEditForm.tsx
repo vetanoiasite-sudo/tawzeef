@@ -7,7 +7,8 @@ import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
-import { JobRequirementsSection } from '@/features/employer-job-ads'
+import { JobRequirementsSection, JobTermsSection } from '@/features/employer-job-ads'
+import { toJobTermsRequest, toJobTermsValue, validateJobTerms, type JobTermsValue } from '@/shared/lib/jobTerms'
 import {
   toJobRequirementsRequest,
   toJobRequirementsValue,
@@ -33,7 +34,6 @@ export function OfficeJobAdEditForm({
   const { data: governorates } = useGovernorates()
   const [title, setTitle] = useState(ad.title)
   const [description, setDescription] = useState(ad.description ?? '')
-  const [workingHours, setWorkingHours] = useState(ad.workingHours ?? '')
   const [address, setAddress] = useState(ad.address ?? '')
   const [requirements, setRequirements] = useState<JobRequirementsValue>(() => toJobRequirementsValue(ad))
   const [showCategoryError, setShowCategoryError] = useState(false)
@@ -41,9 +41,9 @@ export function OfficeJobAdEditForm({
   const [city, setCity] = useState(ad.city ?? '')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorate)?.id
   const { data: cities } = useCities(selectedGovernorateId)
-  const [employmentType, setEmploymentType] = useState(ad.employmentType ?? '')
   const [salaryMin, setSalaryMin] = useState(ad.salaryMin?.toString() ?? '')
-  const [salaryMax, setSalaryMax] = useState(ad.salaryMax?.toString() ?? '')
+  const [terms, setTerms] = useState<JobTermsValue>(() => toJobTermsValue(ad.terms))
+  const [termsError, setTermsError] = useState<string | undefined>()
   const [vacancyCount, setVacancyCount] = useState(ad.vacancyCount.toString())
 
   function handleSubmit(e: FormEvent) {
@@ -52,18 +52,22 @@ export function OfficeJobAdEditForm({
       setShowCategoryError(true)
       return
     }
+    const termsProblem = validateJobTerms(terms)
+    if (termsProblem) {
+      setTermsError(t(`jobRequirements:${termsProblem}`))
+      return
+    }
+    setTermsError(undefined)
     onSubmit({
       title: title.trim(),
       description: description.trim() || undefined,
-      workingHours: workingHours.trim() || undefined,
       address: address.trim() || undefined,
       governorate: governorate || undefined,
       city: city || undefined,
-      employmentType: employmentType || undefined,
       salaryMin: salaryMin ? Number(salaryMin) : undefined,
-      salaryMax: salaryMax ? Number(salaryMax) : undefined,
       vacancyCount: vacancyCount ? Number(vacancyCount) : 1,
       ...toJobRequirementsRequest(requirements),
+      terms: toJobTermsRequest(terms, requirements.requiredComputerSkills),
     })
   }
 
@@ -115,46 +119,11 @@ export function OfficeJobAdEditForm({
             ))}
           </Select>
 
-          <Select
-            id="editEmploymentType"
-            label={t('employmentTypeLabel')}
-            value={employmentType}
-            onChange={(e) => setEmploymentType(e.target.value)}
-          >
-            <option value="">—</option>
-            <option value="FullTime">{t('employmentType.FullTime')}</option>
-            <option value="PartTime">{t('employmentType.PartTime')}</option>
-            <option value="Contract">{t('employmentType.Contract')}</option>
-          </Select>
-
-          <TextInput
-            id="editWorkingHours"
-            label={t('workingHoursLabel')}
-            value={workingHours}
-            onChange={(e) => setWorkingHours(e.target.value)}
-          />
-
           <TextInput
             id="editAddress"
             label={t('addressLabel')}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-          />
-
-          <TextInput
-            id="editSalaryMin"
-            type="number"
-            label={t('salaryMinLabel')}
-            value={salaryMin}
-            onChange={(e) => setSalaryMin(e.target.value)}
-          />
-
-          <TextInput
-            id="editSalaryMax"
-            type="number"
-            label={t('salaryMaxLabel')}
-            value={salaryMax}
-            onChange={(e) => setSalaryMax(e.target.value)}
           />
 
           <TextInput
@@ -172,6 +141,16 @@ export function OfficeJobAdEditForm({
           value={requirements}
           onChange={setRequirements}
           categoryError={showCategoryError && !requirements.categoryId ? t('jobRequirements:categoryRequired') : undefined}
+        />
+
+        <JobTermsSection
+          idPrefix="officeEditTerms"
+          value={terms}
+          onChange={setTerms}
+          salaryMin={salaryMin}
+          onSalaryMinChange={setSalaryMin}
+          computerSkillsRequired={requirements.requiredComputerSkills}
+          error={termsError}
         />
 
         {error && <p className="text-sm text-danger">{error}</p>}

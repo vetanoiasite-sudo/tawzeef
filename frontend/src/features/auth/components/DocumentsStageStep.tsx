@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DocumentStageCard } from './DocumentStageCard'
 import { Button } from '@/shared/ui/Button'
@@ -11,12 +12,18 @@ import { Button } from '@/shared/ui/Button'
 export function DocumentsStageStep<T extends string>({
   items,
   hint,
+  header,
+  continueDisabled = false,
   onSelect,
   onContinue,
   onBack,
 }: {
   items: { type: T; label: string; file?: File }[]
   hint: string
+  /** Rendered above the document cards — e.g. the employer's business-type picker (2026-12-03),
+   *  which decides which cards are shown. */
+  header?: ReactNode
+  continueDisabled?: boolean
   onSelect: (type: T, file: File) => void
   onContinue: () => void
   onBack: () => void
@@ -25,6 +32,7 @@ export function DocumentsStageStep<T extends string>({
 
   return (
     <div className="flex flex-col gap-4">
+      {header}
       <p className="text-sm text-content-secondary">{hint}</p>
 
       {items.map((item) => (
@@ -41,7 +49,7 @@ export function DocumentsStageStep<T extends string>({
       ))}
 
       <div className="flex gap-2">
-        <Button type="button" variant="primary" onClick={onContinue}>
+        <Button type="button" variant="primary" disabled={continueDisabled} onClick={onContinue}>
           {t('continueAction')}
         </Button>
         <Button type="button" variant="secondary" onClick={onBack}>

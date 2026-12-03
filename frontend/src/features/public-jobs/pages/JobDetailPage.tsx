@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
+import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { MatchBadge } from '../components/MatchBadge'
 
 export default function JobDetailPage() {
@@ -76,11 +77,6 @@ export default function JobDetailPage() {
               {job.category}
             </span>
           )}
-          {job.employmentType && (
-            <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-text-muted">
-              {t(`employmentType.${job.employmentType}`)}
-            </span>
-          )}
         </div>
 
         <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
@@ -90,24 +86,10 @@ export default function JobDetailPage() {
               <p className="whitespace-pre-line text-text">{job.description}</p>
             </div>
           )}
-          {job.workingHours && (
-            <div>
-              <p className="text-text-muted">{t('workingHoursLabel')}</p>
-              <p className="text-text">{job.workingHours}</p>
-            </div>
-          )}
           {job.address && (
             <div className="col-span-1 sm:col-span-2">
               <p className="text-text-muted">{t('addressLabel')}</p>
               <p className="text-text">{job.address}</p>
-            </div>
-          )}
-          {(job.salaryMin || job.salaryMax) && (
-            <div>
-              <p className="text-text-muted">{t('salaryLabel')}</p>
-              <p className="text-text">
-                {job.salaryMin ?? '—'} - {job.salaryMax ?? '—'}
-              </p>
             </div>
           )}
         </section>
@@ -115,6 +97,10 @@ export default function JobDetailPage() {
         <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
           <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
           <JobRequirementsDetails requirements={job} />
+        </section>
+
+        <section className="border-t border-surface-muted pt-5">
+          <JobTermsDetails terms={job.terms} salaryMin={job.salaryMin} />
         </section>
 
         {job.contactNote && (

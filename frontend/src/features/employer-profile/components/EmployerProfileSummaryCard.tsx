@@ -17,6 +17,10 @@ export function EmployerProfileSummaryCard({
   const { t } = useTranslation('employerProfile')
 
   const infoRows: { label: string; value: string | null }[] = [
+    { label: t('businessTypeLabel'), value: t(`businessType.${profile.businessType}`) },
+    { label: t('hiringContactNameLabel'), value: profile.hiringContactName },
+    { label: t('hiringContactPhoneLabel'), value: profile.hiringContactPhone },
+    { label: t('hiringContactEmailDisplayLabel'), value: profile.hiringContactEmail },
     { label: t('representativeNameLabel'), value: profile.representativeName },
     { label: t('representativeRoleLabel'), value: profile.representativeRole },
     { label: t('companyEmailLabel'), value: profile.companyEmail },
@@ -71,7 +75,28 @@ export function EmployerProfileSummaryCard({
               </div>
             ),
         )}
+        {profile.website && (
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-content-tertiary">{t('websiteDisplayLabel')}</span>
+            <a
+              href={profile.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="text-start text-sm break-all text-brand hover:underline"
+            >
+              {profile.website}
+            </a>
+          </div>
+        )}
       </div>
+
+      {/* Employers registered before 2026-12-03 have no recruitment officer yet. */}
+      {(!profile.hiringContactName || !profile.hiringContactPhone) && (
+        <p className="rounded-200 bg-surface-muted p-3 text-sm text-content-secondary">
+          {t('hiringContactMissing')}
+        </p>
+      )}
     </Card>
   )
 }

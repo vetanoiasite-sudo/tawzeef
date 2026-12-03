@@ -4,11 +4,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import {
-  REQUIRED_DOCUMENT_TYPES,
+  EMPLOYER_BUSINESS_TYPES,
+  requiredDocumentTypesFor,
   useSubmitEmployerProfileForReview,
   useUploadEmployerDocument,
+  type EmployerBusinessTypeCode,
   type EmployerDocumentTypeCode,
 } from '@/features/employer-profile'
+import { Select } from '@/shared/ui/Select'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useRegisterEmployer,
@@ -42,6 +45,9 @@ export default function RegisterEmployerPage() {
   const [otpToken, setOtpToken] = useState('')
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [stagedDocuments, setStagedDocuments] = useState<Partial<Record<EmployerDocumentTypeCode, File>>>({})
+  // 2026-12-03: picked in the documents step — it decides which documents are required there.
+  const [businessType, setBusinessType] = useState<EmployerBusinessTypeCode | ''>('')
+  const requiredTypes = businessType ? requiredDocumentTypesFor(businessType) : []
   const [isFinishing, setIsFinishing] = useState(false)
 
   const requestEmailOtp = useRequestEmailOtp()
@@ -84,6 +90,11 @@ export default function RegisterEmployerPage() {
         password: values.password,
         legalName: values.legalName,
         displayName: values.displayName,
+        businessType: businessType || 'Other',
+        website: values.website || undefined,
+        hiringContactName: values.hiringContactName,
+        hiringContactPhone: values.hiringContactPhone,
+        hiringContactEmail: values.hiringContactEmail || undefined,
         officeIds: values.officeIds,
         allOffices: values.allOffices,
         acceptTerms,
@@ -95,10 +106,13 @@ export default function RegisterEmployerPage() {
 
           // Best-effort — a single failed upload here doesn't block account creation; the
           // employer can always retry from their company-profile page afterward.
+          // Only the documents the chosen business type needs — a file staged before switching
+          // type (e.g. a shop licence, then type changed to pharmacy) is not uploaded.
           for (const [documentType, file] of Object.entries(stagedDocuments) as [
             EmployerDocumentTypeCode,
             File,
           ][]) {
+            if (!requiredTypes.includes(documentType)) continue
             try {
               await uploadDocument.mutateAsync({ documentType, file })
             } catch {
@@ -106,7 +120,7 @@ export default function RegisterEmployerPage() {
             }
           }
 
-          const allPresent = REQUIRED_DOCUMENT_TYPES.every((type) => stagedDocuments[type])
+          const allPresent = requiredTypes.every((type) => stagedDocuments[type])
           if (allPresent) {
             submitForReview.mutate(undefined, {
               onSuccess: () => void navigate('/employer/dashboard', { replace: true }),
@@ -161,7 +175,26 @@ export default function RegisterEmployerPage() {
 
       {step === 'documents' && (
         <DocumentsStageStep
-          items={REQUIRED_DOCUMENT_TYPES.map((type) => ({
+          header={
+            <div className="flex flex-col gap-1.5">
+              <Select
+                id="businessType"
+                label={t('employerProfile:businessTypeLabel')}
+                value={businessType}
+                onChange={(e) => setBusinessType(e.target.value as EmployerBusinessTypeCode | '')}
+              >
+                <option value="">{t('employerProfile:businessTypePlaceholder')}</option>
+                {EMPLOYER_BUSINESS_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`employerProfile:businessType.${type}`)}
+                  </option>
+                ))}
+              </Select>
+              <p className="text-xs text-content-tertiary">{t('employerProfile:businessTypeHint')}</p>
+            </div>
+          }
+          continueDisabled={!businessType}
+          items={requiredTypes.map((type) => ({
             type,
             label: t(`employerProfile:documentType.${type}`),
             file: stagedDocuments[type],

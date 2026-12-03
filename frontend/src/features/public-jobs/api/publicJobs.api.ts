@@ -15,7 +15,7 @@ export const publicJobsApi = {
       city: filter.city,
       category: filter.category,
       employerName: filter.employerName,
-      employmentType: filter.employmentType,
+      workShift: filter.workShift,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

@@ -18,7 +18,7 @@ export function EmployerDetailsStep({
   submitError?: string
   onSubmit: (values: EmployerDetailsFormValues) => void
 }) {
-  const { t } = useTranslation(['auth', 'validation'])
+  const { t } = useTranslation(['auth', 'validation', 'employerProfile'])
   const {
     register,
     handleSubmit,
@@ -32,6 +32,10 @@ export function EmployerDetailsStep({
       mobileNumber: '',
       legalName: '',
       displayName: '',
+      website: '',
+      hiringContactName: '',
+      hiringContactPhone: '',
+      hiringContactEmail: '',
       password: '',
       confirmPassword: '',
       officeIds: [],
@@ -88,6 +92,47 @@ export function EmployerDetailsStep({
         error={errors.mobileNumber ? t(errors.mobileNumber.message ?? '') : undefined}
         {...register('mobileNumber')}
       />
+
+      <TextInput
+        id="website"
+        type="text"
+        dir="ltr"
+        inputMode="url"
+        placeholder={t('employerProfile:websitePlaceholder')}
+        label={t('employerProfile:websiteLabel')}
+        error={errors.website ? t(errors.website.message ?? '') : undefined}
+        {...register('website')}
+      />
+
+      <fieldset className="flex flex-col gap-4 rounded-200 border border-border-primary p-4">
+        <legend className="px-1 text-[14px] font-bold text-content-primary">
+          {t('employerProfile:hiringContactSection')}
+        </legend>
+        <TextInput
+          id="hiringContactName"
+          type="text"
+          label={t('employerProfile:hiringContactNameLabel')}
+          error={errors.hiringContactName ? t(errors.hiringContactName.message ?? '') : undefined}
+          {...register('hiringContactName')}
+        />
+        <TextInput
+          id="hiringContactPhone"
+          type="tel"
+          dir="ltr"
+          placeholder={t('auth:phonePlaceholder')}
+          label={t('employerProfile:hiringContactPhoneLabel')}
+          error={errors.hiringContactPhone ? t(errors.hiringContactPhone.message ?? '') : undefined}
+          {...register('hiringContactPhone')}
+        />
+        <TextInput
+          id="hiringContactEmail"
+          type="email"
+          dir="ltr"
+          label={t('employerProfile:hiringContactEmailLabel')}
+          error={errors.hiringContactEmail ? t(errors.hiringContactEmail.message ?? '') : undefined}
+          {...register('hiringContactEmail')}
+        />
+      </fieldset>
 
       <TextInput
         id="password"

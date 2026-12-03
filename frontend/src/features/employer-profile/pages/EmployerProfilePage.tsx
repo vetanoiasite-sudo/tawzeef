@@ -16,10 +16,7 @@ import {
   useUploadEmployerLogo,
 } from '../api/employerProfile.queries'
 import type { EmployerProfileFormValues } from '../schemas/employerProfile.schema'
-import {
-  REQUIRED_DOCUMENT_TYPES,
-  type EmployerDocumentTypeCode,
-} from '../types/employerProfile.types'
+import type { EmployerDocumentTypeCode } from '../types/employerProfile.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -61,6 +58,11 @@ export default function EmployerProfilePage() {
         companyPhone: values.companyPhone || undefined,
         representativeName: values.representativeName || undefined,
         representativeRole: values.representativeRole || undefined,
+        businessType: values.businessType,
+        website: values.website || undefined,
+        hiringContactName: values.hiringContactName,
+        hiringContactPhone: values.hiringContactPhone,
+        hiringContactEmail: values.hiringContactEmail || undefined,
       },
       {
         onSuccess: () => {
@@ -76,7 +78,9 @@ export default function EmployerProfilePage() {
   }
 
   const presentTypes = new Set(profile.documents.map((d) => d.documentType))
-  const allDocumentsPresent = REQUIRED_DOCUMENT_TYPES.every((type) => presentTypes.has(type))
+  // Server-driven per business type (2026-12-03) — never a fixed list here.
+  const requiredTypes = profile.requiredDocumentTypes
+  const allDocumentsPresent = requiredTypes.every((type) => presentTypes.has(type))
   const hasPendingOffice = (offices ?? []).some(
     (o) => o.verificationStatus === 'Draft' || o.verificationStatus === 'Rejected',
   )
@@ -122,7 +126,7 @@ export default function EmployerProfilePage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-text">{t('documentsSection')}</h2>
-        {REQUIRED_DOCUMENT_TYPES.map((type) => (
+        {requiredTypes.map((type) => (
           <EmployerDocumentUploadCard
             key={type}
             documentType={type}
