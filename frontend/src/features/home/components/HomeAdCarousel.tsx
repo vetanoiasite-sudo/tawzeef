@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useHomeBanners } from '../api/homeBanners.queries'
 import { useCommercialAdsByPlacement } from '@/features/commercial-ads'
 import { env } from '@/shared/config/env'
 
@@ -7,16 +6,12 @@ const AUTO_ADVANCE_MS = 5000
 
 type Slide = { id: string; imageUrl: string; clickThroughUrl?: string | null }
 
-/** The home page's single ad carousel — merges the office-authored free banners
- * (home/homeBanners.api.ts) with paid commercial ads (commercial-ads/, Homepage placement) into
- * one rotating slider instead of two separate blocks stacked under each other (confirmed
- * 2026-11-30, real bug report: two stacked blocks read as broken, not as "two kinds of ads" — a
- * visitor doesn't care which system a slide came from). Renders nothing if neither source has
- * anything. */
+/** The home page's ad carousel — paid commercial ads with the Homepage placement. Confirmed
+ * 2026-12-06 (product owner): the free office banners were removed; commercial ads replace them.
+ * Renders nothing when there are none. */
 export function HomeAdCarousel() {
-  const { data: banners } = useHomeBanners()
   const { data: ads } = useCommercialAdsByPlacement('Homepage')
-  const slides: Slide[] = useMemo(() => [...(banners ?? []), ...(ads ?? [])], [banners, ads])
+  const slides: Slide[] = useMemo(() => ads ?? [], [ads])
   const count = slides.length
 
   const [index, setIndex] = useState(0)
@@ -27,7 +22,7 @@ export function HomeAdCarousel() {
     return () => clearInterval(id)
   }, [count])
 
-  // A slide can disappear mid-visit (an ad expires, a banner gets paused) — keep index in range
+  // A slide can disappear mid-visit (an ad expires or gets paused) — keep index in range
   // instead of pointing past the end of a now-shorter list.
   useEffect(() => {
     if (index >= count && count > 0) setIndex(0)

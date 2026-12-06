@@ -47,7 +47,8 @@ export default function OfficeDashboardPage() {
     hasPermission('hiringfollowupreports.view')
   const canManageOfficeUsers = hasPermission('officeusers.view')
   const canViewAccounts = hasPermission('advertisementpayments.view')
-  const canManageBanners = hasPermission('banners.view')
+  const canManageJobAdPackages = hasPermission('jobadvertisementpackages.manage')
+  const canManageCommercialAdPackages = hasPermission('commercialadpackages.manage')
   const canViewOfficeSettings = hasPermission('offices.view')
 
   // Hooks can't be called conditionally, so every queue is always queried with pageSize: 1 (just
@@ -182,7 +183,8 @@ export default function OfficeDashboardPage() {
     canReviewSuggestions && { label: t('officeDashboard:quickNav.suggestions'), to: '/office/suggestions', icon: <BulbIcon /> },
     canManageOfficeUsers && { label: t('officeDashboard:quickNav.officeUsers'), to: '/office/users', icon: <UsersIcon /> },
     canViewAccounts && { label: t('officeDashboard:quickNav.accounts'), to: '/office/accounts', icon: <WalletIcon /> },
-    canManageBanners && { label: t('officeDashboard:quickNav.banners'), to: '/office/banners', icon: <ImageIcon /> },
+    canManageJobAdPackages && { label: t('officeDashboard:quickNav.jobAdPackages'), to: '/office/job-advertisement-packages', icon: <DocumentIcon /> },
+    canManageCommercialAdPackages && { label: t('officeDashboard:quickNav.commercialAdPackages'), to: '/office/commercial-ad-packages', icon: <ImageIcon /> },
     canViewOfficeSettings && { label: t('officeDashboard:quickNav.officeSettings'), to: '/office/profile', icon: <GearIcon /> },
   ].filter(Boolean) as { label: string; to: string; icon: ReactNode }[]
 

@@ -19,15 +19,3 @@ export function useUpdateCommercialAdPackage() {
       void queryClient.invalidateQueries({ queryKey: officeCommercialAdPackagesKeys.all }),
   })
 }
-
-export function useToggleCommercialAdPackageActive() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, activate }: { id: string; activate: boolean }) =>
-      activate
-        ? officeCommercialAdPackagesApi.activate(id)
-        : officeCommercialAdPackagesApi.deactivate(id),
-    onSuccess: () =>
-      void queryClient.invalidateQueries({ queryKey: officeCommercialAdPackagesKeys.all }),
-  })
-}

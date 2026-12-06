@@ -1,10 +1,8 @@
 export const officeJobAdPackagesAr = {
   pageTitle: 'باقات الإعلانات الوظيفية',
-  pageSubtitle: 'حدد سعر ومدة وعدد الـCVs المتاحة لكل باقة — هذه الباقات خاصة بمكتبك فقط.',
+  pageSubtitle: '3 باقات ثابتة لمكتبك — تقدر تعدّل السعر والمدة وعدد الـCVs المتاحة لكل باقة.',
   emptyList: 'لا توجد باقات بعد.',
-  nameLabel: 'اسم الباقة',
   priceLabel: 'السعر',
-  currencyLabel: 'العملة',
   cvViewLimitLabel: 'عدد الـCVs المتاحة',
   unlimitedCv: 'غير محدود',
   durationDaysLabel: 'مدة النشر (أيام)',
@@ -12,10 +10,4 @@ export const officeJobAdPackagesAr = {
   editAction: 'تعديل',
   saveChanges: 'حفظ التعديلات',
   cancel: 'إلغاء',
-  activateAction: 'تفعيل',
-  deactivateAction: 'إيقاف',
-  status: {
-    active: 'مفعّلة',
-    inactive: 'متوقفة',
-  },
 }

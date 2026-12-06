@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { JobAdPackageRow } from '../components/JobAdPackageRow'
-import { useOfficeJobAdPackages, useToggleJobAdPackageActive, useUpdateJobAdPackage } from '../api/officeJobAdPackages.queries'
+import { useOfficeJobAdPackages, useUpdateJobAdPackage } from '../api/officeJobAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -16,7 +16,6 @@ export default function JobAdPackagesManagementPage() {
   const { t } = useTranslation('officeJobAdPackages')
   const { data: packages, isLoading } = useOfficeJobAdPackages()
   const updatePackage = useUpdateJobAdPackage()
-  const toggleActive = useToggleJobAdPackageActive()
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
@@ -40,13 +39,11 @@ export default function JobAdPackagesManagementPage() {
               saveError={
                 updatePackage.variables?.id === pkg.id ? errorMessage(updatePackage.error) : undefined
               }
-              isTogglingActive={toggleActive.isPending && toggleActive.variables?.id === pkg.id}
               onStartEdit={() => setEditingId(pkg.id)}
               onCancelEdit={() => setEditingId(null)}
               onSave={(payload) =>
                 updatePackage.mutate({ id: pkg.id, payload }, { onSuccess: () => setEditingId(null) })
               }
-              onToggleActive={(activate) => toggleActive.mutate({ id: pkg.id, activate })}
             />
           ))}
         </div>

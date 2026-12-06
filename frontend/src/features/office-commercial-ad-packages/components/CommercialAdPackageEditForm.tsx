@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
-import { Select } from '@/shared/ui/Select'
-import { useSupportedCurrencies } from '@/features/platform-settings'
 import type {
   CommercialAdPackage,
   CommercialAdPackagePayload,
@@ -23,54 +21,30 @@ export function CommercialAdPackageEditForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation('officeCommercialAdPackages')
-  const { data: currencies } = useSupportedCurrencies()
-  const [name, setName] = useState(pkg.name)
   const [price, setPrice] = useState(String(pkg.price))
-  const [currency, setCurrency] = useState(pkg.currency)
   const [durationDays, setDurationDays] = useState(String(pkg.durationDays))
-
-  // No selection yet falls back to the first real currency — same pattern used everywhere else a
-  // currency dropdown appears in this app (JobAdPackageEditForm's own doc comment).
-  const effectiveCurrency = currency || currencies?.[0] || ''
 
   function handleSave() {
     onSave({
-      name: name.trim(),
-      level: pkg.level,
       price: Number(price),
-      currency: effectiveCurrency,
       durationDays: Number(durationDays),
     })
   }
 
-  const isValid =
-    name.trim().length > 0 && Number(price) > 0 && effectiveCurrency.length > 0 && Number(durationDays) > 0
+  const isValid = Number(price) > 0 && Number.isInteger(Number(durationDays)) && Number(durationDays) >= 1
 
   return (
     <div className="flex flex-col gap-3 border-t border-surface-muted pt-3">
-      <TextInput id={`name-${pkg.id}`} label={t('nameLabel')} value={name} onChange={(e) => setName(e.target.value)} />
       <div className="grid grid-cols-2 gap-3">
         <TextInput
           id={`price-${pkg.id}`}
-          label={t('priceLabel')}
+          label={`${t('priceLabel')} (${pkg.currency})`}
           type="number"
           min={0}
           step="0.01"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
         />
-        <Select
-          id={`currency-${pkg.id}`}
-          label={t('currencyLabel')}
-          value={effectiveCurrency}
-          onChange={(e) => setCurrency(e.target.value)}
-        >
-          {(currencies ?? []).map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </Select>
         <TextInput
           id={`durationDays-${pkg.id}`}
           label={t('durationDaysLabel')}

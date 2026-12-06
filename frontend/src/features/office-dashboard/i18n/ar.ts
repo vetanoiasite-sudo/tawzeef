@@ -27,8 +27,9 @@ export const officeDashboardAr = {
     complaints: 'شكاوى المكتب',
     suggestions: 'مراجعة الاقتراحات',
     officeUsers: 'مستخدمو المكتب',
-    accounts: 'الحسابات',
-    banners: 'بانرات الصفحة الرئيسية',
+    accounts: 'الحسابات المالية',
+    jobAdPackages: 'باقات الإعلانات الوظيفية',
+    commercialAdPackages: 'باقات الإعلانات التجارية',
     officeSettings: 'إعدادات المكتب',
   },
 }

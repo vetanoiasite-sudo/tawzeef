@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { CommercialAdPackageRow } from '../components/CommercialAdPackageRow'
 import {
   useOfficeCommercialAdPackages,
-  useToggleCommercialAdPackageActive,
   useUpdateCommercialAdPackage,
 } from '../api/officeCommercialAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
@@ -22,7 +21,6 @@ export default function CommercialAdPackagesManagementPage() {
   const toast = useToast()
   const { data: packages, isLoading } = useOfficeCommercialAdPackages()
   const updatePackage = useUpdateCommercialAdPackage()
-  const toggleActive = useToggleCommercialAdPackageActive()
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
@@ -46,7 +44,6 @@ export default function CommercialAdPackagesManagementPage() {
               saveError={
                 updatePackage.variables?.id === pkg.id ? errorMessage(updatePackage.error) : undefined
               }
-              isTogglingActive={toggleActive.isPending && toggleActive.variables?.id === pkg.id}
               onStartEdit={() => setEditingId(pkg.id)}
               onCancelEdit={() => setEditingId(null)}
               onSave={(payload) =>
@@ -60,7 +57,6 @@ export default function CommercialAdPackagesManagementPage() {
                   },
                 )
               }
-              onToggleActive={(activate) => toggleActive.mutate({ id: pkg.id, activate })}
             />
           ))}
         </div>

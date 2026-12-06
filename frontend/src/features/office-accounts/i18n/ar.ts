@@ -1,5 +1,5 @@
 export const officeAccountsAr = {
-  pageTitle: 'الحسابات',
+  pageTitle: 'الحسابات المالية',
   previousMonth: 'الشهر السابق',
   nextMonth: 'الشهر التالي',
   monthTotalLabel: 'إجمالي الشهر',

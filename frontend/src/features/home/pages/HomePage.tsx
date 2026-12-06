@@ -18,7 +18,7 @@ export default function HomePage() {
     <div className="flex flex-col">
       <HeroSearch />
       <LatestJobs />
-      {/* Free office banners + paid commercial ads, merged into one rotating slider — never two
+      {/* Paid commercial ads (Homepage placement) in one rotating slider — never two
        *  blocks stacked under each other (confirmed 2026-11-30). Renders nothing if both are empty. */}
       <HomeAdCarousel />
       <BrowseByCooperatingCompanies />

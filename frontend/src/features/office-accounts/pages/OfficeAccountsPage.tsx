@@ -21,7 +21,7 @@ const MONTH_NAMES_AR = [
 
 const now = new Date()
 
-/** الحسابات — the office's own ledger of confirmed advertisement payments, scoped server-side to
+/** الحسابات المالية — the office's own ledger of confirmed advertisement payments, scoped server-side to
  * the calling office (2026-11-25 product decision: no cross-office/super-admin rollup). */
 export default function OfficeAccountsPage() {
   const { t } = useTranslation('officeAccounts')

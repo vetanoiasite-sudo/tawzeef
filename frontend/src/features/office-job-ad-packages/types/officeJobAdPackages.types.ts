@@ -12,11 +12,9 @@ export type JobAdvertisementPackage = {
   isActive: boolean
 }
 
+/** Confirmed 2026-12-06: name, level and currency are fixed — the office edits these only. */
 export type JobAdvertisementPackagePayload = {
-  name: string
-  level: number
   price: number
-  currency: string
   cvViewLimit: number | null
   durationDays: number
 }

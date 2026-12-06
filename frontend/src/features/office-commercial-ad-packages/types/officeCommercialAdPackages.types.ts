@@ -15,10 +15,8 @@ export type CommercialAdPackage = {
   placements: CommercialAdPlacement[]
 }
 
+/** Confirmed 2026-12-06: name, level (placements) and currency are fixed — price and duration only. */
 export type CommercialAdPackagePayload = {
-  name: string
-  level: number
   price: number
-  currency: string
   durationDays: number
 }

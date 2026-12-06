@@ -18,12 +18,3 @@ export function useUpdateJobAdPackage() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: officeJobAdPackagesKeys.all }),
   })
 }
-
-export function useToggleJobAdPackageActive() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, activate }: { id: string; activate: boolean }) =>
-      activate ? officeJobAdPackagesApi.activate(id) : officeJobAdPackagesApi.deactivate(id),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: officeJobAdPackagesKeys.all }),
-  })
-}

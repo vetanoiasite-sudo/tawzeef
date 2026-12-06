@@ -72,7 +72,6 @@ function AppLayoutChrome() {
     'platformSettings',
     'jobSeekerCourses',
     'jobSeekerExperiences',
-    'officeBanners',
     'officeProfile',
     'officeAccounts',
     'officeEmployedJobSeekers',
@@ -80,6 +79,7 @@ function AppLayoutChrome() {
     'advertiserDashboard',
     'officeCommercialAdsReview',
     'officeCommercialAdPackages',
+    'officeJobAdPackages',
   ])
   const { isAuthenticated, hasPermission } = useAccess()
   const user = useSessionStore((s) => s.user)
@@ -174,7 +174,7 @@ function AppLayoutChrome() {
     const showAdminGroup =
       officeCan('officeusers.view') ||
       officeCan('offices.view') ||
-      officeCan('banners.view') ||
+      officeCan('jobadvertisementpackages.manage') ||
       officeCan('advertisementpayments.view') ||
       hasPermission('auditlogs.view') ||
       officeCan('commercialadpackages.manage') ||
@@ -322,9 +322,9 @@ function AppLayoutChrome() {
             {t('officeProfile:pageTitle')}
           </Link>
         )}
-        {officeCan('banners.view') && (
-          <Link to="/office/banners" className={linkClassName}>
-            {t('officeBanners:pageTitle')}
+        {officeCan('jobadvertisementpackages.manage') && (
+          <Link to="/office/job-advertisement-packages" className={linkClassName}>
+            {t('officeJobAdPackages:pageTitle')}
           </Link>
         )}
         {officeCan('commercialadpackages.manage') && (

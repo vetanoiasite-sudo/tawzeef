@@ -14,7 +14,6 @@ import { jobSeekerLanguagesRoutes } from '@/features/jobseeker-languages'
 import { jobSeekerProfileRoutes } from '@/features/jobseeker-profile'
 import { notificationsRoutes } from '@/features/notifications'
 import { officeAccountsRoutes } from '@/features/office-accounts'
-import { officeBannersRoutes } from '@/features/office-banners'
 import { officeComplaintsReviewRoutes } from '@/features/office-complaints-review'
 import { officeDashboardRoutes } from '@/features/office-dashboard'
 import { officeEmployedJobSeekersRoutes } from '@/features/office-employed-jobseekers'
@@ -70,7 +69,6 @@ export const routeRegistry: AppRouteDef[] = [
   ...notificationsRoutes,
   ...auditLogRoutes,
   ...platformSettingsRoutes,
-  ...officeBannersRoutes,
   ...officeProfileRoutes,
   ...cooperatingCompaniesRoutes,
   ...officeAccountsRoutes,
