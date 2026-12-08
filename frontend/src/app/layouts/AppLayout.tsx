@@ -14,6 +14,7 @@ import { roleLandingPath } from '@/shared/auth/roleLandingPath'
 import { useSessionStore, type SessionUser } from '@/shared/auth/sessionStore'
 import { useScrolled } from '@/shared/hooks/useScrolled'
 import { env } from '@/shared/config/env'
+import { PageHelpButton } from '@/shared/help/PageHelpButton'
 import { Button } from '@/shared/ui/Button'
 import { TawzeefLogo } from '@/shared/ui/TawzeefLogo'
 
@@ -421,6 +422,9 @@ function AppLayoutChrome() {
 
           <div className="flex flex-1 items-center justify-end gap-2">
             {sessionControls}
+
+            {/* شرح الصفحة (2026-12-08): only renders when this screen has help text for this user. */}
+            {isAuthenticated && <PageHelpButton onDark={overHero} />}
 
             {/* Notification bell (when signed in) stays visible next to the toggle, on every
              *  screen size — the welcome text / logout combo moved into the drawer footer. */}
