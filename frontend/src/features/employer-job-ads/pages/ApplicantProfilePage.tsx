@@ -92,27 +92,10 @@ export default function ApplicantProfilePage() {
           />
         </div>
 
-        {applicant.careerSummary && (
-          <section className="flex flex-col gap-1.5">
-            <h2 className="text-xs font-bold tracking-wide text-content-tertiary uppercase">
-              {t('careerSummaryLabel')}
-            </h2>
-            <p className="text-sm whitespace-pre-line text-content-primary">{applicant.careerSummary}</p>
-          </section>
-        )}
-
-        {applicant.skills && (
-          <section className="flex flex-col gap-1.5">
-            <h2 className="text-xs font-bold tracking-wide text-content-tertiary uppercase">
-              {t('skillsLabel')}
-            </h2>
-            <p className="text-sm whitespace-pre-line text-content-primary">{applicant.skills}</p>
-          </section>
-        )}
-
         <div className="border-t border-border-primary pt-4">
-          {/* jobTitle is already the heading above — not repeated here. */}
-          <JobSeekerBackgroundDetails profile={{ ...applicant, jobTitle: null }} />
+          {/* jobTitle is already the heading above — not repeated here. No personal data for the
+              company (2026-12-08): that stays with the office. */}
+          <JobSeekerBackgroundDetails profile={applicant} hideJobTitle />
         </div>
 
         <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border-primary pt-4 sm:grid-cols-2">

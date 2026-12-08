@@ -14,6 +14,7 @@ import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
 import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { GENDERS } from '@/shared/lib/jobRequirements'
+import { todayIso } from '@/shared/lib/jobSeekerRequiredFields'
 
 /**
  * Registration wizard's "البيانات الشخصية" step (خطوات التسجيل لطالب العمل.docx, confirmed
@@ -68,6 +69,8 @@ export function PersonalDataStep({
       allOffices: false,
       governorate: '',
       city: '',
+      address: '',
+      dateOfBirth: '',
       gender: '',
       socialStatus: '',
       conscriptionStatus: '',
@@ -161,6 +164,7 @@ export function PersonalDataStep({
         <Select
           id="governorate"
           label={t('jobSeekerProfile:governorateLabel')}
+          error={errors.governorate ? t(errors.governorate.message ?? '') : undefined}
           {...register('governorate')}
         >
           <option value="">—</option>
@@ -175,6 +179,7 @@ export function PersonalDataStep({
           id="city"
           label={t('jobSeekerProfile:cityLabel')}
           disabled={!selectedGovernorateId}
+          error={errors.city ? t(errors.city.message ?? '') : undefined}
           {...register('city')}
         >
           <option value="">—</option>
@@ -185,6 +190,16 @@ export function PersonalDataStep({
           ))}
         </Select>
       </div>
+
+      <TextInput
+        id="address"
+        type="text"
+        autoComplete="street-address"
+        label={t('jobSeekerProfile:addressLabel')}
+        placeholder={t('jobSeekerProfile:addressPlaceholder')}
+        error={errors.address ? t(errors.address.message ?? '') : undefined}
+        {...register('address')}
+      />
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[14px] font-bold text-content-primary">{t('jobRequirements:genderLabel')}</span>
@@ -207,9 +222,19 @@ export function PersonalDataStep({
         )}
       </div>
 
+      <TextInput
+        id="dateOfBirth"
+        type="date"
+        max={todayIso()}
+        label={t('jobSeekerProfile:dateOfBirthLabel')}
+        error={errors.dateOfBirth ? t(errors.dateOfBirth.message ?? '') : undefined}
+        {...register('dateOfBirth')}
+      />
+
       <Select
         id="socialStatus"
         label={t('jobSeekerProfile:socialStatusLabel')}
+        error={errors.socialStatus ? t(errors.socialStatus.message ?? '') : undefined}
         {...register('socialStatus')}
       >
         <option value="">—</option>
@@ -225,6 +250,7 @@ export function PersonalDataStep({
           <Select
             id="conscriptionStatus"
             label={t('jobSeekerProfile:conscriptionStatusLabel')}
+            error={errors.conscriptionStatus ? t(errors.conscriptionStatus.message ?? '') : undefined}
             {...register('conscriptionStatus')}
           >
             <option value="">—</option>
@@ -239,6 +265,7 @@ export function PersonalDataStep({
             <Select
               id="conscriptionServiceRating"
               label={t('jobSeekerProfile:conscriptionServiceRatingLabel')}
+              error={errors.conscriptionServiceRating ? t(errors.conscriptionServiceRating.message ?? '') : undefined}
               {...register('conscriptionServiceRating')}
             >
               <option value="">—</option>
@@ -255,6 +282,7 @@ export function PersonalDataStep({
               id="conscriptionExemptionReason"
               type="text"
               label={t('jobSeekerProfile:conscriptionExemptionReasonLabel')}
+              error={errors.conscriptionExemptionReason ? t(errors.conscriptionExemptionReason.message ?? '') : undefined}
               {...register('conscriptionExemptionReason')}
             />
           )}

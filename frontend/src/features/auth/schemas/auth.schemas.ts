@@ -1,5 +1,11 @@
 import { z } from 'zod'
 import { GENDERS } from '@/shared/lib/jobRequirements'
+import {
+  requireConscription,
+  requireDateOfBirth,
+  requireEducation,
+  requireJobData,
+} from '@/shared/lib/jobSeekerRequiredFields'
 
 // Loose international format — the backend is the source of truth for what counts as a valid
 // number (AuthDtos.cs: [Required, MaxLength(30)]); this only catches obvious typos early.
@@ -57,11 +63,16 @@ export const jobSeekerPersonalDataSchema = z
     // "files": []).
     officeIds: z.array(z.string()),
     allOffices: z.boolean(),
-    governorate: z.string().trim().max(100, 'validation:tooLong').optional(),
-    city: z.string().trim().max(100, 'validation:tooLong').optional(),
-    // Required; conscription (below) is only collected when this is 'Male'.
+    // 2026-12-08: everything below is required (shared/lib/jobSeekerRequiredFields.ts) —
+    // conscription only for men, its rating/reason only for the matching status.
+    governorate: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
+    city: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
+    address: z.string().trim().min(1, 'validation:required').max(300, 'validation:tooLong'),
+    dateOfBirth: z.string(),
     gender: z.union([z.literal(''), z.enum(GENDERS)]).refine((v) => v.length > 0, 'validation:required'),
-    socialStatus: z.union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])]),
+    socialStatus: z
+      .union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])])
+      .refine((v) => v.length > 0, 'validation:required'),
     conscriptionStatus: z.union([z.literal(''), z.enum(['Completed', 'Exempted', 'Deferred'])]),
     conscriptionServiceRating: z.union([z.literal(''), z.enum(['Acceptable', 'Good', 'VeryGood', 'Excellent'])]),
     conscriptionExemptionReason: z.string().trim().max(300, 'validation:tooLong').optional(),
@@ -74,6 +85,10 @@ export const jobSeekerPersonalDataSchema = z
     message: 'validation:required',
     path: ['officeIds'],
   })
+  .superRefine((v, ctx) => {
+    requireDateOfBirth(ctx, v.dateOfBirth)
+    requireConscription(ctx, v)
+  })
 export type JobSeekerPersonalDataFormValues = z.infer<typeof jobSeekerPersonalDataSchema>
 
 // "البيانات الوظيفية" — the doc's computer-skills/career-level/job-title items. Languages and
@@ -83,7 +98,13 @@ export const jobSeekerJobDataSchema = z.object({
   // UI-only (drives the category->title cascade and the detailedCareerLevel gating below) — never
   // sent to the backend, which only stores the resolved jobTitle string.
   jobTitleCategoryId: z.string().optional(),
+  // UI-only: set by JobDataStep when the chosen category is engineering, so the detailed level
+  // (only shown then) becomes required.
+  isEngineeringCategory: z.boolean().optional(),
   jobTitle: z.string().trim().min(1, 'validation:required').max(150, 'validation:tooLong'),
+  // 2026-12-08: optional — JobDataStep warns before finishing without them.
+  skills: z.string().trim().max(1000, 'validation:tooLong').optional(),
+  careerSummary: z.string().trim().max(2000, 'validation:tooLong').optional(),
   hasComputerSkills: z.boolean(),
   computerSkillsDetail: z.string().trim().max(500, 'validation:tooLong').optional(),
   careerLevel: z.union([z.literal(''), z.enum(['Student', 'Experienced', 'Manager', 'SeniorManagement', 'Unspecified'])]),
@@ -109,6 +130,9 @@ export const jobSeekerJobDataSchema = z.object({
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1950 && Number(v) <= 2100), 'validation:invalidNumber')
     .optional(),
+}).superRefine((v, ctx) => {
+  requireJobData(ctx, v)
+  requireEducation(ctx, v)
 })
 export type JobSeekerJobDataFormValues = z.infer<typeof jobSeekerJobDataSchema>
 

@@ -45,20 +45,24 @@ export function PageHelpButton({ onDark = false }: { onDark?: boolean }) {
 function PageHelpDialog({ help, onClose }: { help: PageHelpText; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
+  // Once per opening: lock the page scroll, focus the safe button, give focus back on close.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
+    return () => {
+      document.body.style.overflow = previousOverflow
+      opener?.focus()
+    }
+  }, [])
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
-      opener?.focus()
-    }
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
   return createPortal(

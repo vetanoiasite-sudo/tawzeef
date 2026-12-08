@@ -203,6 +203,8 @@ export default function RegisterJobSeekerPage() {
             email,
             governorate: personalData.governorate || undefined,
             city: personalData.city || undefined,
+            address: personalData.address || undefined,
+            dateOfBirth: personalData.dateOfBirth || undefined,
             gender: personalData.gender || undefined,
             socialStatus: personalData.socialStatus || undefined,
             ...(personalData.gender === 'Male' && {
@@ -211,6 +213,8 @@ export default function RegisterJobSeekerPage() {
               conscriptionExemptionReason: personalData.conscriptionExemptionReason || undefined,
             }),
             jobTitle: jobData.jobTitle || undefined,
+            skills: jobData.skills || undefined,
+            careerSummary: jobData.careerSummary || undefined,
             hasComputerSkills: jobData.hasComputerSkills,
             computerSkillsDetail: jobData.computerSkillsDetail || undefined,
             careerLevel: jobData.careerLevel || undefined,
@@ -225,10 +229,13 @@ export default function RegisterJobSeekerPage() {
             university: jobData.university || undefined,
             graduationYear: jobData.graduationYear ? Number(jobData.graduationYear) : undefined,
           }
+          // 2026-12-08: no longer silent — if the personal/job data didn't save, the job seeker
+          // must know, otherwise the profile would quietly reach the office incomplete (the
+          // backend refuses that now anyway, see submitForReview below).
           try {
             await updateProfile.mutateAsync(profilePayload)
-          } catch {
-            // intentionally swallowed — see comment above
+          } catch (error) {
+            toast.error(errorMessage(error) ?? t('auth:profileDataSaveFailed'))
           }
 
           // Confirmed 2026-12-02: the job-title category picked above IS the job seeker's desired
@@ -283,7 +290,10 @@ export default function RegisterJobSeekerPage() {
           if (allPresent) {
             submitForReview.mutate(undefined, {
               onSuccess: () => void navigate('/dashboard', { replace: true }),
-              onError: () => void navigate('/dashboard', { replace: true }),
+              onError: (error) => {
+                toast.error(errorMessage(error) ?? t('auth:profileDataSaveFailed'))
+                void navigate('/dashboard', { replace: true })
+              },
             })
           } else {
             void navigate('/dashboard', { replace: true })

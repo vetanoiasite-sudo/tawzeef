@@ -8,6 +8,9 @@ import {
 } from '../schemas/jobSeekerProfile.schema'
 import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
+import { MissingItemsDialog } from '@/shared/ui/MissingItemsDialog'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
+import { todayIso } from '@/shared/lib/jobSeekerRequiredFields'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { useGovernorates } from '@/features/governorates'
@@ -36,17 +39,22 @@ export function ProfileCompletionForm({
 }) {
   const { t } = useTranslation(['jobSeekerProfile', 'jobRequirements', 'validation'])
   const { data: governorates } = useGovernorates()
+  // Office data entry edits a worker through this same form — a worker may have no email.
+  const isOfficeEntered = useJobSeekerSubject().workerId !== null
   const {
     register,
     handleSubmit,
     setValue,
     getValues,
     reset,
+    trigger,
     watch,
     formState: { errors, isDirty },
   } = useForm<JobSeekerProfileFormValues>({
     resolver: zodResolver(jobSeekerProfileFormSchema),
     defaultValues: {
+      isOfficeEntered,
+      isEngineeringCategory: false,
       email: profile.email ?? '',
       address: profile.address ?? '',
       governorate: profile.governorate ?? '',
@@ -101,6 +109,31 @@ export function ProfileCompletionForm({
   const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
   const selectedJobTitleCategory = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
   const isEngineeringCategory = selectedJobTitleCategory?.name === ENGINEERING_CATEGORY_NAME
+  // The schema needs this to require the detailed level only when it's shown.
+  useEffect(() => {
+    setValue('isEngineeringCategory', isEngineeringCategory)
+  }, [isEngineeringCategory, setValue])
+
+  // 2026-12-08: an older profile (or a just-created worker) may miss required fields — mark them
+  // right away when the form opens, instead of only after pressing save.
+  useEffect(() => {
+    void trigger()
+  }, [trigger])
+
+  // Skills / summary left empty → warn before saving (both optional).
+  const [pendingSave, setPendingSave] = useState<{ values: JobSeekerProfileFormValues; missing: string[] } | null>(null)
+  function handleSave(values: JobSeekerProfileFormValues) {
+    const missing = [
+      !values.skills.trim() && t('jobSeekerProfile:optionalItem.skills'),
+      !values.careerSummary.trim() && t('jobSeekerProfile:optionalItem.careerSummary'),
+    ].filter((x): x is string => !!x)
+    if (missing.length > 0) setPendingSave({ values, missing })
+    else onSubmit(values)
+  }
+  const err = (key: keyof JobSeekerProfileFormValues) => {
+    const e = errors[key]
+    return e ? t(e.message ?? '') : undefined
+  }
 
   const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
   // Confirmed 2026-12-02: `watch('jobTitleCategoryId')` can still report '' on this effect's very
@@ -207,12 +240,16 @@ export function ProfileCompletionForm({
   }, [isSubmitting, submitError, reset, getValues])
 
   return (
-    <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
+    <form onSubmit={(e) => void handleSubmit(handleSave)(e)} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextInput
           id="email"
           type="email"
-          label={t('jobSeekerProfile:emailLabel')}
+          label={
+            isOfficeEntered
+              ? `${t('jobSeekerProfile:emailLabel')} ${t('jobSeekerProfile:optionalSuffix')}`
+              : t('jobSeekerProfile:emailLabel')
+          }
           error={errors.email ? t(errors.email.message ?? '') : undefined}
           {...register('email')}
         />
@@ -251,6 +288,7 @@ export function ProfileCompletionForm({
             id="address"
             type="text"
             label={t('jobSeekerProfile:addressLabel')}
+            placeholder={t('jobSeekerProfile:addressPlaceholder')}
             error={errors.address ? t(errors.address.message ?? '') : undefined}
             {...register('address')}
           />
@@ -259,7 +297,9 @@ export function ProfileCompletionForm({
         <TextInput
           id="dateOfBirth"
           type="date"
+          max={todayIso()}
           label={t('jobSeekerProfile:dateOfBirthLabel')}
+          error={err('dateOfBirth')}
           {...register('dateOfBirth')}
         />
 
@@ -300,6 +340,7 @@ export function ProfileCompletionForm({
             <Select
               id="jobTitleCategoryId"
               label={t('jobSeekerProfile:jobTitleCategoryLabel')}
+              error={err('jobTitleCategoryId')}
               {...register('jobTitleCategoryId')}
             >
               <option value="">—</option>
@@ -343,7 +384,8 @@ export function ProfileCompletionForm({
           <Select
             id="educationLevel"
             label={t('jobSeekerProfile:educationLevelLabel')}
-            {...register('educationLevel')}
+            error={err('educationLevel')}
+              {...register('educationLevel')}
           >
             <option value="">—</option>
             {(['Basic', 'Intermediate', 'PostIntermediate', 'Higher', 'Postgraduate'] as const).map((v) => (
@@ -357,6 +399,7 @@ export function ProfileCompletionForm({
             <Select
               id="basicEducationStage"
               label={t('jobSeekerProfile:basicEducationStageLabel')}
+              error={err('basicEducationStage')}
               {...register('basicEducationStage')}
             >
               <option value="">—</option>
@@ -372,6 +415,7 @@ export function ProfileCompletionForm({
             <Select
               id="intermediateEducationTrack"
               label={t('jobSeekerProfile:intermediateEducationTrackLabel')}
+              error={err('intermediateEducationTrack')}
               {...register('intermediateEducationTrack')}
             >
               <option value="">—</option>
@@ -388,7 +432,8 @@ export function ProfileCompletionForm({
               <Select
                 id="postIntermediateType"
                 label={t('jobSeekerProfile:postIntermediateTypeLabel')}
-                {...register('postIntermediateType')}
+                error={err('postIntermediateType')}
+              {...register('postIntermediateType')}
               >
                 <option value="">—</option>
                 {(['Diploma5Years', 'InstituteOrCollege2Years'] as const).map((v) => (
@@ -405,7 +450,8 @@ export function ProfileCompletionForm({
                     ? t('jobSeekerProfile:postIntermediateDetailInstituteLabel')
                     : t('jobSeekerProfile:postIntermediateDetailDiplomaLabel')
                 }
-                {...register('postIntermediateDetail')}
+                error={err('postIntermediateDetail')}
+              {...register('postIntermediateDetail')}
               />
             </>
           )}
@@ -416,19 +462,22 @@ export function ProfileCompletionForm({
                 id="facultyName"
                 type="text"
                 label={t('jobSeekerProfile:facultyNameLabel')}
-                {...register('facultyName')}
+                error={err('facultyName')}
+              {...register('facultyName')}
               />
               <TextInput
                 id="specialization"
                 type="text"
                 label={t('jobSeekerProfile:specializationLabel')}
-                {...register('specialization')}
+                error={err('specialization')}
+              {...register('specialization')}
               />
               <TextInput
                 id="university"
                 type="text"
                 label={t('jobSeekerProfile:universityLabel')}
-                {...register('university')}
+                error={err('university')}
+              {...register('university')}
               />
               <Select
                 id="graduationYear"
@@ -451,7 +500,8 @@ export function ProfileCompletionForm({
           <TextArea
             id="skills"
             rows={2}
-            label={t('jobSeekerProfile:skillsLabel')}
+            label={`${t('jobSeekerProfile:skillsLabel')} ${t('jobSeekerProfile:optionalSuffix')}`}
+            placeholder={t('jobSeekerProfile:skillsPlaceholder')}
             error={errors.skills ? t(errors.skills.message ?? '') : undefined}
             {...register('skills')}
           />
@@ -461,7 +511,8 @@ export function ProfileCompletionForm({
           <TextArea
             id="careerSummary"
             rows={3}
-            label={t('jobSeekerProfile:careerSummaryLabel')}
+            label={`${t('jobSeekerProfile:careerSummaryLabel')} ${t('jobSeekerProfile:optionalSuffix')}`}
+            placeholder={t('jobSeekerProfile:careerSummaryPlaceholder')}
             error={errors.careerSummary ? t(errors.careerSummary.message ?? '') : undefined}
             {...register('careerSummary')}
           />
@@ -478,7 +529,7 @@ export function ProfileCompletionForm({
                   className="size-4 accent-primary"
                   checked={gender === v}
                   onChange={() => {
-                    setValue('gender', v, { shouldDirty: true })
+                    setValue('gender', v, { shouldDirty: true, shouldValidate: true })
                     if (v === 'Female') {
                       setValue('conscriptionStatus', '')
                       setValue('conscriptionServiceRating', '')
@@ -490,6 +541,7 @@ export function ProfileCompletionForm({
               </label>
             ))}
           </div>
+          {errors.gender && <p className="text-[12px] font-medium text-danger">{t(errors.gender.message ?? '')}</p>}
         </div>
 
         <Select
@@ -656,6 +708,22 @@ export function ProfileCompletionForm({
       >
         {t('jobSeekerProfile:save')}
       </Button>
+
+      {pendingSave && (
+        <MissingItemsDialog
+          title={t('jobSeekerProfile:missingOptionalTitle')}
+          body={t('jobSeekerProfile:missingOptionalBody')}
+          items={pendingSave.missing}
+          confirmLabel={t('jobSeekerProfile:missingOptionalContinueSave')}
+          cancelLabel={t('jobSeekerProfile:missingOptionalGoBack')}
+          onConfirm={() => {
+            const { values } = pendingSave
+            setPendingSave(null)
+            onSubmit(values)
+          }}
+          onCancel={() => setPendingSave(null)}
+        />
+      )}
     </form>
   )
 }

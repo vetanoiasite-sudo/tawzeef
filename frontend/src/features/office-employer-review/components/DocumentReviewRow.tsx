@@ -40,7 +40,7 @@ export function DocumentReviewRow({
         />
       </div>
 
-      <p className="text-sm text-text-muted">{document.originalFileName}</p>
+      <p className="text-sm break-all text-text-muted">{document.originalFileName}</p>
       {document.rejectionReason && (
         <p className="text-sm text-danger">
           {t('rejectionReasonLabel')}: {document.rejectionReason}

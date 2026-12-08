@@ -147,4 +147,48 @@ export const jobSeekerProfileAr = {
   submitMissingDocs: 'ارفع كل المستندات المطلوبة أولًا',
   employedBadge: 'تم التوظيف',
   leftJobBadge: 'يدور على عمل مجددًا',
+
+  // 2026-12-08: required/optional fields at registration and in the profile form.
+  addressPlaceholder: 'مثال: 12 شارع الجمهورية، الدور التالت',
+  optionalSuffix: '(اختياري)',
+  skillsPlaceholder: 'مثال: خدمة عملاء، إكسيل، سواقة',
+  careerSummaryPlaceholder: 'اكتب سطرين عن نفسك وعن الشغل اللي بتدور عليه',
+  missingOptionalTitle: 'فاضل حاجات لسه مضفتهاش',
+  missingOptionalBody:
+    'الحاجات دي مش إلزامية، وتقدر تضيفها بعدين من ملفك. بس وجودها بيخلي ملفك أوضح وأقوى قدام المكتب وأصحاب الشغل:',
+  missingOptionalContinueRegister: 'أكمّل التسجيل',
+  missingOptionalContinueSave: 'أحفظ كده',
+  missingOptionalGoBack: 'أرجع أضيفهم',
+  optionalItem: {
+    skills: 'المهارات',
+    careerSummary: 'نبذة مختصرة',
+    languages: 'اللغات',
+    experiences: 'الخبرات العملية',
+    courses: 'الكورسات',
+  },
+
+  // 2026-12-08: the profile shown in sections (JobSeekerBackgroundDetails) — office, company, self.
+  sections: {
+    personal: 'البيانات الشخصية',
+    residence: 'السكن',
+    job: 'البيانات الوظيفية',
+    education: 'المؤهل الدراسي',
+    experiences: 'الخبرات العملية',
+    courses: 'الكورسات',
+    languages: 'اللغات',
+    skillsAndSummary: 'المهارات ونبذة عنه',
+  },
+  notAdded: 'مضافش',
+  noExperiencesAdded: 'مضافش خبرات',
+  noCoursesAdded: 'مضافش كورسات',
+  noLanguagesAdded: 'مضافش لغات',
+  ageYears: '{{count}} سنة',
+  responsibilitiesHeading: 'المهام والمسؤوليات',
+  whatLearnedHeading: 'اتعلم فيه إيه',
+  courseKindLabel: 'النوع',
+  courseInstitutionLabel: 'المكان',
+  courseDateLabel: 'التاريخ',
+  courseGradeLabel: 'التقدير',
+  languageColumn: 'اللغة',
+  untilNow: 'لحد دلوقتي',
 }

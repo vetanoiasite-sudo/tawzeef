@@ -137,68 +137,9 @@ export default function ReviewDetailPage() {
         )}
       </Card>
 
-      <Card className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-        <div>
-          <p className="text-text-muted">{t('emailLabel')}</p>
-          <p className="text-text">{profile.email ?? '—'}</p>
-        </div>
-        <div>
-          <p className="text-text-muted">{t('jobRequirements:genderLabel')}</p>
-          <p className="text-text">{profile.gender ? t(`jobRequirements:gender.${profile.gender}`) : '—'}</p>
-        </div>
-        {/* Governorate, date of birth, social status and military service are collected at
-            registration — the reviewer never saw them (added 2026-12-03). */}
-        <div>
-          <p className="text-text-muted">{t('jobSeekerProfile:dateOfBirthLabel')}</p>
-          <p className="text-text">{profile.dateOfBirth ?? '—'}</p>
-        </div>
-        <div>
-          <p className="text-text-muted">{t('jobSeekerProfile:socialStatusLabel')}</p>
-          <p className="text-text">
-            {profile.socialStatus ? t(`jobSeekerProfile:socialStatus.${profile.socialStatus}`) : '—'}
-          </p>
-        </div>
-        <div>
-          <p className="text-text-muted">{t('jobSeekerProfile:governorateLabel')}</p>
-          <p className="text-text">{profile.governorate ?? '—'}</p>
-        </div>
-        <div>
-          <p className="text-text-muted">{t('cityLabel')}</p>
-          <p className="text-text">{profile.city ?? '—'}</p>
-        </div>
-        <div className="sm:col-span-2">
-          <p className="text-text-muted">{t('addressLabel')}</p>
-          <p className="text-text">{profile.address ?? '—'}</p>
-        </div>
-        {profile.gender === 'Male' && (
-          <div className="sm:col-span-2">
-            <p className="text-text-muted">{t('jobSeekerProfile:conscriptionStatusLabel')}</p>
-            <p className="text-text">
-              {profile.conscriptionStatus
-                ? [
-                    t(`jobSeekerProfile:conscriptionStatus.${profile.conscriptionStatus}`),
-                    profile.conscriptionServiceRating
-                      ? t(`jobSeekerProfile:conscriptionServiceRating.${profile.conscriptionServiceRating}`)
-                      : null,
-                    profile.conscriptionExemptionReason,
-                  ]
-                    .filter(Boolean)
-                    .join(' — ')
-                : '—'}
-            </p>
-          </div>
-        )}
-        <div className="sm:col-span-2">
-          <JobSeekerBackgroundDetails profile={profile} />
-        </div>
-        <div className="sm:col-span-2">
-          <p className="text-text-muted">{t('skillsLabel')}</p>
-          <p className="text-text">{profile.skills ?? '—'}</p>
-        </div>
-        <div className="sm:col-span-2">
-          <p className="text-text-muted">{t('careerSummaryLabel')}</p>
-          <p className="text-text">{profile.careerSummary ?? '—'}</p>
-        </div>
+      {/* 2026-12-08: the whole profile in ordered, labeled sections (JobSeekerBackgroundDetails). */}
+      <Card>
+        <JobSeekerBackgroundDetails profile={profile} personal={profile} />
       </Card>
 
       <section className="flex flex-col gap-4">

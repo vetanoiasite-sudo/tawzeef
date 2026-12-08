@@ -1,14 +1,26 @@
 import { z } from 'zod'
 import { GENDERS } from '@/shared/lib/jobRequirements'
+import {
+  requireConscription,
+  requireDateOfBirth,
+  requireEducation,
+  requireJobData,
+} from '@/shared/lib/jobSeekerRequiredFields'
 
+// 2026-12-08: the same required fields as registration (shared/lib/jobSeekerRequiredFields.ts) —
+// an older profile missing any of them must complete them on its next save. Skills and the
+// summary stay optional (the form warns instead).
 export const jobSeekerProfileFormSchema = z.object({
+  // UI-only: a worker registered by office data entry may have no email of their own.
+  isOfficeEntered: z.boolean().optional(),
+  // UI-only: the detailed career level is required only for the engineering category.
+  isEngineeringCategory: z.boolean().optional(),
   email: z.union([z.literal(''), z.email('validation:emailFormat')]),
-  address: z.string().trim().max(300, 'validation:tooLong'),
-  governorate: z.string().trim().max(100, 'validation:tooLong'),
-  city: z.string().trim().max(100, 'validation:tooLong'),
+  address: z.string().trim().min(1, 'validation:required').max(300, 'validation:tooLong'),
+  governorate: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
+  city: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
   dateOfBirth: z.string(),
-  // Optional so a legacy profile without one can still save; conscription applies to males only.
-  gender: z.union([z.literal(''), z.enum(GENDERS)]),
+  gender: z.union([z.literal(''), z.enum(GENDERS)]).refine((v) => v.length > 0, 'validation:required'),
   education: z.string().trim().max(200, 'validation:tooLong'),
   yearsOfExperience: z
     .string()
@@ -19,7 +31,9 @@ export const jobSeekerProfileFormSchema = z.object({
   // sent to the backend, which only stores the resolved jobTitle string.
   jobTitleCategoryId: z.string().optional(),
   jobTitle: z.string().trim().min(1, 'validation:required').max(150, 'validation:tooLong'),
-  socialStatus: z.union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])]),
+  socialStatus: z
+    .union([z.literal(''), z.enum(['Single', 'Married', 'MarriedWithDependents'])])
+    .refine((v) => v.length > 0, 'validation:required'),
   conscriptionStatus: z.union([z.literal(''), z.enum(['Completed', 'Exempted', 'Deferred'])]),
   conscriptionServiceRating: z.union([
     z.literal(''),
@@ -62,5 +76,12 @@ export const jobSeekerProfileFormSchema = z.object({
   graduationYear: z
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1950 && Number(v) <= 2100), 'validation:invalidNumber'),
+}).superRefine((v, ctx) => {
+  if (!v.isOfficeEntered && !v.email.trim())
+    ctx.addIssue({ code: 'custom', message: 'validation:required', path: ['email'] })
+  requireDateOfBirth(ctx, v.dateOfBirth)
+  requireConscription(ctx, v)
+  requireJobData(ctx, v)
+  requireEducation(ctx, v)
 })
 export type JobSeekerProfileFormValues = z.infer<typeof jobSeekerProfileFormSchema>

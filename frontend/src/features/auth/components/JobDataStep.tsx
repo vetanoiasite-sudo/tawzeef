@@ -6,7 +6,8 @@ import {
   jobSeekerJobDataSchema,
   type JobSeekerJobDataFormValues,
 } from '../schemas/auth.schemas'
-import { TextInput } from '@/shared/ui/TextInput'
+import { TextArea, TextInput } from '@/shared/ui/TextInput'
+import { MissingItemsDialog } from '@/shared/ui/MissingItemsDialog'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -87,7 +88,10 @@ export function JobDataStep({
     resolver: zodResolver(jobSeekerJobDataSchema),
     defaultValues: {
       jobTitleCategoryId: '',
+      isEngineeringCategory: false,
       jobTitle: '',
+      skills: '',
+      careerSummary: '',
       hasComputerSkills: false,
       computerSkillsDetail: '',
       careerLevel: '',
@@ -114,6 +118,10 @@ export function JobDataStep({
   const { data: jobTitleOptions } = useJobTitleOptions(jobTitleCategoryId || undefined)
   const selectedCategory = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
   const isEngineeringCategory = selectedCategory?.name === ENGINEERING_CATEGORY_NAME
+  // The schema needs this to require the detailed level only when it's shown.
+  useEffect(() => {
+    setValue('isEngineeringCategory', isEngineeringCategory)
+  }, [isEngineeringCategory, setValue])
 
   const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
   // Confirmed 2026-12-02 (ProfileCompletionForm's own copy of this fix): `watch('jobTitleCategoryId')`
@@ -146,6 +154,25 @@ export function JobDataStep({
   const [showCourseForm, setShowCourseForm] = useState(false)
   const [showExperienceForm, setShowExperienceForm] = useState(false)
 
+  // 2026-12-08: the optional items still empty — the job seeker is warned before finishing, and
+  // can go back or finish anyway (and add them later from the profile).
+  const [pendingFinish, setPendingFinish] = useState<{ values: JobSeekerJobDataFormValues; missing: string[] } | null>(null)
+  function handleFinish(values: JobSeekerJobDataFormValues) {
+    const missing = [
+      !values.skills?.trim() && t('jobSeekerProfile:optionalItem.skills'),
+      !values.careerSummary?.trim() && t('jobSeekerProfile:optionalItem.careerSummary'),
+      stagedLanguages.length === 0 && t('jobSeekerProfile:optionalItem.languages'),
+      stagedExperiences.length === 0 && t('jobSeekerProfile:optionalItem.experiences'),
+      stagedCourses.length === 0 && t('jobSeekerProfile:optionalItem.courses'),
+    ].filter((x): x is string => !!x)
+    if (missing.length > 0) setPendingFinish({ values, missing })
+    else onSubmit(values)
+  }
+  const err = (key: keyof JobSeekerJobDataFormValues) => {
+    const e = errors[key]
+    return e ? t(e.message ?? '') : undefined
+  }
+
   return (
     // A plain <div>, not <form> — LanguageForm/CourseForm/ExperienceForm below each render their
     // own <form>, and nesting forms is invalid HTML (confirmed 2026-12-02: it broke out to a
@@ -161,6 +188,7 @@ export function JobDataStep({
         <Select
           id="jobTitleCategoryId"
           label={t('jobSeekerProfile:jobTitleCategoryLabel')}
+          error={err('jobTitleCategoryId')}
           {...register('jobTitleCategoryId')}
         >
           <option value="">—</option>
@@ -190,6 +218,7 @@ export function JobDataStep({
       <Select
         id="careerLevel"
         label={t('jobSeekerProfile:careerLevelLabel')}
+        error={err('careerLevel')}
         {...register('careerLevel')}
       >
         <option value="">—</option>
@@ -205,6 +234,7 @@ export function JobDataStep({
           id="detailedCareerLevel"
           label={t('jobSeekerProfile:detailedCareerLevelLabel')}
           helperText={t('jobSeekerProfile:detailedCareerLevelHint')}
+          error={err('detailedCareerLevel')}
           {...register('detailedCareerLevel')}
         >
           <option value="">—</option>
@@ -224,7 +254,8 @@ export function JobDataStep({
         <Select
           id="educationLevel"
           label={t('jobSeekerProfile:educationLevelLabel')}
-          {...register('educationLevel')}
+          error={err('educationLevel')}
+            {...register('educationLevel')}
         >
           <option value="">—</option>
           {(['Basic', 'Intermediate', 'PostIntermediate', 'Higher', 'Postgraduate'] as const).map((v) => (
@@ -238,6 +269,7 @@ export function JobDataStep({
           <Select
             id="basicEducationStage"
             label={t('jobSeekerProfile:basicEducationStageLabel')}
+            error={err('basicEducationStage')}
             {...register('basicEducationStage')}
           >
             <option value="">—</option>
@@ -253,6 +285,7 @@ export function JobDataStep({
           <Select
             id="intermediateEducationTrack"
             label={t('jobSeekerProfile:intermediateEducationTrackLabel')}
+            error={err('intermediateEducationTrack')}
             {...register('intermediateEducationTrack')}
           >
             <option value="">—</option>
@@ -269,7 +302,8 @@ export function JobDataStep({
             <Select
               id="postIntermediateType"
               label={t('jobSeekerProfile:postIntermediateTypeLabel')}
-              {...register('postIntermediateType')}
+              error={err('postIntermediateType')}
+            {...register('postIntermediateType')}
             >
               <option value="">—</option>
               {(['Diploma5Years', 'InstituteOrCollege2Years'] as const).map((v) => (
@@ -286,7 +320,8 @@ export function JobDataStep({
                   ? t('jobSeekerProfile:postIntermediateDetailInstituteLabel')
                   : t('jobSeekerProfile:postIntermediateDetailDiplomaLabel')
               }
-              {...register('postIntermediateDetail')}
+              error={err('postIntermediateDetail')}
+            {...register('postIntermediateDetail')}
             />
           </>
         )}
@@ -297,19 +332,22 @@ export function JobDataStep({
               id="facultyName"
               type="text"
               label={t('jobSeekerProfile:facultyNameLabel')}
-              {...register('facultyName')}
+              error={err('facultyName')}
+            {...register('facultyName')}
             />
             <TextInput
               id="specialization"
               type="text"
               label={t('jobSeekerProfile:specializationLabel')}
-              {...register('specialization')}
+              error={err('specialization')}
+            {...register('specialization')}
             />
             <TextInput
               id="university"
               type="text"
               label={t('jobSeekerProfile:universityLabel')}
-              {...register('university')}
+              error={err('university')}
+            {...register('university')}
             />
             <Select
               id="graduationYear"
@@ -365,6 +403,25 @@ export function JobDataStep({
             {...register('computerSkillsDetail')}
           />
         )}
+      </div>
+
+      <div className="flex flex-col gap-4 border-t border-border-primary pt-4">
+        <TextArea
+          id="skills"
+          rows={2}
+          label={`${t('jobSeekerProfile:skillsLabel')} ${t('jobSeekerProfile:optionalSuffix')}`}
+          placeholder={t('jobSeekerProfile:skillsPlaceholder')}
+          error={err('skills')}
+          {...register('skills')}
+        />
+        <TextArea
+          id="careerSummary"
+          rows={3}
+          label={`${t('jobSeekerProfile:careerSummaryLabel')} ${t('jobSeekerProfile:optionalSuffix')}`}
+          placeholder={t('jobSeekerProfile:careerSummaryPlaceholder')}
+          error={err('careerSummary')}
+          {...register('careerSummary')}
+        />
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border-primary pt-4">
@@ -459,7 +516,7 @@ export function JobDataStep({
           disabled={isSubmitting}
           loading={isSubmitting}
           loadingText="جارِ إنشاء الحساب..."
-          onClick={() => void handleSubmit(onSubmit)()}
+          onClick={() => void handleSubmit(handleFinish)()}
         >
           {t('auth:createAccount')}
         </Button>
@@ -467,6 +524,22 @@ export function JobDataStep({
           {t('auth:termsStepBack')}
         </Button>
       </div>
+
+      {pendingFinish && (
+        <MissingItemsDialog
+          title={t('jobSeekerProfile:missingOptionalTitle')}
+          body={t('jobSeekerProfile:missingOptionalBody')}
+          items={pendingFinish.missing}
+          confirmLabel={t('jobSeekerProfile:missingOptionalContinueRegister')}
+          cancelLabel={t('jobSeekerProfile:missingOptionalGoBack')}
+          onConfirm={() => {
+            const { values } = pendingFinish
+            setPendingFinish(null)
+            onSubmit(values)
+          }}
+          onCancel={() => setPendingFinish(null)}
+        />
+      )}
     </div>
   )
 }

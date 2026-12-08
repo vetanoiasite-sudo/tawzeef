@@ -5,7 +5,7 @@ import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
-import { formatEducationSummary } from '@/shared/lib/educationSummary'
+import { JobSeekerBackgroundDetails } from './JobSeekerBackgroundDetails'
 
 /** The read-only "CV-style" view every edit used to skip straight past (confirmed 2026-11-25
  * user report — there was no profile page, only the edit form). This is what opens by default;
@@ -46,42 +46,6 @@ export function ProfileSummaryCard({
     }
   }, [profile.hasPhoto, profile.photoVersion, subject])
 
-  const infoRows: { label: string; value: string | null }[] = [
-    { label: t('emailLabel'), value: profile.email },
-    { label: t('governorateLabel'), value: profile.governorate },
-    { label: t('cityLabel'), value: profile.city },
-    { label: t('addressLabel'), value: profile.address },
-    { label: t('dateOfBirthLabel'), value: profile.dateOfBirth },
-    {
-      label: t('jobRequirements:genderLabel'),
-      value: profile.gender ? t(`jobRequirements:gender.${profile.gender}`) : null,
-    },
-    {
-      label: t('yearsOfExperienceLabel'),
-      value: profile.yearsOfExperience != null ? String(profile.yearsOfExperience) : null,
-    },
-    { label: t('educationLabel'), value: formatEducationSummary(profile, t) },
-    {
-      label: t('socialStatusLabel'),
-      value: profile.socialStatus ? t(`socialStatus.${profile.socialStatus}`) : null,
-    },
-    {
-      label: t('careerLevelLabel'),
-      value: profile.careerLevel ? t(`careerLevel.${profile.careerLevel}`) : null,
-    },
-    {
-      label: t('detailedCareerLevelLabel'),
-      value: profile.detailedCareerLevel ? t(`detailedCareerLevel.${profile.detailedCareerLevel}`) : null,
-    },
-    {
-      label: t('conscriptionStatusLabel'),
-      value: profile.conscriptionStatus ? t(`conscriptionStatus.${profile.conscriptionStatus}`) : null,
-    },
-    {
-      label: t('hasComputerSkillsLabel'),
-      value: profile.hasComputerSkills ? profile.computerSkillsDetail || t('yesLabel') : null,
-    },
-  ]
 
   return (
     <Card className="flex flex-col gap-6">
@@ -106,34 +70,9 @@ export function ProfileSummaryCard({
         </Button>
       </div>
 
-      {profile.careerSummary && (
-        <section className="flex flex-col gap-1.5">
-          <h2 className="text-xs font-bold tracking-wide text-content-tertiary uppercase">
-            {t('careerSummaryLabel')}
-          </h2>
-          <p className="text-sm whitespace-pre-line text-content-primary">{profile.careerSummary}</p>
-        </section>
-      )}
-
-      {profile.skills && (
-        <section className="flex flex-col gap-1.5">
-          <h2 className="text-xs font-bold tracking-wide text-content-tertiary uppercase">
-            {t('skillsLabel')}
-          </h2>
-          <p className="text-sm whitespace-pre-line text-content-primary">{profile.skills}</p>
-        </section>
-      )}
-
-      <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border-primary pt-4 sm:grid-cols-2">
-        {infoRows.map(
-          (row) =>
-            row.value && (
-              <div key={row.label} className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-content-tertiary">{row.label}</span>
-                <span className="text-sm text-content-primary">{row.value}</span>
-              </div>
-            ),
-        )}
+      {/* 2026-12-08: same sectioned view the office sees (JobSeekerBackgroundDetails). */}
+      <div className="border-t border-border-primary pt-4">
+        <JobSeekerBackgroundDetails profile={profile} personal={profile} hideJobTitle />
       </div>
     </Card>
   )

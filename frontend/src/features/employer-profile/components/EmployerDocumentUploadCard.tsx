@@ -54,7 +54,7 @@ export function EmployerDocumentUploadCard({
         )}
       </div>
 
-      <p className="text-sm text-text-muted">
+      <p className="text-sm break-all text-text-muted">
         {document ? document.originalFileName : t('noFileUploaded')}
       </p>
       {document?.rejectionReason && (

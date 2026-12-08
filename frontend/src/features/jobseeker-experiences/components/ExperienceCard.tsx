@@ -2,18 +2,18 @@ import { useTranslation } from 'react-i18next'
 import type { JobSeekerExperience } from '../types/jobSeekerExperience.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
+import { formatDuration, formatMonthYear } from '@/shared/lib/arabicDates'
 
-/** "من 2021-01-01 إلى 2024-06-01" / "… إلى حتى الآن" — worded so the order reads correctly
- * in RTL without forcing dir="ltr" (which reversed it for Arabic readers). Shared with the
- * office/employer views of a job seeker. */
+/** Shared with the office/employer views of a job seeker. "يناير 2022 – ديسمبر 2026 (4 سنين و11 شهر)" — 2026-12-08: was the raw "من 2022-01-08 إلى
+ * 2026-12-01", hard to read and mirrored in RTL. */
 export function formatExperienceRange(
   experience: Pick<JobSeekerExperience, 'startDate' | 'endDate'>,
   t: (key: string) => string,
 ): string {
-  const from = `${t('jobSeekerExperiences:rangeFrom')} ${experience.startDate}`
-  return experience.endDate
-    ? `${from} ${t('jobSeekerExperiences:rangeTo')} ${experience.endDate}`
-    : `${from} ${t('jobSeekerExperiences:present')}`
+  const from = formatMonthYear(experience.startDate) ?? experience.startDate
+  const to = experience.endDate ? (formatMonthYear(experience.endDate) ?? experience.endDate) : t('jobSeekerExperiences:present')
+  const duration = formatDuration(experience.startDate, experience.endDate)
+  return duration ? `${from} – ${to} (${duration})` : `${from} – ${to}`
 }
 
 export function ExperienceCard({

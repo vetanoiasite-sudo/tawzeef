@@ -55,7 +55,7 @@ export function CourseCard({
 
       {course.whatLearned && <p className="text-sm text-text">{course.whatLearned}</p>}
 
-      <p className="text-sm text-text-muted">
+      <p className="text-sm break-all text-text-muted">
         {course.hasCertificate ? course.certificateFileName : t('noCertificateUploaded')}
       </p>
 
