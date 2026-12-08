@@ -32,6 +32,8 @@ const EMPLOYER_OWN_PERMISSIONS = [
   'employers.editown',
   'employers.uploaddocuments',
   'employers.submit',
+  'employers.viewoffices',
+  'employers.managestaff',
   'jobadvertisements.view',
   'jobadvertisements.create',
   'jobadvertisements.edit',
@@ -48,6 +50,18 @@ const EMPLOYER_OWN_PERMISSIONS = [
   'hiringfollowupreports.view',
   'applicantevaluationreports.create',
   'applicantevaluationreports.view',
+  'hiringfollowupreports.respondemployer',
+]
+
+// 2026-12-08: what only the company owner holds — a company staff member (role "Employer",
+// isEmployerOwner false) gets EMPLOYER_OWN_PERMISSIONS minus these. Mirrors PermissionChecker's
+// EmployerOwnerOnlyPermissions.
+const EMPLOYER_OWNER_ONLY_PERMISSIONS = [
+  'employers.viewown',
+  'employers.editown',
+  'employers.uploaddocuments',
+  'employers.submit',
+  'employers.managestaff',
 ]
 
 // Mirrors PermissionChecker's AdvertiserOwnPermissions.
@@ -81,7 +95,8 @@ export function useAccess() {
     if (user.isSuperAdmin) return true
     if (user.role === 'JobSeeker' && JOB_SEEKER_OWN_PERMISSIONS.includes(permissionCode))
       return true
-    if (user.role === 'Employer' && EMPLOYER_OWN_PERMISSIONS.includes(permissionCode)) return true
+    if (user.role === 'Employer' && EMPLOYER_OWN_PERMISSIONS.includes(permissionCode))
+      return user.isEmployerOwner !== false || !EMPLOYER_OWNER_ONLY_PERMISSIONS.includes(permissionCode)
     if (user.role === 'Advertiser' && ADVERTISER_OWN_PERMISSIONS.includes(permissionCode))
       return true
     if (

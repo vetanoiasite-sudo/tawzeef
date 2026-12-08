@@ -4,7 +4,7 @@ import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { roleLandingPath } from '@/shared/auth/roleLandingPath'
 import { toSessionUser } from '../api/auth.mapper'
-import { useAcceptStaffInvite } from '../api/auth.queries'
+import { useAcceptEmployerInvite, useAcceptStaffInvite } from '../api/auth.queries'
 import { AcceptInvitePasswordStep } from '../components/AcceptInvitePasswordStep'
 import { AuthHeader } from '../components/AuthHeader'
 import { AuthScaffold } from '../components/AuthScaffold'
@@ -20,14 +20,19 @@ function errorMessage(error: unknown): string | undefined {
 /// URL identifies which invite this is. Email + password only, no phone number anywhere in this
 /// flow — the invitee just sets their own password here. Nobody but the invitee ever sees or
 /// sets it (OfficeStaffInvite's doc comment).</summary>
-export default function AcceptStaffInvitePage() {
+export default function AcceptStaffInvitePage({ kind = 'office' }: { kind?: 'office' | 'employer' }) {
   const { t } = useTranslation('auth')
+  const title = kind === 'employer' ? t('acceptEmployerInviteTitle') : t('acceptInviteTitle')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const inviteToken = searchParams.get('token')
   const setSession = useSessionStore((s) => s.setSession)
 
-  const acceptInvite = useAcceptStaffInvite()
+  // Same page for an office invite and (2026-12-08) a company staff invite — only the endpoint
+  // and the title differ.
+  const acceptOffice = useAcceptStaffInvite()
+  const acceptEmployer = useAcceptEmployerInvite()
+  const acceptInvite = kind === 'employer' ? acceptEmployer : acceptOffice
 
   function handleAccept(values: AcceptInvitePasswordFormValues) {
     if (!inviteToken) return
@@ -45,7 +50,7 @@ export default function AcceptStaffInvitePage() {
   if (!inviteToken) {
     return (
       <AuthScaffold maxWidth={520}>
-        <AuthHeader title={t('acceptInviteTitle')} />
+        <AuthHeader title={title} />
         <EmptyState message={t('acceptInviteMissingToken')} />
       </AuthScaffold>
     )
@@ -53,7 +58,7 @@ export default function AcceptStaffInvitePage() {
 
   return (
     <AuthScaffold maxWidth={520}>
-      <AuthHeader title={t('acceptInviteTitle')} />
+      <AuthHeader title={title} />
 
       <AcceptInvitePasswordStep
         isSubmitting={acceptInvite.isPending}
@@ -62,4 +67,9 @@ export default function AcceptStaffInvitePage() {
       />
     </AuthScaffold>
   )
+}
+
+/** /accept-employer-invite — a company staff member's invite link (2026-12-08). */
+export function AcceptEmployerInvitePage() {
+  return <AcceptStaffInvitePage kind="employer" />
 }

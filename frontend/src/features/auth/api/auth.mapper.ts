@@ -9,5 +9,6 @@ export function toSessionUser(result: AuthResult): SessionUser {
     isSuperAdmin: result.role === 'SuperAdmin',
     role: result.role,
     permissions: result.permissionCodes,
+    isEmployerOwner: result.role === 'Employer' ? result.isEmployerOwner : undefined,
   }
 }

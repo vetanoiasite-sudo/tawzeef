@@ -104,6 +104,12 @@ export default function JobAdDetailPage() {
               </p>
               <p className="text-text">{ad.officeName ?? '—'}</p>
             </div>
+            {ad.createdByName && (
+              <div>
+                <p className="text-text-muted">نزّله</p>
+                <p className="text-text">{ad.createdByName}</p>
+              </div>
+            )}
             <div>
               <p className="text-text-muted">{t('governorateLabel')}</p>
               <p className="text-text">{ad.governorate ?? '—'}</p>

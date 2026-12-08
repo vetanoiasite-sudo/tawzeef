@@ -36,6 +36,9 @@ export const authApi = {
     httpClient.post<AuthResult>('/api/auth/register/advertiser', payload),
   acceptStaffInvite: (payload: AcceptStaffInvitePayload) =>
     httpClient.post<AuthResult>('/api/auth/accept-staff-invite', payload),
+  /** A company staff member joining from the employer's invite (2026-12-08). */
+  acceptEmployerInvite: (payload: AcceptStaffInvitePayload) =>
+    httpClient.post<AuthResult>('/api/auth/accept-employer-invite', payload),
   login: (payload: LoginPayload) => httpClient.post<AuthResult>('/api/auth/login', payload),
   resetPassword: (payload: ResetPasswordPayload) =>
     httpClient.post<null>('/api/auth/password/reset', payload),

@@ -45,6 +45,10 @@ export function useAcceptStaffInvite() {
   return useMutation({ mutationFn: authApi.acceptStaffInvite })
 }
 
+export function useAcceptEmployerInvite() {
+  return useMutation({ mutationFn: authApi.acceptEmployerInvite })
+}
+
 export function useLogin() {
   return useMutation({ mutationFn: authApi.login })
 }

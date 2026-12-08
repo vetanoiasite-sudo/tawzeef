@@ -21,6 +21,15 @@ export function useUpdateMyEmployerProfile() {
   })
 }
 
+/** The company's name + logo — what a company staff member may see (2026-12-08). */
+export function useMyEmployerCard() {
+  return useQuery({
+    queryKey: employerProfileKeys.myCard(),
+    queryFn: employerProfileApi.getMyCard,
+    staleTime: 5 * 60_000,
+  })
+}
+
 export function useMyEmployerOffices() {
   return useQuery({
     queryKey: employerProfileKeys.myOffices(),

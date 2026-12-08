@@ -13,6 +13,8 @@ export const employerProfileApi = {
   updateMyProfile: (payload: UpdateEmployerProfilePayload) =>
     httpClient.put<EmployerProfile>('/api/employers/me', payload),
   getMyOffices: () => httpClient.get<EmployerOfficeStatus[]>('/api/employers/me/offices'),
+  /** Company name + logo — owner and company staff (2026-12-08). */
+  getMyCard: () => httpClient.get<{ id: string; displayName: string; logoUrl: string | null; isOwner: boolean }>('/api/employers/me/card'),
   submitToOffices: (payload: SubmitEmployerOfficesPayload) =>
     httpClient.post<EmployerOfficeStatus[]>('/api/employers/me/offices', payload),
   uploadDocument: ({

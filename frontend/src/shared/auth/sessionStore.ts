@@ -12,6 +12,9 @@ export type SessionUser = {
   role: string
   /** Permission codes the UI gates on — "module.action", RBAC_PERMISSIONS.md §2. */
   permissions: string[]
+  /** 2026-12-08: false for a company staff member (role "Employer" too). Missing on sessions
+   * saved before this existed — those were all owners. */
+  isEmployerOwner?: boolean
 }
 
 type SessionState = {

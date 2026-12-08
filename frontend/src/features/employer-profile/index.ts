@@ -10,3 +10,4 @@ export type {
   EmployerDocument,
   EmployerDocumentTypeCode,
 } from './types/employerProfile.types'
+export { useMyEmployerCard } from './api/employerProfile.queries'

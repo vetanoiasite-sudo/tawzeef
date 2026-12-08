@@ -34,6 +34,11 @@ export const authRoutes: AppRouteDef[] = [
     access: { public: true },
   },
   {
+    path: '/accept-employer-invite',
+    Component: lazy(() => import('./pages/AcceptStaffInvitePage').then((m) => ({ default: m.AcceptEmployerInvitePage }))),
+    access: { public: true },
+  },
+  {
     path: '/terms',
     Component: lazy(() => import('./pages/TermsPage')),
     access: { public: true },

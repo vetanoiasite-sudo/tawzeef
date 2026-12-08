@@ -6,7 +6,8 @@ export const employerProfileRoutes: AppRouteDef[] = [
   {
     path: '/employer/dashboard',
     Component: lazy(() => import('./pages/EmployerDashboardPage')),
-    access: { permission: 'employers.viewown' },
+    // Owner and company staff (2026-12-08).
+    access: { permission: 'employers.viewoffices' },
     nav: { labelKey: 'employerProfile:dashboardNav' },
   },
   {

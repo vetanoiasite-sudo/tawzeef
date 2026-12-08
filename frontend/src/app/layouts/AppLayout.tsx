@@ -6,7 +6,7 @@ import { NewActivityPopup, NotificationBell } from '@/features/notifications'
 import { usePublicOffices } from '@/features/auth/api/auth.queries'
 import { useMyJobSeekerProfile } from '@/features/jobseeker-profile/api/jobSeekerProfile.queries'
 import { jobSeekerProfileApi } from '@/features/jobseeker-profile/api/jobSeekerProfile.api'
-import { useMyEmployerProfile } from '@/features/employer-profile/api/employerProfile.queries'
+import { useMyEmployerCard } from '@/features/employer-profile'
 import { useMyOfficeUserProfile, officeUserProfileApi } from '@/features/office-user-profile'
 import { OfficePermissionsSync } from '@/features/office-users'
 import { useAccess } from '@/shared/auth/useAccess'
@@ -34,6 +34,7 @@ const BARE_ROUTES = [
   '/register/employer',
   '/register/advertiser',
   '/accept-invite',
+  '/accept-employer-invite',
 ]
 
 // Routes whose top section is a dark hero image — the header starts transparent
@@ -82,6 +83,7 @@ function AppLayoutChrome() {
     'officeCommercialAdPackages',
     'officeJobAdPackages',
     'officeDataEntry',
+    'employerStaff',
   ])
   const { isAuthenticated, hasPermission } = useAccess()
   const user = useSessionStore((s) => s.user)
@@ -240,9 +242,14 @@ function AppLayoutChrome() {
             {t('jobSeekerApplications:pageTitle')}
           </Link>
         )}
-        {user?.role === 'Employer' && (
+        {user?.role === 'Employer' && hasPermission('employers.viewown') && (
           <Link to="/company-profile" className={linkClassName}>
             {t('employerProfile:pageTitle')}
+          </Link>
+        )}
+        {user?.role === 'Employer' && hasPermission('employers.managestaff') && (
+          <Link to="/employer/staff" className={linkClassName}>
+            {t('employerStaff:pageTitle')}
           </Link>
         )}
         {user?.role === 'Employer' && hasPermission('jobadvertisements.view') && (
@@ -615,7 +622,8 @@ function JobSeekerAvatar() {
 }
 
 function EmployerAvatar() {
-  const { data: profile } = useMyEmployerProfile()
+  // me/card, not the full profile: company staff (2026-12-08) can't read the profile.
+  const { data: profile } = useMyEmployerCard()
   return (
     <AvatarFrame>
       {profile?.logoUrl ? (

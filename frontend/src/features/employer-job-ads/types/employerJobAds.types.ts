@@ -105,6 +105,8 @@ export type JobAdDetail = {
   closedAt: string | null
   renewedFromAdvertisementId: string | null
   employerDisplayName: string | null
+  /** The company account (owner or staff) that created the ad — 2026-12-08. */
+  createdByName?: string | null
   officeId: string
   officeName: string | null
   payment: AdvertisementPayment | null

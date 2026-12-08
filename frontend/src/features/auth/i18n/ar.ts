@@ -52,6 +52,7 @@ export const authAr = {
   loginPasswordLabel: 'كلمة المرور',
   loginSubmit: 'تسجيل الدخول',
   acceptInviteTitle: 'تفعيل دعوة انضمام للمكتب',
+  acceptEmployerInviteTitle: 'تفعيل دعوة انضمام لحساب الشركة',
   acceptInvitePasswordHint: 'حدد كلمة مرور لحسابك — هتدخل بها وبنفس البريد الإلكتروني اللي وصلتك عليه الدعوة.',
   acceptInviteSubmit: 'تفعيل الحساب',
   acceptInviteMissingToken: 'رابط الدعوة غير صالح — افتح الرابط اللي وصلك على بريدك الإلكتروني.',

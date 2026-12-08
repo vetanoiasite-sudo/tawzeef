@@ -114,6 +114,8 @@ export type AuthResult = {
   fullName: string
   jobSeekerProfileId: string | null
   employerId: string | null
+  /** false for a company staff member (2026-12-08). */
+  isEmployerOwner: boolean
   advertiserId: string | null
   role: string
   officeId: string | null

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSessionStore } from '@/shared/auth/sessionStore'
+import { useAccess } from '@/shared/auth/useAccess'
 import { useMyEmployerOffices } from '../api/employerProfile.queries'
 import { useMyJobAds } from '@/features/employer-job-ads/api/employerJobAds.queries'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -18,6 +19,7 @@ export default function EmployerDashboardPage() {
   const user = useSessionStore((s) => s.user)
 
   const { data: offices, isLoading: officesLoading } = useMyEmployerOffices()
+  const { hasPermission } = useAccess()
   const { data: ads, isLoading: adsLoading } = useMyJobAds({ pageIndex: 0, pageSize: 5 })
   const { data: publishedAds } = useMyJobAds({ status: 'Published', pageIndex: 0, pageSize: 1 })
 
@@ -59,13 +61,16 @@ export default function EmployerDashboardPage() {
                     : t(`employerProfile:status.${best}`)
                 return <StatusTag domain="employerVerification" value={best ?? 'NotSubmitted'} label={label} />
               })()}
-              <Link to="/company-profile" className="self-start">
-                <Button variant="secondary" size="sm">
-                  {offices.every((o) => o.verificationStatus === 'NotSubmitted')
-                    ? t('employerProfile:completeProfileAction')
-                    : t('employerProfile:viewProfileAction')}
-                </Button>
-              </Link>
+              {/* The company profile is the owner's only (2026-12-08 — company staff don't see it). */}
+              {hasPermission('employers.viewown') && (
+                <Link to="/company-profile" className="self-start">
+                  <Button variant="secondary" size="sm">
+                    {offices.every((o) => o.verificationStatus === 'NotSubmitted')
+                      ? t('employerProfile:completeProfileAction')
+                      : t('employerProfile:viewProfileAction')}
+                  </Button>
+                </Link>
+              )}
             </>
           )}
         </Card>
