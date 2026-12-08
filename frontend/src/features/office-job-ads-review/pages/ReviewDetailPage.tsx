@@ -28,6 +28,7 @@ import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
+import { RefundDetails, RefundModal } from '@/features/ad-refunds'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -43,6 +44,7 @@ export default function ReviewDetailPage() {
   const [showReject, setShowReject] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
+  const [showRefund, setShowRefund] = useState(false)
 
   const { data: ad, isLoading, error: loadError } = useOfficeJobAdDetail(adId)
   const approve = useApproveJobAd(adId)
@@ -74,6 +76,7 @@ export default function ReviewDetailPage() {
     !!ad.publishedAt && !ad.payment && hasPermission('advertisementpayments.record')
   const canPause = ad.status === 'Published' && hasPermission('jobadvertisements.pause')
   const canResume = ad.status === 'Paused' && hasPermission('jobadvertisements.pause')
+  const canRefund = !!ad.payment && !ad.payment.refund && hasPermission('jobadvertisements.refund')
 
   if (showEdit) {
     return (
@@ -214,6 +217,7 @@ export default function ReviewDetailPage() {
           </section>
         )}
         {receipt.preview && <FilePreviewModal preview={receipt.preview} onClose={receipt.close} />}
+        {ad.payment?.refund && <RefundDetails refund={ad.payment.refund} />}
 
         {canAssignCategory && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">
@@ -307,10 +311,27 @@ export default function ReviewDetailPage() {
               {t('resumeAction')}
             </Button>
           )}
-          <Link to={`/office/job-advertisements/${ad.id}/applicants`}>
-            <Button variant="secondary">{t('applicantsAction')}</Button>
-          </Link>
+          {hasPermission('jobapplications.view') && (
+            <Link to={`/office/job-advertisements/${ad.id}/applicants`}>
+              <Button variant="secondary">{t('applicantsAction')}</Button>
+            </Link>
+          )}
+          {canRefund && (
+            <Button variant="danger" onClick={() => setShowRefund(true)}>
+              {t('refundAction')}
+            </Button>
+          )}
         </div>
+        {showRefund && ad.payment && (
+          <RefundModal
+            kind="Job"
+            adId={ad.id}
+            adTitle={ad.title}
+            paidAmount={ad.payment.amount}
+            currency={ad.payment.currency}
+            onClose={() => setShowRefund(false)}
+          />
+        )}
         {(errorMessage(pause.error) ?? errorMessage(resume.error)) && (
           <p className="text-sm text-danger">{errorMessage(pause.error) ?? errorMessage(resume.error)}</p>
         )}

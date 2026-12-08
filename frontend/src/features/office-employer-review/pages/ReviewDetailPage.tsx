@@ -51,12 +51,12 @@ export default function ReviewDetailPage() {
 
   const canEdit = hasPermission('employers.review')
   const canDecideProfile = employer.officeApplication.verificationStatus === 'UnderReview'
-  // API_DOCUMENTATION.md §3.5: stop/resume-cooperation is gated by complaints.decide, not
-  // employers.suspend — OfficeAdmin only (RBAC_PERMISSIONS.md footnote 5).
+  // 2026-12-08: stop/resume cooperation moved to employers.suspend/reinstate — the companies
+  // reviewer role holds them (OfficeRoleTemplates.EmployersReviewer).
   const canStopCooperation =
-    employer.officeApplication.cooperationStatus === 'Active' && hasPermission('complaints.decide')
+    employer.officeApplication.cooperationStatus === 'Active' && hasPermission('employers.suspend')
   const canResumeCooperation =
-    employer.officeApplication.cooperationStatus === 'Stopped' && hasPermission('complaints.decide')
+    employer.officeApplication.cooperationStatus === 'Stopped' && hasPermission('employers.reinstate')
   const overComplaintThreshold = employer.validComplaintCount >= 3
   const missingDocuments = employer.requiredDocumentTypes.filter(
     (type) => !employer.documents.some((d) => d.documentType === type),

@@ -1,5 +1,6 @@
 export const jobSeekerProfileAr = {
   pageTitle: 'ملفي الشخصي',
+  workerSectionTitle: 'البيانات والمستندات',
   dashboardNav: 'لوحة التحكم',
   dashboardGreeting: 'أهلًا بك، {{name}}',
   profileStatusCard: 'حالة ملفك الشخصي',

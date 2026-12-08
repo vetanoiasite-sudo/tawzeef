@@ -9,6 +9,24 @@ export function useOfficeUsers() {
   })
 }
 
+/** Role templates + grantable permissions with Arabic labels — fixed in the backend, so cached. */
+export function useOfficePermissionCatalogue() {
+  return useQuery({
+    queryKey: officeUserKeys.catalogue(),
+    queryFn: officeUserApi.catalogue,
+    staleTime: 10 * 60_000,
+  })
+}
+
+/** "صلاحياتي" — also what keeps the session's permission codes current (OfficePermissionsSync). */
+export function useMyOfficePermissions(enabled = true) {
+  return useQuery({
+    queryKey: officeUserKeys.myPermissions(),
+    queryFn: officeUserApi.myPermissions,
+    enabled,
+  })
+}
+
 export function useInviteOfficeUser() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -21,7 +39,10 @@ export function useUpdateOfficeUserPermissions() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: officeUserApi.updatePermissions,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeUserKeys.list() }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: officeUserKeys.list() })
+      void queryClient.invalidateQueries({ queryKey: officeUserKeys.myPermissions() })
+    },
   })
 }
 

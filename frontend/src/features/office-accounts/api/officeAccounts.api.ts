@@ -6,11 +6,11 @@ export const officeAccountsApi = {
     httpClient.getPaged<AccountsPaymentListItem[]>('/api/office/accounts/payments', {
       year: filter.year,
       month: filter.month,
+      day: filter.day,
       employerName: filter.employerName,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),
-  getSummary: (year?: number, month?: number) =>
-    httpClient.get<AccountsMonthSummary>('/api/office/accounts/summary', { query: { year, month } }),
-  getReceipt: (id: string) => httpClient.getBlob(`/api/office/accounts/payments/${id}/receipt`),
+  getSummary: (year?: number, month?: number, day?: number) =>
+    httpClient.get<AccountsMonthSummary>('/api/office/accounts/summary', { query: { year, month, day } }),
 }

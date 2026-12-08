@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useReviewQueue } from '../api/officeJobAdsReview.queries'
-import type { JobAdvertisementStatusCode } from '../types/officeJobAdsReview.types'
+import { RefundModal } from '@/features/ad-refunds'
+import { useAccess } from '@/shared/auth/useAccess'
+import type { JobAdvertisementStatusCode, OfficeJobAdListItem } from '../types/officeJobAdsReview.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -30,6 +32,9 @@ export default function ReviewQueuePage() {
   const { t } = useTranslation('officeJobAdsReview')
   const [status, setStatus] = useState<JobAdvertisementStatusCode | undefined>(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  const [refunding, setRefunding] = useState<OfficeJobAdListItem | null>(null)
+  const { hasPermission } = useAccess()
+  const canRefund = hasPermission('jobadvertisements.refund')
 
   const { data, isLoading } = useReviewQueue({ status, pageIndex, pageSize: PAGE_SIZE })
 
@@ -70,6 +75,14 @@ export default function ReviewQueuePage() {
                   value={row.status}
                   label={t(`status.${row.status}`)}
                 />
+                {row.isRefunded && (
+                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">{t('refundedBadge')}</span>
+                )}
+                {canRefund && row.isPaid && !row.isRefunded && row.paidAmount != null && (
+                  <Button variant="danger" size="sm" onClick={() => setRefunding(row)}>
+                    {t('refundAction')}
+                  </Button>
+                )}
                 <Link to={`/office/job-advertisements/${row.id}`}>
                   <Button variant="ghost">{t('viewAction')}</Button>
                 </Link>
@@ -77,6 +90,17 @@ export default function ReviewQueuePage() {
             </Card>
           ))}
         </div>
+      )}
+
+      {refunding && (
+        <RefundModal
+          kind="Job"
+          adId={refunding.id}
+          adTitle={refunding.title}
+          paidAmount={refunding.paidAmount ?? 0}
+          currency={refunding.paidCurrency ?? 'EGP'}
+          onClose={() => setRefunding(null)}
+        />
       )}
 
       {data && (

@@ -9,4 +9,10 @@ export const officeUsersRoutes: AppRouteDef[] = [
     access: { permission: 'officeusers.view' },
     nav: { labelKey: 'officeUsers:pageTitle' },
   },
+  {
+    // Every active office member (officeuserprofile.view is universal for them).
+    path: '/office/my-permissions',
+    Component: lazy(() => import('./pages/MyPermissionsPage')),
+    access: { permission: 'officeuserprofile.view' },
+  },
 ]

@@ -6,7 +6,7 @@ export const officeJobAdPackagesRoutes: AppRouteDef[] = [
   {
     path: '/office/job-advertisement-packages',
     Component: lazy(() => import('./pages/JobAdPackagesManagementPage')),
-    access: { permission: 'jobadvertisementpackages.manage' },
+    access: { permission: 'jobadvertisementpackages.view' },
     nav: { labelKey: 'officeJobAdPackages:pageTitle' },
   },
 ]

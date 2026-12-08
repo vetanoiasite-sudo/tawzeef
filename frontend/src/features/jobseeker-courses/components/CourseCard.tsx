@@ -2,6 +2,7 @@ import { useRef, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JobSeekerCourse } from '../types/jobSeekerCourse.types'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
@@ -22,6 +23,7 @@ export function CourseCard({
   onDelete: () => void
 }) {
   const { t } = useTranslation('jobSeekerCourses')
+  const subject = useJobSeekerSubject()
   const inputRef = useRef<HTMLInputElement>(null)
   const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
 
@@ -77,7 +79,7 @@ export function CourseCard({
           <Button
             variant="secondary"
             disabled={isLoadingPreview}
-            onClick={() => void openPreview(`/api/jobseekers/me/courses/${course.id}/certificate`)}
+            onClick={() => void openPreview(`${subject.base}/courses/${course.id}/certificate`)}
           >
             {t('viewCertificate')}
           </Button>

@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { useAccess } from '@/shared/auth/useAccess'
+import { useSessionStore } from '@/shared/auth/sessionStore'
 import { useToast } from '@/shared/ui/useToast'
 import { InviteOfficeUserForm } from '../components/InviteOfficeUserForm'
 import { OfficeUserRow } from '../components/OfficeUserRow'
 import {
   useDeactivateOfficeUser,
   useInviteOfficeUser,
+  useOfficePermissionCatalogue,
   useOfficeUsers,
   useUpdateOfficeUserPermissions,
 } from '../api/officeUser.queries'
@@ -20,22 +23,30 @@ function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
 }
 
+/** صلاحيات موظفين المكتب (2026-12-08): every staff member with their roles and permissions.
+ * Open to anyone with officeusers.view (أبونا sees it read-only); مدير الخدمة and مسئول
+ * الصلاحيات can invite and change — each row says whether the caller may manage that member. */
 export default function OfficeUsersPage() {
   const { t } = useTranslation('officeUsers')
   const toast = useToast()
+  const { hasPermission } = useAccess()
+  const callerIsAdmin = useSessionStore((s) => s.user?.role === 'OfficeAdmin' || s.user?.isSuperAdmin === true)
+  const canInvite = hasPermission('officeusers.invite')
   const [showInvite, setShowInvite] = useState(false)
 
   const { data: users, isLoading } = useOfficeUsers()
+  const { data: catalogue } = useOfficePermissionCatalogue()
   const inviteUser = useInviteOfficeUser()
   const updatePermissions = useUpdateOfficeUserPermissions()
   const deactivateUser = useDeactivateOfficeUser()
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
       <BackToHomeLink />
       <PageHeader
         title={t('pageTitle')}
         action={
+          canInvite &&
           !showInvite && (
             <Button variant="primary" onClick={() => setShowInvite(true)}>
               {t('inviteNew')}
@@ -46,6 +57,8 @@ export default function OfficeUsersPage() {
 
       {showInvite && (
         <InviteOfficeUserForm
+          catalogue={catalogue}
+          callerIsAdmin={callerIsAdmin}
           isSubmitting={inviteUser.isPending}
           error={errorMessage(inviteUser.error)}
           onSubmit={(payload) =>
@@ -60,7 +73,6 @@ export default function OfficeUsersPage() {
         />
       )}
 
-      {/* e.g. "can't revoke yourself" / "last admin" — used to fail silently (2026-12-03). */}
       {deactivateUser.error && <p className="text-sm text-danger">{errorMessage(deactivateUser.error)}</p>}
 
       {isLoading && <LoadingState />}
@@ -73,20 +85,16 @@ export default function OfficeUsersPage() {
             <OfficeUserRow
               key={user.membershipId}
               user={user}
-              // Both mutations are shared across every row (confirmed 2026-12-02, same bug class
-              // as MyApplicationsPage's withdraw button) — scope to this row's own membership the
-              // same way `permissionsError` below already does, or acting on one user would show
-              // every other row as busy too.
+              catalogue={catalogue}
+              callerIsAdmin={callerIsAdmin}
               isSavingPermissions={updatePermissions.isPending && updatePermissions.variables?.membershipId === user.membershipId}
               permissionsError={
-                updatePermissions.variables?.membershipId === user.membershipId
-                  ? errorMessage(updatePermissions.error)
-                  : undefined
+                updatePermissions.variables?.membershipId === user.membershipId ? errorMessage(updatePermissions.error) : undefined
               }
               isRevoking={deactivateUser.isPending && deactivateUser.variables === user.membershipId}
-              onSavePermissions={(permissionCodes, onDone) =>
+              onSavePermissions={(next, onDone) =>
                 updatePermissions.mutate(
-                  { membershipId: user.membershipId, permissionCodes },
+                  { membershipId: user.membershipId, ...next },
                   {
                     onSuccess: () => {
                       onDone()

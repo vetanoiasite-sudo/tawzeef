@@ -40,7 +40,7 @@ export const officeComplaintReviewAr = {
   confirm: 'تأكيد',
   cancel: 'إلغاء',
   decideSection: 'قرار إداري',
-  decideHint: 'متاح فقط لمدير المكتب، وبعد تحديد الشكوى كصحيحة',
+  decideHint: 'متاح فقط لمدير الخدمة، وبعد تحديد الشكوى كصحيحة',
   decideNotValidYet: 'حدّد الشكوى كصحيحة أولًا قبل اتخاذ قرار إداري',
   decideStopCooperation: 'إيقاف التعاون مع الشركة',
   decideResumeCooperation: 'استئناف التعاون مع الشركة',

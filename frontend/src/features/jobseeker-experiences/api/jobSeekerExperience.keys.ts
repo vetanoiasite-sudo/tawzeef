@@ -1,3 +1,3 @@
 export const jobSeekerExperienceKeys = {
-  mine: () => ['jobSeekerExperiences', 'mine'] as const,
+  mine: (scope = 'me') => ['jobSeekerExperiences', 'mine', scope] as const,
 }

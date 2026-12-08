@@ -10,9 +10,9 @@ export function useOfficeAccountsPayments(filter: AccountsFilter) {
   })
 }
 
-export function useOfficeAccountsSummary(year?: number, month?: number) {
+export function useOfficeAccountsSummary(year?: number, month?: number, day?: number) {
   return useQuery({
-    queryKey: officeAccountsKeys.summary(year, month),
-    queryFn: () => officeAccountsApi.getSummary(year, month),
+    queryKey: officeAccountsKeys.summary(year, month, day),
+    queryFn: () => officeAccountsApi.getSummary(year, month, day),
   })
 }

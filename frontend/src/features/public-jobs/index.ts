@@ -1,4 +1,5 @@
 export { publicJobsRoutes } from './public-jobs.routes'
 export { useJobSearch, usePublicCities } from './api/publicJobs.queries'
 export { MatchBadge } from './components/MatchBadge'
+export { JobCard } from './components/JobCard'
 export type { JobListItem, PublicCity } from './types/publicJobs.types'

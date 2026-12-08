@@ -15,6 +15,7 @@ export function CommercialAdPackageRow({
   onStartEdit,
   onCancelEdit,
   onSave,
+  canEdit,
 }: {
   pkg: CommercialAdPackage
   editing: boolean
@@ -22,6 +23,8 @@ export function CommercialAdPackageRow({
   saveError?: string
   onStartEdit: () => void
   onCancelEdit: () => void
+  /** 2026-12-08: viewing needs .view, changing a price needs .manage. */
+  canEdit: boolean
   onSave: (payload: CommercialAdPackagePayload) => void
 }) {
   const { t } = useTranslation('officeCommercialAdPackages')
@@ -65,7 +68,7 @@ export function CommercialAdPackageRow({
         />
       )}
 
-      {!editing && (
+      {!editing && canEdit && (
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onStartEdit}>
             {t('editAction')}

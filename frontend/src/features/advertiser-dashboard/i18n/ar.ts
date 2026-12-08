@@ -41,6 +41,7 @@ export const advertiserDashboardAr = {
     Published: 'منشور',
     Paused: 'متوقف مؤقتًا',
     Expired: 'منتهي',
+    Closed: 'مقفول بعد الاسترداد',
   },
   placement: {
     JobsSection: 'قسم الإعلانات',

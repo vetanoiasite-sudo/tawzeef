@@ -1,6 +1,7 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/CommercialAds/CommercialAdDtos.cs. */
 
 import type { CommercialAdPlacement } from '@/features/commercial-ads'
+import type { AdRefund } from '@/features/ad-refunds'
 
 export type CommercialAdStatusCode =
   | 'Draft'
@@ -11,6 +12,8 @@ export type CommercialAdStatusCode =
   | 'Published'
   | 'Paused'
   | 'Expired'
+  /** Closed by the office after a refund (2026-12-08). */
+  | 'Closed'
 
 export type CommercialAdPaymentInfo = {
   id: string
@@ -23,6 +26,8 @@ export type CommercialAdPaymentInfo = {
   /** Paid at a price that's no longer the package's current one (2026-12-03). */
   isOldPrice: boolean
   currentPackagePrice: number | null
+  /** The refund made against this payment, if any (2026-12-08). */
+  refund: AdRefund | null
 }
 
 /** What the advertiser picked at ad-creation time — present from Draft onward, independent of
@@ -49,6 +54,11 @@ export type CommercialAdListItem = {
   officeId: string
   officeName: string | null
   package: CommercialAdPackageInfo | null
+  /** 2026-12-08: drive the card's refund button. */
+  isPaid: boolean
+  isRefunded: boolean
+  paidAmount: number | null
+  paidCurrency: string | null
 }
 
 export type CommercialAdDetail = {

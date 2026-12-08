@@ -43,6 +43,8 @@ export const officeJobAdsReviewAr = {
   rejectAction: 'رفض الإعلان',
   pauseAction: 'إيقاف مؤقت',
   resumeAction: 'استئناف النشر',
+  refundAction: 'استرداد',
+  refundedBadge: 'اتعمله استرداد',
   reasonPlaceholder: 'اكتب السبب هنا...',
   cancel: 'إلغاء',
   paymentSection: 'بيانات السداد',

@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
@@ -25,6 +26,7 @@ export function DocumentUploadCard({
   onUpload: (file: File) => void
 }) {
   const { t } = useTranslation('jobSeekerProfile')
+  const subject = useJobSeekerSubject()
   const inputRef = useRef<HTMLInputElement>(null)
   const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
   // Whether a document was already sitting in this slot right when the file picker opened — set
@@ -83,7 +85,7 @@ export function DocumentUploadCard({
           <Button
             variant="secondary"
             disabled={isLoadingPreview}
-            onClick={() => void openPreview(`/api/jobseekers/me/documents/${document.id}`)}
+            onClick={() => void openPreview(`${subject.base}/documents/${document.id}`)}
           >
             {t('viewFile')}
           </Button>

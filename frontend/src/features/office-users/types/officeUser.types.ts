@@ -1,41 +1,64 @@
-/** Mirrors backend/src/Tawzeef.Application/Features/OfficeUsers/OfficeUserDtos.cs. */
+/** Mirrors Tawzeef-Api/src/Tawzeef.Application/Features/OfficeUsers/OfficeUserDtos.cs.
+ * 2026-12-08: مدير الخدمة (OfficeAdmin) holds everything; every other member (OfficeStaff) holds
+ * role templates + individual extra permissions. The old Viewer/FinanceAccounts/RecruitmentOfficer
+ * roles were migrated to templates. */
 
-export type OfficeUserRoleCode =
-  'OfficeAdmin' | 'OfficeStaff' | 'Viewer' | 'FinanceAccounts' | 'RecruitmentOfficer'
+export type OfficeUserRoleCode = 'OfficeAdmin' | 'OfficeStaff'
 export type MembershipStatusCode = 'Invited' | 'Active' | 'Revoked'
 
 export type OfficeUser = {
   membershipId: string
   userId: string
   fullName: string
+  email: string
   mobileNumber: string
   role: OfficeUserRoleCode
   membershipStatus: MembershipStatusCode
+  templateCodes: string[]
+  /** Individual extras only. */
   permissionCodes: string[]
+  /** Templates + extras + universal — what this person can actually do. */
+  effectivePermissionCodes: string[]
+  /** Whether the signed-in user may change this member's permissions or deactivate them. */
+  canManage: boolean
 }
 
 export type InviteOfficeUserPayload = {
   fullName: string
   email: string
   role: OfficeUserRoleCode
+  templateCodes: string[]
   permissionCodes: string[]
-  /** Only meaningful for a SuperAdmin caller inviting the first OfficeAdmin into a brand-new
-   * office (OfficeUsersController.Invite's dual-mode doc comment) — an OfficeAdmin inviter always
-   * invites into their own office regardless of what's sent here, so omit it in that case. */
+  /** Only read for a SuperAdmin caller inviting the first مدير الخدمة into an office. */
   officeId?: string
 }
 
-/** Curated subset of PermissionCatalogue.All — only modules with a real, built feature behind
- * them (jobseekers review queue, complaints review), and never an
- * OfficeAdminOnly code (jobseekers.suspend/reinstate, complaints.decide, …) since the backend
- * would reject those for an OfficeStaff grant anyway. */
-export const GRANTABLE_PERMISSION_CODES = [
-  'jobseekers.view',
-  'jobseekers.viewdocuments',
-  'jobseekers.review',
-  'jobseekers.approve',
-  'jobseekers.reject',
-  'complaints.view',
-  'complaints.triage',
-  'complaints.resolve',
-] as const
+export type OfficeRoleTemplate = {
+  code: string
+  name: string
+  duties: string
+  permissionCodes: string[]
+}
+
+export type OfficePermissionLabel = {
+  code: string
+  group: string
+  label: string
+}
+
+export type OfficePermissionCatalogue = {
+  templates: OfficeRoleTemplate[]
+  permissions: OfficePermissionLabel[]
+  /** Templates only مدير الخدمة may hand out. */
+  managerOnlyTemplateCodes: string[]
+  /** Permission codes only مدير الخدمة may hand out as extras. */
+  managerOnlyPermissionCodes: string[]
+}
+
+export type MyOfficePermissions = {
+  role: string
+  isFullAccess: boolean
+  templates: OfficeRoleTemplate[]
+  permissions: OfficePermissionLabel[]
+  permissionCodes: string[]
+}

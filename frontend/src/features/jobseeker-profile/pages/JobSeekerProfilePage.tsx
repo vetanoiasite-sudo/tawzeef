@@ -23,6 +23,7 @@ import {
   type JobSeekerDocumentTypeCode,
 } from '../types/jobSeekerProfile.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -35,6 +36,9 @@ function errorMessage(error: unknown): string | undefined {
 
 export default function JobSeekerProfilePage() {
   const { t } = useTranslation('jobSeekerProfile')
+  // Office data entry renders this same page for a worker (JobSeekerSubject) — no "back home"
+  // link and a neutral title there, since it's one tab of the worker's page.
+  const embedded = !!useJobSeekerSubject().workerId
   const toast = useToast()
   const { data: profile, isLoading, error: loadError } = useMyJobSeekerProfile()
   const { data: offices } = useMyJobSeekerOffices()
@@ -132,10 +136,10 @@ export default function JobSeekerProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <BackToHomeLink />
-      <PageHeader title={t('pageTitle')} />
+      {!embedded && <BackToHomeLink />}
+      <PageHeader title={embedded ? t('workerSectionTitle') : t('pageTitle')} />
 
-      <MyOfficesCard />
+      {!embedded && <MyOfficesCard />}
 
       {!isEditing && <ProfileSummaryCard profile={profile} onEdit={() => setIsEditing(true)} />}
 

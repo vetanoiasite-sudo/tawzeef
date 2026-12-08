@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useCommercialAdsReviewQueue } from '../api/officeCommercialAdsReview.queries'
-import type { CommercialAdStatusCode } from '../types/officeCommercialAdsReview.types'
+import { RefundModal } from '@/features/ad-refunds'
+import { useAccess } from '@/shared/auth/useAccess'
+import type { CommercialAdListItem, CommercialAdStatusCode } from '../types/officeCommercialAdsReview.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -23,12 +25,16 @@ const STATUS_FILTERS: CommercialAdStatusCode[] = [
   'Paused',
   'Rejected',
   'Expired',
+  'Closed',
 ]
 
 export default function ReviewQueuePage() {
   const { t } = useTranslation('officeCommercialAdsReview')
   const [status, setStatus] = useState<CommercialAdStatusCode | undefined>(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  const [refunding, setRefunding] = useState<CommercialAdListItem | null>(null)
+  const { hasPermission } = useAccess()
+  const canRefund = hasPermission('commercialads.refund')
 
   const { data, isLoading } = useCommercialAdsReviewQueue({ status, pageIndex, pageSize: PAGE_SIZE })
 
@@ -63,6 +69,14 @@ export default function ReviewQueuePage() {
               </div>
               <div className="flex items-center gap-3">
                 <StatusTag domain="commercialAd" value={row.status} label={t(`status.${row.status}`)} />
+                {row.isRefunded && (
+                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">{t('refundedBadge')}</span>
+                )}
+                {canRefund && row.isPaid && !row.isRefunded && row.paidAmount != null && (
+                  <Button variant="danger" size="sm" onClick={() => setRefunding(row)}>
+                    {t('refundAction')}
+                  </Button>
+                )}
                 <Link to={`/office/commercial-ads/${row.id}`}>
                   <Button variant="ghost">{t('viewAction')}</Button>
                 </Link>
@@ -70,6 +84,17 @@ export default function ReviewQueuePage() {
             </Card>
           ))}
         </div>
+      )}
+
+      {refunding && (
+        <RefundModal
+          kind="Commercial"
+          adId={refunding.id}
+          adTitle={refunding.title}
+          paidAmount={refunding.paidAmount ?? 0}
+          currency={refunding.paidCurrency ?? 'EGP'}
+          onClose={() => setRefunding(null)}
+        />
       )}
 
       {data && (

@@ -1,5 +1,6 @@
 export const jobSeekerExperiencesAr = {
   pageTitle: 'خبراتي',
+  workerSectionTitle: 'الخبرات',
   sectionTitle: 'الخبرات العملية',
   addNew: 'إضافة خبرة',
   emptyList: 'لسه مضفتش أي خبرة عملية.',

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { jobSeekerProfileApi } from '../api/jobSeekerProfile.api'
+import { jobSeekerProfileApiFor } from '../api/jobSeekerProfile.api'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
@@ -18,13 +19,14 @@ export function ProfileSummaryCard({
 }) {
   const { t } = useTranslation('jobSeekerProfile')
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  const subject = useJobSeekerSubject()
 
   useEffect(() => {
     let cancelled = false
     let objectUrl: string | null = null
 
     if (profile.hasPhoto) {
-      void jobSeekerProfileApi.getPhoto().then(({ blob }) => {
+      void jobSeekerProfileApiFor(subject).getPhoto().then(({ blob }) => {
         if (cancelled) return
         objectUrl = URL.createObjectURL(blob)
         setPhotoUrl(objectUrl)
@@ -42,7 +44,7 @@ export function ProfileSummaryCard({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [profile.hasPhoto, profile.photoVersion])
+  }, [profile.hasPhoto, profile.photoVersion, subject])
 
   const infoRows: { label: string; value: string | null }[] = [
     { label: t('emailLabel'), value: profile.email },

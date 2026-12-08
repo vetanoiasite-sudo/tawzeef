@@ -6,7 +6,7 @@ export const officeUserProfileAr = {
   roleLabel: 'الدور',
   officeLabel: 'المكتب',
   role: {
-    OfficeAdmin: 'مدير مكتب',
+    OfficeAdmin: 'مدير الخدمة',
     OfficeStaff: 'موظف مكتب',
     Viewer: 'مشاهد',
     FinanceAccounts: 'حسابات مالية',

@@ -1,3 +1,5 @@
+import { lazy } from 'react'
+
 export { jobSeekerProfileRoutes } from './jobseeker-profile.routes'
 export { DocumentUploadCard } from './components/DocumentUploadCard'
 export {
@@ -18,3 +20,7 @@ export {
   type UpdateJobSeekerProfilePayload,
   type UpdateDesiredCategoryPayload,
 } from './types/jobSeekerProfile.types'
+
+/** The same page, for office data entry to show inside a worker's page (JobSeekerSubject).
+ * Lazy, so importing this feature doesn't pull the page into the caller's bundle. */
+export const JobSeekerProfilePageLazy = lazy(() => import('./pages/JobSeekerProfilePage'))

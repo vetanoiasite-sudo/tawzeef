@@ -47,8 +47,8 @@ export default function OfficeDashboardPage() {
     hasPermission('hiringfollowupreports.view')
   const canManageOfficeUsers = hasPermission('officeusers.view')
   const canViewAccounts = hasPermission('advertisementpayments.view')
-  const canManageJobAdPackages = hasPermission('jobadvertisementpackages.manage')
-  const canManageCommercialAdPackages = hasPermission('commercialadpackages.manage')
+  const canManageJobAdPackages = hasPermission('jobadvertisementpackages.view')
+  const canManageCommercialAdPackages = hasPermission('commercialadpackages.view')
   const canViewOfficeSettings = hasPermission('offices.view')
 
   // Hooks can't be called conditionally, so every queue is always queried with pageSize: 1 (just

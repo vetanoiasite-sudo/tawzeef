@@ -35,6 +35,8 @@ export type CommercialAdStatusCode =
   | 'Published'
   | 'Paused'
   | 'Expired'
+  /** Closed by the office after a refund (2026-12-08). */
+  | 'Closed'
 
 export type CommercialAdPaymentInfo = {
   id: string

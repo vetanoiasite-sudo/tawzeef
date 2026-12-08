@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PermissionCheckboxList } from './PermissionCheckboxList'
-import type { OfficeUser } from '../types/officeUser.types'
+import { RolePermissionsPicker } from './RolePermissionsPicker'
+import type { OfficePermissionCatalogue, OfficeUser } from '../types/officeUser.types'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 
 export function OfficeUserRow({
   user,
+  catalogue,
+  callerIsAdmin,
   isSavingPermissions,
   permissionsError,
   isRevoking,
@@ -15,49 +17,78 @@ export function OfficeUserRow({
   onRevoke,
 }: {
   user: OfficeUser
+  catalogue?: OfficePermissionCatalogue
+  callerIsAdmin: boolean
   isSavingPermissions: boolean
   permissionsError?: string
   isRevoking: boolean
   /** onDone closes the editor — called only once the save succeeded, so permissionsError stays visible. */
-  onSavePermissions: (permissionCodes: string[], onDone: () => void) => void
+  onSavePermissions: (next: { templateCodes: string[]; permissionCodes: string[] }, onDone: () => void) => void
   onRevoke: () => void
 }) {
   const { t } = useTranslation('officeUsers')
   const [editing, setEditing] = useState(false)
-  const [draftPermissions, setDraftPermissions] = useState<string[]>(user.permissionCodes)
+  const [draft, setDraft] = useState({ templateCodes: user.templateCodes, permissionCodes: user.permissionCodes })
+  const [showAll, setShowAll] = useState(false)
+
+  const isAdmin = user.role === 'OfficeAdmin'
+  const templateNames = user.templateCodes
+    .map((code) => catalogue?.templates.find((tpl) => tpl.code === code)?.name ?? code)
+  const extraLabels = user.permissionCodes
+    .map((code) => catalogue?.permissions.find((p) => p.code === code)?.label ?? code)
+  const effectiveLabels = (catalogue?.permissions ?? [])
+    .filter((p) => user.effectivePermissionCodes.includes(p.code))
+    .map((p) => p.label)
 
   return (
     <Card className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
           <p className="font-medium text-text">{user.fullName}</p>
-          <p className="text-sm text-text-muted">{user.mobileNumber}</p>
+          <p className="truncate text-sm text-text-muted" dir="ltr">{user.email || user.mobileNumber}</p>
         </div>
-        <div className="flex flex-col items-end gap-1 text-sm">
-          <p className="text-text">{t(`role.${user.role}`)}</p>
-          <StatusTag
-            domain="officeMembership"
-            value={user.membershipStatus}
-            label={t(`status.${user.membershipStatus}`)}
-          />
-        </div>
+        <StatusTag domain="officeMembership" value={user.membershipStatus} label={t(`status.${user.membershipStatus}`)} />
       </div>
 
-      {user.role === 'OfficeStaff' && !editing && (
-        <p className="text-sm text-text-muted">
-          {user.permissionCodes.length > 0
-            ? user.permissionCodes.map((c) => t(`permission.${c}`)).join('، ')
-            : '—'}
-        </p>
+      {!editing && (
+        <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-wrap gap-1.5">
+            {isAdmin ? (
+              <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
+                {t('role.OfficeAdmin')}
+              </span>
+            ) : templateNames.length > 0 ? (
+              templateNames.map((name) => (
+                <span key={name} className="inline-flex items-center rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">
+                  {name}
+                </span>
+              ))
+            ) : (
+              <span className="text-text-muted">{t('noRoles')}</span>
+            )}
+          </div>
+          {!isAdmin && extraLabels.length > 0 && (
+            <p className="text-text-muted">
+              <span className="font-medium text-text">{t('extraPermissionsLabel')}: </span>
+              {extraLabels.join('، ')}
+            </p>
+          )}
+          {!isAdmin && effectiveLabels.length > 0 && (
+            <button type="button" onClick={() => setShowAll((v) => !v)} className="self-start text-xs font-medium text-brand hover:underline">
+              {showAll ? t('hideAllPermissions') : t('showAllPermissions', { count: effectiveLabels.length })}
+            </button>
+          )}
+          {showAll && <p className="text-xs leading-5 text-text-muted">{effectiveLabels.join('، ')}</p>}
+        </div>
       )}
 
-      {user.membershipStatus === 'Active' && (
+      {user.canManage && !editing && (
         <div className="flex flex-wrap gap-2">
-          {user.role === 'OfficeStaff' && !editing && (
+          {!isAdmin && catalogue && (
             <Button
               variant="secondary"
               onClick={() => {
-                setDraftPermissions(user.permissionCodes)
+                setDraft({ templateCodes: user.templateCodes, permissionCodes: user.permissionCodes })
                 setEditing(true)
               }}
             >
@@ -76,17 +107,22 @@ export function OfficeUserRow({
         </div>
       )}
 
-      {editing && (
-        <div className="flex flex-col gap-2 border-t border-surface-muted pt-3">
-          <PermissionCheckboxList selected={draftPermissions} onChange={setDraftPermissions} />
+      {editing && catalogue && (
+        <div className="flex flex-col gap-3 border-t border-surface-muted pt-3">
+          <RolePermissionsPicker
+            catalogue={catalogue}
+            templateCodes={draft.templateCodes}
+            permissionCodes={draft.permissionCodes}
+            callerIsAdmin={callerIsAdmin}
+            onChange={setDraft}
+          />
           {permissionsError && <p className="text-sm text-danger">{permissionsError}</p>}
           <div className="flex gap-2">
             <Button
               variant="primary"
               disabled={isSavingPermissions}
-              onClick={() => {
-                onSavePermissions(draftPermissions, () => setEditing(false))
-              }}
+              loading={isSavingPermissions}
+              onClick={() => onSavePermissions(draft, () => setEditing(false))}
             >
               {t('saveChanges')}
             </Button>

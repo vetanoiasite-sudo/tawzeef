@@ -8,6 +8,7 @@ import { useMyJobSeekerProfile } from '@/features/jobseeker-profile/api/jobSeeke
 import { jobSeekerProfileApi } from '@/features/jobseeker-profile/api/jobSeekerProfile.api'
 import { useMyEmployerProfile } from '@/features/employer-profile/api/employerProfile.queries'
 import { useMyOfficeUserProfile, officeUserProfileApi } from '@/features/office-user-profile'
+import { OfficePermissionsSync } from '@/features/office-users'
 import { useAccess } from '@/shared/auth/useAccess'
 import { roleLandingPath } from '@/shared/auth/roleLandingPath'
 import { useSessionStore, type SessionUser } from '@/shared/auth/sessionStore'
@@ -20,7 +21,7 @@ const ROLE_LABELS: Record<string, string> = {
   JobSeeker: 'باحث عن عمل',
   Employer: 'صاحب عمل',
   Advertiser: 'معلن',
-  OfficeAdmin: 'مدير مكتب',
+  OfficeAdmin: 'مدير الخدمة',
   OfficeStaff: 'موظف مكتب',
   SuperAdmin: 'سوبر أدمن',
 }
@@ -80,6 +81,7 @@ function AppLayoutChrome() {
     'officeCommercialAdsReview',
     'officeCommercialAdPackages',
     'officeJobAdPackages',
+    'officeDataEntry',
   ])
   const { isAuthenticated, hasPermission } = useAccess()
   const user = useSessionStore((s) => s.user)
@@ -165,6 +167,7 @@ function AppLayoutChrome() {
       officeCan('commercialads.review') ||
       officeCan('jobseekers.view') ||
       officeCan('employers.view') ||
+      officeCan('dataentry.view') ||
       (user?.role !== 'Employer' && user?.role !== 'JobSeeker' && officeCan('hiringfollowupreports.view'))
     const showCommunicationGroup =
       officeCan('complaints.viewown') ||
@@ -174,10 +177,10 @@ function AppLayoutChrome() {
     const showAdminGroup =
       officeCan('officeusers.view') ||
       officeCan('offices.view') ||
-      officeCan('jobadvertisementpackages.manage') ||
+      officeCan('jobadvertisementpackages.view') ||
       officeCan('advertisementpayments.view') ||
       hasPermission('auditlogs.view') ||
-      officeCan('commercialadpackages.manage') ||
+      officeCan('commercialadpackages.view') ||
       (user?.role === 'SuperAdmin' && hasPermission('platformsettings.view'))
     const showPersonalGroup = hasPermission('officeuserprofile.view')
 
@@ -275,6 +278,11 @@ function AppLayoutChrome() {
             {t('officeEmployerReview:queueTitle')}
           </Link>
         )}
+        {officeCan('dataentry.view') && (
+          <Link to="/office/data-entry" className={linkClassName}>
+            {t('officeDataEntry:pageTitle')}
+          </Link>
+        )}
         {/* hiringfollowupreports.view is also granted to Employer (own ads, per-application
             read — RBAC_PERMISSIONS.md §3), so this office-only queue link needs the role
             check too, not just the permission: an Employer legitimately has the code but
@@ -322,12 +330,12 @@ function AppLayoutChrome() {
             {t('officeProfile:pageTitle')}
           </Link>
         )}
-        {officeCan('jobadvertisementpackages.manage') && (
+        {officeCan('jobadvertisementpackages.view') && (
           <Link to="/office/job-advertisement-packages" className={linkClassName}>
             {t('officeJobAdPackages:pageTitle')}
           </Link>
         )}
-        {officeCan('commercialadpackages.manage') && (
+        {officeCan('commercialadpackages.view') && (
           <Link to="/office/commercial-ad-packages" className={linkClassName}>
             {t('officeCommercialAdPackages:pageTitle')}
           </Link>
@@ -359,6 +367,11 @@ function AppLayoutChrome() {
             {t('officeUserProfile:pageTitle')}
           </Link>
         )}
+        {officeCan('officeuserprofile.view') && (
+          <Link to="/office/my-permissions" className={linkClassName}>
+            {t('officeUsers:myPermissionsTitle')}
+          </Link>
+        )}
       </>
     )
   }
@@ -375,6 +388,7 @@ function AppLayoutChrome() {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface">
+      <OfficePermissionsSync />
       <header
         className={clsx(
           'fixed inset-x-0 top-0 z-30 backdrop-saturate-150',

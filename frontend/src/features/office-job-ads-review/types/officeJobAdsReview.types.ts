@@ -3,6 +3,7 @@
 
 import type { JobRequirementsRequest, RequiredLanguageResponse } from '@/shared/lib/jobRequirements'
 import type { JobTermsRequest, JobTermsResponse } from '@/shared/lib/jobTerms'
+import type { AdRefund } from '@/features/ad-refunds'
 
 export type JobAdvertisementStatusCode =
   | 'Draft'
@@ -29,6 +30,8 @@ export type AdvertisementPayment = {
   currentPackagePrice: number | null
   /** Authenticated GET (accounts endpoint, needs advertisementpayments.view). */
   receiptUrl: string
+  /** The refund made against this payment, if any (2026-12-08). */
+  refund: AdRefund | null
 }
 
 /** The package the employer picked at ad-creation time (confirmed 2026-11-30) — present from
@@ -64,6 +67,11 @@ export type OfficeJobAdListItem = {
   expiresAt: string | null
   employerDisplayName: string | null
   package: JobAdPackageOption | null
+  /** 2026-12-08: drive the card's refund button. */
+  isPaid: boolean
+  isRefunded: boolean
+  paidAmount: number | null
+  paidCurrency: string | null
 }
 
 export type OfficeJobAdDetail = {

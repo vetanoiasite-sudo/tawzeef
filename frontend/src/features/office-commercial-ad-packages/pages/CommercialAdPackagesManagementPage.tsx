@@ -6,6 +6,7 @@ import {
   useUpdateCommercialAdPackage,
 } from '../api/officeCommercialAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
+import { useAccess } from '@/shared/auth/useAccess'
 import { useToast } from '@/shared/ui/useToast'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -21,6 +22,8 @@ export default function CommercialAdPackagesManagementPage() {
   const toast = useToast()
   const { data: packages, isLoading } = useOfficeCommercialAdPackages()
   const updatePackage = useUpdateCommercialAdPackage()
+  const { hasPermission } = useAccess()
+  const canEdit = hasPermission('commercialadpackages.manage')
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
@@ -39,7 +42,8 @@ export default function CommercialAdPackagesManagementPage() {
             <CommercialAdPackageRow
               key={pkg.id}
               pkg={pkg}
-              editing={editingId === pkg.id}
+              editing={canEdit && editingId === pkg.id}
+              canEdit={canEdit}
               isSaving={updatePackage.isPending && updatePackage.variables?.id === pkg.id}
               saveError={
                 updatePackage.variables?.id === pkg.id ? errorMessage(updatePackage.error) : undefined

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
@@ -13,6 +14,8 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
 import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { MatchBadge } from '../components/MatchBadge'
+import { ApplyForWorkersModal } from '@/features/office-data-entry'
+import { useAccess } from '@/shared/auth/useAccess'
 
 export default function JobDetailPage() {
   const { t } = useTranslation('publicJobs')
@@ -23,6 +26,8 @@ export default function JobDetailPage() {
 
   const { data: job, isLoading } = useJobDetails(jobId)
   const apply = useApplyToJob()
+  const { hasPermission } = useAccess()
+  const [showApplyForWorkers, setShowApplyForWorkers] = useState(false)
 
   if (isLoading) return <LoadingState />
   if (!job)
@@ -136,7 +141,18 @@ export default function JobDetailPage() {
             {applyError && <p className="text-sm text-danger">{applyError}</p>}
           </div>
         )}
+
+        {/* 2026-12-08: office data entry applies on behalf of the workers it registered — only on
+            its own office's ads, where those workers are approved. */}
+        {user?.officeId && user.officeId === job.officeId && hasPermission('dataentry.apply') && (
+          <Button variant="primary" className="self-start" onClick={() => setShowApplyForWorkers(true)}>
+            تقديم لعامل
+          </Button>
+        )}
       </Card>
+      {showApplyForWorkers && (
+        <ApplyForWorkersModal jobAdvertisementId={job.id} jobTitle={job.title} onClose={() => setShowApplyForWorkers(false)} />
+      )}
     </div>
   )
 }

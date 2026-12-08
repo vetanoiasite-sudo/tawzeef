@@ -34,6 +34,7 @@ export function InviteOfficeAdminForm({
       fullName: fullName.trim(),
       email: email.trim(),
       role: 'OfficeAdmin',
+      templateCodes: [],
       permissionCodes: [],
       officeId,
     })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { jobSeekerProfileApi } from '../api/jobSeekerProfile.api'
+import { jobSeekerProfileApiFor } from '../api/jobSeekerProfile.api'
+import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 
@@ -21,6 +22,7 @@ export function PhotoUploadCard({
 }) {
   const { t } = useTranslation('jobSeekerProfile')
   const inputRef = useRef<HTMLInputElement>(null)
+  const subject = useJobSeekerSubject()
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function PhotoUploadCard({
     }
     let objectUrl: string | null = null
     let cancelled = false
-    void jobSeekerProfileApi.getPhoto().then(({ blob }) => {
+    void jobSeekerProfileApiFor(subject).getPhoto().then(({ blob }) => {
       if (cancelled) return
       objectUrl = URL.createObjectURL(blob)
       setPhotoUrl(objectUrl)
@@ -39,7 +41,7 @@ export function PhotoUploadCard({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [hasPhoto, photoVersion])
+  }, [hasPhoto, photoVersion, subject])
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]

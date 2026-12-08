@@ -1,3 +1,3 @@
 export const jobSeekerLanguageKeys = {
-  mine: () => ['jobSeekerLanguages', 'mine'] as const,
+  mine: (scope = 'me') => ['jobSeekerLanguages', 'mine', scope] as const,
 }

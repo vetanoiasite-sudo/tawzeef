@@ -1,5 +1,6 @@
 export const jobSeekerLanguagesAr = {
   pageTitle: 'لغاتي',
+  workerSectionTitle: 'اللغات',
   sectionTitle: 'اللغات',
   duplicateLanguage: 'اللغة دي متضافة قبل كده.',
   addNew: 'إضافة لغة',

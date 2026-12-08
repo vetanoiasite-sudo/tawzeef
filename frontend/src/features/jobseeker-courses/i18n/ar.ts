@@ -1,5 +1,6 @@
 export const jobSeekerCoursesAr = {
   pageTitle: 'كورساتي',
+  workerSectionTitle: 'الكورسات',
   addNew: 'إضافة كورس جديد',
   emptyList: 'لسه مضفتش أي كورس. دوس "إضافة كورس جديد" عشان تبدأ.',
   kindLabel: 'النوع',

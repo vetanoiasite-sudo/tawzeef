@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { JobAdPackageRow } from '../components/JobAdPackageRow'
 import { useOfficeJobAdPackages, useUpdateJobAdPackage } from '../api/officeJobAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
+import { useAccess } from '@/shared/auth/useAccess'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -16,6 +17,8 @@ export default function JobAdPackagesManagementPage() {
   const { t } = useTranslation('officeJobAdPackages')
   const { data: packages, isLoading } = useOfficeJobAdPackages()
   const updatePackage = useUpdateJobAdPackage()
+  const { hasPermission } = useAccess()
+  const canEdit = hasPermission('jobadvertisementpackages.manage')
   const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
@@ -34,7 +37,8 @@ export default function JobAdPackagesManagementPage() {
             <JobAdPackageRow
               key={pkg.id}
               pkg={pkg}
-              editing={editingId === pkg.id}
+              editing={canEdit && editingId === pkg.id}
+              canEdit={canEdit}
               isSaving={updatePackage.isPending && updatePackage.variables?.id === pkg.id}
               saveError={
                 updatePackage.variables?.id === pkg.id ? errorMessage(updatePackage.error) : undefined

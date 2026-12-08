@@ -15,6 +15,7 @@ export function JobAdPackageRow({
   onStartEdit,
   onCancelEdit,
   onSave,
+  canEdit,
 }: {
   pkg: JobAdvertisementPackage
   editing: boolean
@@ -22,6 +23,8 @@ export function JobAdPackageRow({
   saveError?: string
   onStartEdit: () => void
   onCancelEdit: () => void
+  /** 2026-12-08: viewing needs .view, changing a price needs .manage. */
+  canEdit: boolean
   onSave: (payload: JobAdvertisementPackagePayload) => void
 }) {
   const { t } = useTranslation('officeJobAdPackages')
@@ -56,7 +59,7 @@ export function JobAdPackageRow({
         />
       )}
 
-      {!editing && (
+      {!editing && canEdit && (
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onStartEdit}>
             {t('editAction')}

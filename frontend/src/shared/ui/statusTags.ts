@@ -76,6 +76,7 @@ const TABLES: Record<StatusDomain, Record<string, StatusTone>> = {
     Rejected: 'danger',
     Paused: 'warning',
     Expired: 'neutral',
+    Closed: 'neutral',
   },
   applicationEmployerFacing: {
     NotYetContacted: 'neutral',

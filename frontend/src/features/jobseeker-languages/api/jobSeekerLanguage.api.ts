@@ -1,4 +1,5 @@
 import { httpClient } from '@/shared/api/httpClient'
+import { SELF_SUBJECT, type JobSeekerSubject } from '@/shared/jobSeekerSubject'
 import type { CreateJobSeekerLanguageFormValues } from '../schemas/jobSeekerLanguage.schema'
 import type {
   CreateJobSeekerLanguagePayload,
@@ -18,11 +19,16 @@ export function toLanguagePayload(values: CreateJobSeekerLanguageFormValues): Cr
   }
 }
 
-export const jobSeekerLanguageApi = {
-  listMine: () => httpClient.get<JobSeekerLanguage[]>('/api/jobseekers/me/languages'),
-  create: (values: CreateJobSeekerLanguageFormValues) =>
-    httpClient.post<JobSeekerLanguage>('/api/jobseekers/me/languages', toLanguagePayload(values)),
-  update: ({ id, payload }: { id: string; payload: UpdateJobSeekerLanguagePayload }) =>
-    httpClient.put<JobSeekerLanguage>(`/api/jobseekers/me/languages/${id}`, payload),
-  remove: (id: string) => httpClient.delete<void>(`/api/jobseekers/me/languages/${id}`),
+/** The job seeker's own endpoints — or a data-entry worker's (JobSeekerSubject). */
+export function jobSeekerLanguageApiFor(subject: JobSeekerSubject) {
+  return {
+    listMine: () => httpClient.get<JobSeekerLanguage[]>(`${subject.base}/languages`),
+    create: (values: CreateJobSeekerLanguageFormValues) =>
+      httpClient.post<JobSeekerLanguage>(`${subject.base}/languages`, toLanguagePayload(values)),
+    update: ({ id, payload }: { id: string; payload: UpdateJobSeekerLanguagePayload }) =>
+      httpClient.put<JobSeekerLanguage>(`${subject.base}/languages/${id}`, payload),
+    remove: (id: string) => httpClient.delete<void>(`${subject.base}/languages/${id}`),
+  }
 }
+
+export const jobSeekerLanguageApi = jobSeekerLanguageApiFor(SELF_SUBJECT)

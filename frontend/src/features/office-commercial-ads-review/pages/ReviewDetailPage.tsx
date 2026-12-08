@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RefundDetails, RefundModal } from '@/features/ad-refunds'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
@@ -35,6 +36,7 @@ export default function ReviewDetailPage() {
   const adId = id ?? ''
   const [showReject, setShowReject] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
+  const [showRefund, setShowRefund] = useState(false)
 
   const { data: ad, isLoading, error: loadError } = useOfficeCommercialAdDetail(adId)
   const approve = useApproveCommercialAd(adId)
@@ -53,9 +55,10 @@ export default function ReviewDetailPage() {
 
   const canDecide = ad.status === 'UnderReview' && hasPermission('commercialads.approve')
   const canConfirmPayment =
-    ad.status === 'ApprovedAwaitingPayment' && hasPermission('commercialads.publish')
+    ad.status === 'ApprovedAwaitingPayment' && hasPermission('advertisementpayments.record')
   const canPause = ad.status === 'Published' && hasPermission('commercialads.pause')
   const canResume = ad.status === 'Paused' && hasPermission('commercialads.pause')
+  const canRefund = !!ad.payment && !ad.payment.refund && hasPermission('commercialads.refund')
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -142,6 +145,7 @@ export default function ReviewDetailPage() {
           </section>
         )}
         {receipt.preview && <FilePreviewModal preview={receipt.preview} onClose={receipt.close} />}
+        {ad.payment?.refund && <RefundDetails refund={ad.payment.refund} />}
 
         {canDecide && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">
@@ -197,8 +201,13 @@ export default function ReviewDetailPage() {
           </section>
         )}
 
-        {(canPause || canResume) && (
+        {(canPause || canResume || canRefund) && (
           <div className="flex flex-wrap gap-3 border-t border-surface-muted pt-5">
+            {canRefund && (
+              <Button variant="danger" onClick={() => setShowRefund(true)}>
+                {t('refundAction')}
+              </Button>
+            )}
             {canPause && (
               <Button
                 variant="danger"
@@ -225,6 +234,16 @@ export default function ReviewDetailPage() {
         )}
         {(errorMessage(pause.error) ?? errorMessage(resume.error)) && (
           <p className="text-sm text-danger">{errorMessage(pause.error) ?? errorMessage(resume.error)}</p>
+        )}
+        {showRefund && ad.payment && (
+          <RefundModal
+            kind="Commercial"
+            adId={ad.id}
+            adTitle={ad.title}
+            paidAmount={ad.payment.amount}
+            currency={ad.payment.currency}
+            onClose={() => setShowRefund(false)}
+          />
         )}
       </Card>
     </div>

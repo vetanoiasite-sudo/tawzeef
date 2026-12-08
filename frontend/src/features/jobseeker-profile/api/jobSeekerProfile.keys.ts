@@ -1,4 +1,4 @@
 export const jobSeekerProfileKeys = {
-  myProfile: () => ['jobSeekerProfile', 'me'] as const,
-  myOffices: () => ['jobSeekerProfile', 'me', 'offices'] as const,
+  myProfile: (scope = 'me') => ['jobSeekerProfile', scope] as const,
+  myOffices: (scope = 'me') => ['jobSeekerProfile', scope, 'offices'] as const,
 }

@@ -6,7 +6,7 @@ export const officeCommercialAdPackagesRoutes: AppRouteDef[] = [
   {
     path: '/office/commercial-ad-packages',
     Component: lazy(() => import('./pages/CommercialAdPackagesManagementPage')),
-    access: { permission: 'commercialadpackages.manage' },
+    access: { permission: 'commercialadpackages.view' },
     nav: { labelKey: 'officeCommercialAdPackages:pageTitle' },
   },
 ]

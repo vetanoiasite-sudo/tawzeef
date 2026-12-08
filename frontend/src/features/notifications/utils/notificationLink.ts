@@ -17,6 +17,11 @@ export function getNotificationLink(
   const { eventType, relatedType, relatedId } = notification
   if (!relatedId) return null
 
+  // 2026-12-08: a copy of a data-entry worker's notification, sent to the office's data-entry
+  // staff ("DataEntry." + the original event) — always about that worker.
+  if (eventType.startsWith('DataEntry.') && relatedType === 'JobSeekerProfile')
+    return `/office/data-entry/workers/${relatedId}`
+
   switch (eventType) {
     // --- Job seeker recipient ---
     case 'JobApplication.StatusChanged':
