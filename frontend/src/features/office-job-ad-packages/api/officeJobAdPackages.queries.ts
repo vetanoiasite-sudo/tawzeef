@@ -18,3 +18,18 @@ export function useUpdateJobAdPackage() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: officeJobAdPackagesKeys.all }),
   })
 }
+
+export function useExtraCvPrice() {
+  return useQuery({
+    queryKey: officeJobAdPackagesKeys.extraCvPrice(),
+    queryFn: officeJobAdPackagesApi.getExtraCvPrice,
+  })
+}
+
+export function useSetExtraCvPrice() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (extraCvPrice: number | null) => officeJobAdPackagesApi.setExtraCvPrice(extraCvPrice),
+    onSuccess: (data) => queryClient.setQueryData(officeJobAdPackagesKeys.extraCvPrice(), data),
+  })
+}

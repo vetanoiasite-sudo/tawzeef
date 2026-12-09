@@ -1,3 +1,4 @@
+import type { CvTopUp } from '@/shared/lib/cvTopUps'
 /** Mirrors backend/src/Tawzeef.Application/Features/JobAdvertisements/JobAdvertisementDtos.cs
  * and Features/JobApplications/JobApplicationDtos.cs. */
 
@@ -186,3 +187,35 @@ export type ApplicantProfile = JobSeekerBackground & {
   /** Before the ad's payment is confirmed the company can't record a contact result (2026-12-09). */
   isAdPaid: boolean
 }
+
+/** 2026-12-09: seeing more CVs on a paid ad — package upgrade or extra CVs (CvTopUpDtos.cs). */
+export type { CvTopUp, CvTopUpKind, CvTopUpStatus } from '@/shared/lib/cvTopUps'
+
+export type CvUpgradeOption = {
+  packageId: string
+  name: string
+  /** null = unlimited */
+  cvViewLimit: number | null
+  durationDays: number
+  extraDays: number
+  amount: number
+  currency: string
+}
+
+export type CvTopUpOptions = {
+  canRequest: boolean
+  reason: string | null
+  cvViewLimit: number | null
+  cvViewsUsed: number
+  upgrades: CvUpgradeOption[]
+  /** null = the office doesn't sell extra CVs */
+  extraCvPrice: number | null
+  currency: string
+  officePaymentContactPhone: string | null
+  pending: CvTopUp | null
+  history: CvTopUp[]
+}
+
+export type RequestCvTopUpPayload =
+  | { kind: 'PackageUpgrade'; toPackageId: string }
+  | { kind: 'ExtraCvs'; extraCvCount: number }

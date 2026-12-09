@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { employerJobAdsApi } from './employerJobAds.api'
 import { employerJobAdsKeys } from './employerJobAds.keys'
 import type { JobAdFormValues } from '../schemas/jobAd.schema'
-import type { ApplicantsFilter, JobAdQueryFilter } from '../types/employerJobAds.types'
+import type { ApplicantsFilter, JobAdQueryFilter, RequestCvTopUpPayload } from '../types/employerJobAds.types'
 
 export function useMyJobAds(filter: JobAdQueryFilter) {
   return useQuery({
@@ -91,5 +91,30 @@ export function useUpdateApplicationOutcome(adId: string, filter: ApplicantsFilt
       employerJobAdsApi.updateOutcome(vars),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: employerJobAdsKeys.applicants(adId, filter) }),
+  })
+}
+
+/** 2026-12-09: the "see more CVs" card on the ad page. */
+export function useCvTopUps(adId: string, enabled = true) {
+  return useQuery({
+    queryKey: employerJobAdsKeys.cvTopUps(adId),
+    queryFn: () => employerJobAdsApi.getCvTopUps(adId),
+    enabled: enabled && adId.length > 0,
+  })
+}
+
+export function useRequestCvTopUp(adId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: RequestCvTopUpPayload) => employerJobAdsApi.requestCvTopUp(adId, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: employerJobAdsKeys.cvTopUps(adId) }),
+  })
+}
+
+export function useCancelCvTopUp(adId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (topUpId: string) => employerJobAdsApi.cancelCvTopUp(topUpId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: employerJobAdsKeys.cvTopUps(adId) }),
   })
 }

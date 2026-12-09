@@ -85,3 +85,32 @@ export function useOfficeJobAdApplicants(adId: string, filter: ApplicantsFilter)
     queryFn: () => officeJobAdsReviewApi.listApplicants(adId, filter),
   })
 }
+
+/** 2026-12-09: the company's "see more CVs" requests on this ad. */
+export function useOfficeCvTopUps(adId: string) {
+  return useQuery({
+    queryKey: officeJobAdsReviewKeys.cvTopUps(adId),
+    queryFn: () => officeJobAdsReviewApi.listCvTopUps(adId),
+    enabled: adId.length > 0,
+  })
+}
+
+/** Confirming changes the ad's CV limit (and maybe its end date) — refresh both. */
+export function useConfirmCvTopUp(adId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (vars: { topUpId: string; file: File }) => officeJobAdsReviewApi.confirmCvTopUp(vars),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: officeJobAdsReviewKeys.cvTopUps(adId) })
+      void queryClient.invalidateQueries({ queryKey: officeJobAdsReviewKeys.detail(adId) })
+    },
+  })
+}
+
+export function useRejectCvTopUp(adId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (vars: { topUpId: string; reason: string }) => officeJobAdsReviewApi.rejectCvTopUp(vars),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeJobAdsReviewKeys.cvTopUps(adId) }),
+  })
+}

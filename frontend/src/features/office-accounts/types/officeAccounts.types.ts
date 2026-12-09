@@ -1,7 +1,7 @@
 /** Mirrors Tawzeef-Api/src/Tawzeef.Application/Features/Accounts/AccountsDtos.cs. */
 
 /** 2026-12-08: money in (job-ad / commercial-ad payment) or money out (refund). */
-export type AccountsEntryKind = 'JobAdPayment' | 'CommercialAdPayment' | 'Refund'
+export type AccountsEntryKind = 'JobAdPayment' | 'CommercialAdPayment' | 'Refund' | 'CvTopUp'
 
 export type AccountsPaymentListItem = {
   id: string
@@ -21,6 +21,8 @@ export type AccountsPaymentListItem = {
   isOldPrice: boolean
   currentPackagePrice: number | null
   packageName: string | null
+  /** CvTopUp bought as extra CVs (an upgrade shows packageName). 2026-12-09 */
+  extraCvCount?: number | null
 }
 
 export type AccountsMonthSummary = {

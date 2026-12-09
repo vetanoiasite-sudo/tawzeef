@@ -18,3 +18,9 @@ export type JobAdvertisementPackagePayload = {
   cvViewLimit: number | null
   durationDays: number
 }
+
+/** 2026-12-09: the price of one extra CV a company can buy for a paid ad (null = not sold). */
+export type ExtraCvPrice = {
+  extraCvPrice: number | null
+  currency: string
+}

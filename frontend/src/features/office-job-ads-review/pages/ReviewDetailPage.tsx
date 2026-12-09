@@ -31,6 +31,7 @@ import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { RefundDetails, RefundModal } from '@/features/ad-refunds'
 import { formatDate } from '@/shared/lib/arabicDates'
 import { PaymentDeadlineNotice } from '@/shared/ui/PaymentDeadlineNotice'
+import { OfficeCvTopUpsSection } from '../components/OfficeCvTopUpsSection'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -206,7 +207,7 @@ export default function ReviewDetailPage() {
               )}
             </p>
             <p className="text-sm text-text">
-              {t('paymentStatus')}: {ad.payment.paymentStatus}
+              {t('paymentStatus')}: {t(`paymentStatusValue.${ad.payment.paymentStatus}`, { defaultValue: ad.payment.paymentStatus })}
             </p>
             <p className="text-sm text-text">
               {t('cvQuotaLabel')}: {ad.cvViewsUsed}
@@ -229,6 +230,8 @@ export default function ReviewDetailPage() {
         )}
         {receipt.preview && <FilePreviewModal preview={receipt.preview} onClose={receipt.close} />}
         {ad.payment?.refund && <RefundDetails refund={ad.payment.refund} />}
+        {/* 2026-12-09: the company's requests to see more CVs (package upgrade / extra CVs). */}
+        {ad.payment && <OfficeCvTopUpsSection adId={ad.id} />}
 
         {canAssignCategory && (
           <section className="flex flex-col gap-2 border-t border-surface-muted pt-5">

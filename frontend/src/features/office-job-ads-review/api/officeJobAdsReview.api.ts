@@ -8,6 +8,7 @@ import type {
   UpdateJobAdPayload,
 } from '../types/officeJobAdsReview.types'
 import type { AssignJobCategoryPayload } from '@/features/job-categories'
+import type { CvTopUp } from '@/shared/lib/cvTopUps'
 
 export const officeJobAdsReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
@@ -46,4 +47,13 @@ export const officeJobAdsReviewApi = {
         pageSize: filter.pageSize,
       },
     ),
+  // 2026-12-09: the company's "see more CVs" requests on this ad.
+  listCvTopUps: (adId: string) => httpClient.get<CvTopUp[]>(`/api/office/job-advertisements/${adId}/cv-topups`),
+  confirmCvTopUp: ({ topUpId, file }: { topUpId: string; file: File }) => {
+    const form = new FormData()
+    form.append('File', file)
+    return httpClient.post<CvTopUp>(`/api/office/job-advertisements/cv-topups/${topUpId}/confirm`, form)
+  },
+  rejectCvTopUp: ({ topUpId, reason }: { topUpId: string; reason: string }) =>
+    httpClient.post<CvTopUp>(`/api/office/job-advertisements/cv-topups/${topUpId}/reject`, { reason }),
 }

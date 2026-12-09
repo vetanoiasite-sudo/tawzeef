@@ -6,4 +6,5 @@ export const officeJobAdsReviewKeys = {
   detail: (id: string) => [...officeJobAdsReviewKeys.all, 'detail', id] as const,
   applicants: (adId: string, filter: ApplicantsFilter) =>
     [...officeJobAdsReviewKeys.all, 'applicants', adId, filter] as const,
+  cvTopUps: (adId: string) => [...officeJobAdsReviewKeys.all, 'cvTopUps', adId] as const,
 }

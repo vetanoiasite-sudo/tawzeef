@@ -72,7 +72,11 @@ export default function OfficeAccountsPage() {
   }
 
   function kindLabel(item: AccountsPaymentListItem) {
-    return item.kind === 'Refund' ? t(`refundOf.${item.adKind}`) : t(`kind.${item.kind}`)
+    if (item.kind === 'Refund') return t(`refundOf.${item.adKind}`)
+    // 2026-12-09: which top-up — the upgraded-to package or how many extra CVs.
+    if (item.kind === 'CvTopUp')
+      return `${t('kind.CvTopUp')} — ${item.extraCvCount ? `${item.extraCvCount} CV` : `ترقية إلى ${item.packageName ?? 'باقة أعلى'}`}`
+    return t(`kind.${item.kind}`)
   }
 
   return (

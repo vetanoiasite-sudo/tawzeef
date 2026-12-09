@@ -22,6 +22,7 @@ export const officeAccountsAr = {
   kind: {
     JobAdPayment: 'دفع إعلان وظيفي',
     CommercialAdPayment: 'دفع إعلان تجاري',
+    CvTopUp: 'زيادة CVs لإعلان وظيفي',
     Refund: 'استرداد',
   },
   refundOf: {

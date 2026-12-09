@@ -6,10 +6,13 @@ import type {
   ApplicantListItem,
   ApplicantProfile,
   ApplicantsFilter,
+  CvTopUp,
+  CvTopUpOptions,
   JobAdDetail,
   JobAdListItem,
   JobAdPackageOption,
   JobAdQueryFilter,
+  RequestCvTopUpPayload,
 } from '../types/employerJobAds.types'
 
 function toRequestDto(values: JobAdFormValues) {
@@ -77,4 +80,11 @@ export const employerJobAdsApi = {
     httpClient.get<ApplicantProfile>(`/api/employer/applications/${applicationId}/profile`),
   getApplicantPhoto: (applicationId: string) =>
     httpClient.getBlob(`/api/employer/applications/${applicationId}/photo`),
+  // 2026-12-09: see more CVs (package upgrade / extra CVs).
+  getCvTopUps: (adId: string) =>
+    httpClient.get<CvTopUpOptions>(`/api/employer/job-advertisements/${adId}/cv-topups`),
+  requestCvTopUp: (adId: string, payload: RequestCvTopUpPayload) =>
+    httpClient.post<CvTopUp>(`/api/employer/job-advertisements/${adId}/cv-topups`, payload),
+  cancelCvTopUp: (topUpId: string) =>
+    httpClient.post<void>(`/api/employer/job-advertisements/cv-topups/${topUpId}/cancel`),
 }

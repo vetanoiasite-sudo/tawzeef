@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { JobAdPackageRow } from '../components/JobAdPackageRow'
+import { ExtraCvPriceCard } from '../components/ExtraCvPriceCard'
 import { useOfficeJobAdPackages, useUpdateJobAdPackage } from '../api/officeJobAdPackages.queries'
 import { ApiError } from '@/shared/api/types'
 import { useAccess } from '@/shared/auth/useAccess'
@@ -52,6 +53,8 @@ export default function JobAdPackagesManagementPage() {
           ))}
         </div>
       )}
+
+      <ExtraCvPriceCard canEdit={canEdit} />
     </div>
   )
 }

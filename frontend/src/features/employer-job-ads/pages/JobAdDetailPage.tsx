@@ -20,6 +20,7 @@ import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { formatDate } from '@/shared/lib/arabicDates'
 import { PaymentDeadlineNotice } from '@/shared/ui/PaymentDeadlineNotice'
+import { CvTopUpCard } from '../components/CvTopUpCard'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -160,7 +161,7 @@ export default function JobAdDetailPage() {
                 {t('paymentAmount')}: {ad.payment.amount} {ad.payment.currency}
               </p>
               <p className="text-sm text-text">
-                {t('paymentStatus')}: {ad.payment.paymentStatus}
+                {t('paymentStatus')}: {t(`paymentStatusValue.${ad.payment.paymentStatus}`, { defaultValue: ad.payment.paymentStatus })}
               </p>
               {ad.payment.paidAt && (
                 <p className="text-sm text-text-muted">
@@ -173,6 +174,9 @@ export default function JobAdDetailPage() {
               </p>
             </section>
           )}
+
+          {/* 2026-12-09: see more CVs — upgrade the package or buy extra CVs (paid ads only). */}
+          {ad.payment && <CvTopUpCard adId={ad.id} />}
 
           <div className="flex flex-wrap gap-3 border-t border-surface-muted pt-5">
             {canSubmit && (

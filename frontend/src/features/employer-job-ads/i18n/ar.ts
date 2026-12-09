@@ -54,6 +54,7 @@ export const employerJobAdsAr = {
   paymentSection: 'بيانات السداد',
   paymentAmount: 'المبلغ',
   paymentStatus: 'حالة السداد',
+  paymentStatusValue: { Paid: 'تم السداد', Pending: 'مستني التأكيد', Refunded: 'اترد', Failed: 'فشل' },
   paymentPaidAt: 'تاريخ السداد',
   cvQuotaLabel: 'الـCVs المستخدمة',
   cvQuotaUnlimited: 'غير محدود',
