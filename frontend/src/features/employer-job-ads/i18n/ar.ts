@@ -13,7 +13,7 @@ export const employerJobAdsAr = {
     SubmittedForReview: 'تم الإرسال للمراجعة',
     UnderReview: 'قيد المراجعة',
     Rejected: 'مرفوض',
-    ApprovedAwaitingPayment: 'معتمد — في انتظار السداد',
+    ApprovedAwaitingPayment: 'متوقف — في انتظار السداد',
     PaymentPending: 'جاري السداد',
     Paid: 'تم السداد',
     Published: 'منشور',
@@ -68,6 +68,12 @@ export const employerJobAdsAr = {
   columnOutcome: 'نتيجة التواصل',
   withdrawn: 'منسحب',
   dataLockedUntilPayment: 'تُعرض بيانات التواصل بعد تأكيد السداد',
+  // 2026-12-09
+  outcomeLockedUntilPayment: 'بتتسجّل بعد تأكيد سداد الإعلان',
+  applicantsSortedByMatch: 'مترتبين من الأنسب للأقل حسب نسبة التطابق مع شروط الإعلان.',
+  appliedOn: 'قدّم يوم {{date}}',
+  payBeforeShort: 'لازم السداد قبل {{date}} وإلا هيتوقف',
+  stoppedUnpaidShort: 'متوقف لعدم السداد — هيرجع يتنشر أول ما السداد يتأكد',
   viewCv: 'عرض السيرة الذاتية',
   interviewAndReports: 'المقابلة والتقارير',
   outcome: {

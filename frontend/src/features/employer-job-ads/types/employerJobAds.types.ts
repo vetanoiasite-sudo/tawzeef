@@ -67,6 +67,9 @@ export type JobAdListItem = {
   submittedAt: string | null
   publishedAt: string | null
   expiresAt: string | null
+  /** 2026-12-09: the 3-day payment deadline (null once paid) / when it stopped for non-payment. */
+  paymentDueAt: string | null
+  stoppedForNonPaymentAt: string | null
   employerDisplayName: string | null
   /** Which office this ad posts through — shown now that an employer may post through several
    * (confirmed 2026-11-24). */
@@ -102,6 +105,9 @@ export type JobAdDetail = {
   rejectionReason: string | null
   publishedAt: string | null
   expiresAt: string | null
+  /** 2026-12-09: the 3-day payment deadline (null once paid) / when it stopped for non-payment. */
+  paymentDueAt: string | null
+  stoppedForNonPaymentAt: string | null
   closedAt: string | null
   renewedFromAdvertisementId: string | null
   employerDisplayName: string | null
@@ -140,6 +146,12 @@ export type ApplicantListItem = {
   phone?: string | null
   email?: string | null
   cvDownloadUrl?: string | null
+  /** 2026-12-09: how well the applicant fits the ad (server JobMatchCalculator); lists are sorted by it. */
+  matchPercent: number | null
+  matchedConditions: number | null
+  totalConditions: number | null
+  /** Before the ad's payment is confirmed the company can't record a contact result (2026-12-09). */
+  isAdPaid: boolean
 }
 
 export type ApplicantsFilter = {
@@ -167,4 +179,10 @@ export type ApplicantProfile = JobSeekerBackground & {
   phone?: string | null
   email?: string | null
   cvDownloadUrl?: string | null
+  /** 2026-12-09: how well the applicant fits the ad (server JobMatchCalculator); lists are sorted by it. */
+  matchPercent: number | null
+  matchedConditions: number | null
+  totalConditions: number | null
+  /** Before the ad's payment is confirmed the company can't record a contact result (2026-12-09). */
+  isAdPaid: boolean
 }

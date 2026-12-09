@@ -30,6 +30,7 @@ export default function JobAdApplicantsPage() {
         {t('backToList')}
       </Link>
       <PageHeader title={t('applicantsTitle')} />
+      <p className="-mt-4 text-sm text-text-muted">{t('applicantsSortedByMatch')}</p>
 
       {isLoading && <LoadingState />}
 

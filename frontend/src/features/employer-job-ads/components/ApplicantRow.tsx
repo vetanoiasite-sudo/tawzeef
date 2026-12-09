@@ -8,6 +8,7 @@ import { GatedField } from '@/shared/ui/GatedField'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import type { ApplicantListItem, EmployerFacingStatusCode } from '../types/employerJobAds.types'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ApplicantMatchBadge } from '@/shared/ui/ApplicantMatchBadge'
 
 const OUTCOMES: EmployerFacingStatusCode[] = [
   'NotYetContacted',
@@ -34,10 +35,16 @@ export function ApplicantRow({
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="flex flex-col gap-1.5">
           <p className="font-semibold text-text">{applicant.jobSeekerName}</p>
+          <ApplicantMatchBadge
+            percent={applicant.matchPercent}
+            matched={applicant.matchedConditions}
+            total={applicant.totalConditions}
+            className="self-start"
+          />
           <p className="text-xs text-text-muted">
-            {formatDate(applicant.appliedAt)}
+            {t('appliedOn', { date: formatDate(applicant.appliedAt) })}
           </p>
         </div>
         {applicant.withdrawnAt && (
@@ -60,19 +67,27 @@ export function ApplicantRow({
           )}
         </div>
 
-        <Select
-          label={t('columnOutcome')}
-          value={applicant.employerFacingStatus}
-          disabled={isUpdating}
-          onChange={(e) => onUpdateOutcome(e.target.value as EmployerFacingStatusCode)}
-          className="min-w-[200px]"
-        >
-          {OUTCOMES.map((o) => (
-            <option key={o} value={o}>
-              {t(`outcome.${o}`)}
-            </option>
-          ))}
-        </Select>
+        {/* 2026-12-09: no contact result before the ad is paid (the server refuses it too). */}
+        {applicant.isAdPaid ? (
+          <Select
+            label={t('columnOutcome')}
+            value={applicant.employerFacingStatus}
+            disabled={isUpdating || !!applicant.withdrawnAt}
+            onChange={(e) => onUpdateOutcome(e.target.value as EmployerFacingStatusCode)}
+            className="min-w-[200px]"
+          >
+            {OUTCOMES.map((o) => (
+              <option key={o} value={o}>
+                {t(`outcome.${o}`)}
+              </option>
+            ))}
+          </Select>
+        ) : (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-text">{t('columnOutcome')}</span>
+            <GatedField reason={t('outcomeLockedUntilPayment')} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-surface-muted pt-3">

@@ -10,6 +10,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ApplicantMatchBadge } from '@/shared/ui/ApplicantMatchBadge'
 
 const PAGE_SIZE = 20
 
@@ -30,6 +31,7 @@ export default function OfficeJobAdApplicantsPage() {
         {t('backToQueue')}
       </Link>
       <PageHeader title={t('applicantsTitle')} />
+      <p className="-mt-4 text-sm text-text-muted">{t('applicantsSortedByMatch')}</p>
 
       {isLoading && <LoadingState />}
 
@@ -42,13 +44,19 @@ export default function OfficeJobAdApplicantsPage() {
           {data.items.map((applicant) => (
             <Card key={applicant.applicationId} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+                <div className="flex flex-col gap-1.5">
                   <p className="font-semibold text-text">
                     {applicant.jobSeekerName}
                     {applicant.withdrawnAt && (
                       <span className="ms-2 text-xs text-danger">({t('withdrawn')})</span>
                     )}
                   </p>
+                  <ApplicantMatchBadge
+                    percent={applicant.matchPercent}
+                    matched={applicant.matchedConditions}
+                    total={applicant.totalConditions}
+                    className="self-start"
+                  />
                   <p className="text-xs text-text-muted">
                     {formatDate(applicant.appliedAt)}
                   </p>

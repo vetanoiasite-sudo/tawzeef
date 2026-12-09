@@ -30,6 +30,7 @@ import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { RefundDetails, RefundModal } from '@/features/ad-refunds'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { PaymentDeadlineNotice } from '@/shared/ui/PaymentDeadlineNotice'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -120,6 +121,15 @@ export default function ReviewDetailPage() {
           }
         />
         <p className="text-sm text-text-muted">{ad.employerDisplayName}</p>
+
+        {/* 2026-12-09: the 3-day payment deadline, or "stopped for non-payment". */}
+        <PaymentDeadlineNotice
+          status={ad.status}
+          hasPayment={!!ad.payment}
+          paymentDueAt={ad.paymentDueAt}
+          stoppedForNonPaymentAt={ad.stoppedForNonPaymentAt}
+          audience="office"
+        />
 
         <div className="flex flex-col gap-2 rounded-md bg-surface-muted p-4">
           <StatusTag domain="advertisement" value={ad.status} label={t(`status.${ad.status}`)} />

@@ -80,11 +80,10 @@ export default function OfficeDashboardPage() {
     pageIndex: 0,
     pageSize: 1,
   })
-  // Confirmed 2026-11-30: approval publishes immediately now, so "awaiting payment" means
-  // Published with no payment recorded yet (ApprovedAwaitingPayment is never reached anymore).
+  // "Awaiting payment" = live ads with no payment recorded yet plus (2026-12-09) the ones stopped
+  // for non-payment — the server applies that when no status is given.
   // Already an actionable "needs you now" count on its own — no separate total/badge split.
   const awaitingPayment = useJobAdReviewQueue({
-    status: 'Published',
     awaitingPaymentOnly: true,
     pageIndex: 0,
     pageSize: 1,

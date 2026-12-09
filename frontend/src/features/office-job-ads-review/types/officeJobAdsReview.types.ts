@@ -65,6 +65,9 @@ export type OfficeJobAdListItem = {
   submittedAt: string | null
   publishedAt: string | null
   expiresAt: string | null
+  /** 2026-12-09: the 3-day payment deadline (null once paid) / when it stopped for non-payment. */
+  paymentDueAt: string | null
+  stoppedForNonPaymentAt: string | null
   employerDisplayName: string | null
   package: JobAdPackageOption | null
   /** 2026-12-08: drive the card's refund button. */
@@ -101,6 +104,9 @@ export type OfficeJobAdDetail = {
   rejectionReason: string | null
   publishedAt: string | null
   expiresAt: string | null
+  /** 2026-12-09: the 3-day payment deadline (null once paid) / when it stopped for non-payment. */
+  paymentDueAt: string | null
+  stoppedForNonPaymentAt: string | null
   closedAt: string | null
   employerDisplayName: string | null
   payment: AdvertisementPayment | null
@@ -143,6 +149,10 @@ export type OfficeApplicantListItem = {
   withdrawnAt: string | null
   phone?: string | null
   email?: string | null
+  /** 2026-12-09: match with the ad (server JobMatchCalculator); the list is sorted by it. */
+  matchPercent: number | null
+  matchedConditions: number | null
+  totalConditions: number | null
 }
 
 export type ApplicantsFilter = {

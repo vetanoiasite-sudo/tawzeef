@@ -19,6 +19,7 @@ import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
 import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { PaymentDeadlineNotice } from '@/shared/ui/PaymentDeadlineNotice'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -134,7 +135,16 @@ export default function JobAdDetailPage() {
             <JobTermsDetails terms={ad.terms} salaryMin={ad.salaryMin} />
           </section>
 
-          {ad.status === 'Published' && !ad.payment && ad.officePaymentContactPhone && (
+          {/* 2026-12-09: the 3-day payment deadline, or "stopped for non-payment". */}
+          <PaymentDeadlineNotice
+            status={ad.status}
+            hasPayment={!!ad.payment}
+            paymentDueAt={ad.paymentDueAt}
+            stoppedForNonPaymentAt={ad.stoppedForNonPaymentAt}
+            audience="company"
+            paymentContactPhone={ad.officePaymentContactPhone}
+          />
+          {ad.status === 'Published' && !ad.payment && !ad.paymentDueAt && ad.officePaymentContactPhone && (
             <section className="flex flex-col gap-1 rounded-md border border-warning/30 bg-warning/5 p-4">
               <p className="text-sm font-semibold text-text">{t('paymentDueBannerTitle')}</p>
               <p className="text-sm text-text">

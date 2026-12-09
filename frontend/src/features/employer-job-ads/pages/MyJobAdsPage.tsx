@@ -7,6 +7,7 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
@@ -44,6 +45,14 @@ export default function MyJobAdsPage() {
                   {row.officeName ?? '—'} · {row.city ?? '—'} · {t('columnVacancies')}:{' '}
                   {row.vacancyCount}
                 </p>
+                {row.status === 'Published' && row.paymentDueAt && (
+                  <p className="text-xs font-semibold text-warning">
+                    {t('payBeforeShort', { date: formatDateTime(row.paymentDueAt) })}
+                  </p>
+                )}
+                {row.status === 'ApprovedAwaitingPayment' && row.stoppedForNonPaymentAt && (
+                  <p className="text-xs font-semibold text-danger">{t('stoppedUnpaidShort')}</p>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <StatusTag

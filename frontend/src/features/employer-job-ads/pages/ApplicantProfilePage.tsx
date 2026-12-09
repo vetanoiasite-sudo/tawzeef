@@ -14,6 +14,7 @@ import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { JobSeekerBackgroundDetails } from '@/features/jobseeker-profile'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ApplicantMatchBadge } from '@/shared/ui/ApplicantMatchBadge'
 
 /** The employer's "open this applicant's profile" page (2026-11-25 product decision) —
  * job title/skills/career summary/education/photo always show; contact info and the CV stay
@@ -84,6 +85,12 @@ export default function ApplicantProfilePage() {
               {applicant.jobTitle && (
                 <p className="mt-0.5 text-sm font-semibold text-brand">{applicant.jobTitle}</p>
               )}
+              <ApplicantMatchBadge
+                percent={applicant.matchPercent}
+                matched={applicant.matchedConditions}
+                total={applicant.totalConditions}
+                className="mt-2"
+              />
             </div>
           </div>
           <StatusTag
