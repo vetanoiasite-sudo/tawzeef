@@ -3,11 +3,12 @@ import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { Button } from '@/shared/ui/Button'
 import { formatDateTime } from '@/shared/lib/arabicDates'
+import { formatNumber } from '@/shared/lib/formatNumber'
 
 /** The refund made on an ad — shown on the office ad detail page (2026-12-08). */
 export function RefundDetails({ refund }: { refund: AdRefund }) {
   const receipt = useFilePreview()
-  const money = `${refund.amount.toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ${refund.currency === 'EGP' ? 'جنيه' : refund.currency}`
+  const money = `${formatNumber(refund.amount)} ${refund.currency === 'EGP' ? 'جنيه' : refund.currency}`
 
   return (
     <section className="flex flex-col gap-1 rounded-md border border-danger/30 bg-danger/5 p-4 text-sm">

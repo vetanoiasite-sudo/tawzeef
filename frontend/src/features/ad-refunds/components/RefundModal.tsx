@@ -5,11 +5,12 @@ import type { AdKind, RefundMode } from '../types/adRefunds.types'
 import { ApiError } from '@/shared/api/types'
 import { Button } from '@/shared/ui/Button'
 import { useToast } from '@/shared/ui/useToast'
+import { formatNumber } from '@/shared/lib/formatNumber'
 
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
 
 function formatMoney(value: number, currency: string) {
-  return `${value.toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ${currency === 'EGP' ? 'جنيه' : currency}`
+  return `${formatNumber(value)} ${currency === 'EGP' ? 'جنيه' : currency}`
 }
 
 /**

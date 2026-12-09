@@ -16,6 +16,7 @@ import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { formatDate, formatDateTime, formatTime } from '@/shared/lib/arabicDates'
+import { formatNumber } from '@/shared/lib/formatNumber'
 
 const PAGE_SIZE = 20
 const MONTH_NAMES_AR = [
@@ -31,7 +32,7 @@ function Money({ amount, currency }: { amount: number; currency: string }) {
   const sign = amount < 0 ? '−' : ''
   return (
     <>
-      <bdi dir="ltr">{sign}{Math.abs(amount).toLocaleString('ar-EG', { maximumFractionDigits: 2 })}</bdi>{' '}
+      <bdi dir="ltr">{sign}{formatNumber(Math.abs(amount))}</bdi>{' '}
       {currency === 'EGP' ? 'جنيه' : currency}
     </>
   )

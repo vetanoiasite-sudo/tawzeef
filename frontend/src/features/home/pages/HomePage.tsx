@@ -12,6 +12,7 @@ import { Button } from '@/shared/ui/Button'
 import { Reveal } from '@/shared/ui/Reveal'
 import { HomeAdCarousel } from '../components/HomeAdCarousel'
 import { JobTermsChips } from '@/shared/ui/JobTermsChips'
+import { formatNumber } from '@/shared/lib/formatNumber'
 
 export default function HomePage() {
   return (
@@ -108,7 +109,7 @@ function HeroSearch() {
           {/* Open-jobs count lives inside the bar, between the city field and the
            *  submit button — like the Wuzzuf-style "X Open Jobs" badge. */}
           <span className="hidden whitespace-nowrap px-3 text-[13px] font-medium text-content-tertiary sm:inline">
-            {countQuery.isLoading ? '...' : `${totalOpenJobs.toLocaleString('ar-EG')} وظيفة متاحة`}
+            {countQuery.isLoading ? '...' : `${formatNumber(totalOpenJobs)} وظيفة متاحة`}
           </span>
 
           <Button type="submit" variant="primary" size="lg" className="sm:min-w-[120px]">
