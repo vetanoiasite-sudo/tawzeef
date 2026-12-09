@@ -15,6 +15,7 @@ import { Button } from '@/shared/ui/Button'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
+import { formatDate, formatDateTime, formatTime } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 const MONTH_NAMES_AR = [
@@ -181,8 +182,13 @@ export default function OfficeAccountsPage() {
                       </td>
                       <td className="px-4 py-3 font-semibold text-content-primary">{item.employerDisplayName || '—'}</td>
                       <td className="px-4 py-3 text-content-secondary">{item.recordedByName || '—'}</td>
-                      <td className="px-4 py-3 text-content-tertiary">
-                        {item.paidAt ? new Date(item.paidAt).toLocaleString('ar-EG') : '—'}
+                      <td className="whitespace-nowrap px-4 py-3">
+                        {item.paidAt ? (
+                          <>
+                            <span className="block text-content-primary">{formatDate(item.paidAt)}</span>
+                            <span className="block text-xs text-content-tertiary">{formatTime(item.paidAt)}</span>
+                          </>
+                        ) : '—'}
                       </td>
                       <td className={clsx('px-4 py-3 font-bold', isRefund ? 'text-danger' : 'text-content-primary')}>
                         <span className="whitespace-nowrap"><Money amount={item.amount} currency={item.currency} /></span>
@@ -227,7 +233,7 @@ export default function OfficeAccountsPage() {
                   </div>
                   <div className="flex justify-between text-sm text-content-tertiary">
                     <span>{t('columnDate')}</span>
-                    <span>{item.paidAt ? new Date(item.paidAt).toLocaleString('ar-EG') : '—'}</span>
+                    <span>{item.paidAt ? formatDateTime(item.paidAt) : '—'}</span>
                   </div>
                   <Button variant="secondary" size="sm" className="self-start" onClick={() => void preview.open(item.receiptUrl)}>
                     {isRefund ? t('viewTransferAction') : t('viewReceiptAction')}

@@ -10,6 +10,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { Select } from '@/shared/ui/Select'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 const TARGET_TYPES: AuditLogTargetTypeCode[] = ['JobSeeker', 'Employer']
@@ -91,7 +92,7 @@ export default function AuditLogPage() {
                   {entry.targetName ?? t(`targetType.${entry.targetType}`)}
                 </span>
                 <span className="text-sm text-content-tertiary">
-                  {new Date(entry.decidedAt).toLocaleString('ar')}
+                  {formatDateTime(entry.decidedAt)}
                 </span>
               </div>
 

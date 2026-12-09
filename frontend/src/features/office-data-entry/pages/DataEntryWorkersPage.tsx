@@ -12,6 +12,7 @@ import { StatusTag } from '@/shared/ui/StatusTag'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 
@@ -69,7 +70,7 @@ export default function DataEntryWorkersPage() {
                   </span>
                   {w.lastActivityAt && (
                     <span>
-                      · {t('lastActivity')}: {w.lastActivityByName ?? '—'} ({new Date(w.lastActivityAt).toLocaleDateString('ar-EG')})
+                      · {t('lastActivity')}: {w.lastActivityByName ?? '—'} ({formatDate(w.lastActivityAt)})
                     </span>
                   )}
                 </div>

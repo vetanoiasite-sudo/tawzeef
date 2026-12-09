@@ -12,6 +12,7 @@ import { TextInput } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -83,7 +84,7 @@ export function InterviewPanel({
     <Card className="flex flex-col gap-3 text-sm">
       <p className="text-text">
         {t('scheduledAtLabel')}:{' '}
-        {interview.scheduledAt ? new Date(interview.scheduledAt).toLocaleString('ar') : '—'}
+        {interview.scheduledAt ? formatDateTime(interview.scheduledAt) : '—'}
       </p>
       <p className="text-text">
         {t('locationLabel')}: {interview.locationOrMeetingDetails ?? '—'}

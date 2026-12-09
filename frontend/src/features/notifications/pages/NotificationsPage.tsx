@@ -19,6 +19,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import clsx from 'clsx'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 
@@ -86,7 +87,7 @@ export default function NotificationsPage() {
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-text">{n.message}</p>
                     <p className="text-xs text-text-muted">
-                      {new Date(n.createdAt).toLocaleString('ar')}
+                      {formatDateTime(n.createdAt)}
                     </p>
                     {!respondedIds.has(n.id) && (
                       <NotificationResponseActions

@@ -20,6 +20,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 type Tab = 'profile' | 'languages' | 'courses' | 'experiences' | 'jobs' | 'history'
 const TABS: Tab[] = ['profile', 'languages', 'courses', 'experiences', 'jobs', 'history']
@@ -117,7 +118,7 @@ export default function WorkerPage() {
                 <span className="text-content-primary">
                   <span className="font-semibold">{a.byName ?? '—'}</span> {a.action}
                 </span>
-                <span className="text-xs text-content-tertiary">{new Date(a.at).toLocaleString('ar-EG')}</span>
+                <span className="text-xs text-content-tertiary">{formatDateTime(a.at)}</span>
               </li>
             ))}
           </ol>

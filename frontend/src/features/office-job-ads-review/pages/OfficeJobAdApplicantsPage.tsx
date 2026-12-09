@@ -9,6 +9,7 @@ import { StatusTag } from '@/shared/ui/StatusTag'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 
@@ -49,7 +50,7 @@ export default function OfficeJobAdApplicantsPage() {
                     )}
                   </p>
                   <p className="text-xs text-text-muted">
-                    {new Date(applicant.appliedAt).toLocaleDateString('ar')}
+                    {formatDate(applicant.appliedAt)}
                   </p>
                 </div>
                 <StatusTag

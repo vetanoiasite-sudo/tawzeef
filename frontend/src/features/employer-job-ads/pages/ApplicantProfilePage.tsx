@@ -13,6 +13,7 @@ import { StatusTag } from '@/shared/ui/StatusTag'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { JobSeekerBackgroundDetails } from '@/features/jobseeker-profile'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 /** The employer's "open this applicant's profile" page (2026-11-25 product decision) —
  * job title/skills/career summary/education/photo always show; contact info and the CV stay
@@ -102,7 +103,7 @@ export default function ApplicantProfilePage() {
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-medium text-content-tertiary">{t('appliedAtLabel')}</span>
             <span className="text-sm text-content-primary">
-              {new Date(applicant.appliedAt).toLocaleDateString('ar')}
+              {formatDate(applicant.appliedAt)}
             </span>
           </div>
         </div>

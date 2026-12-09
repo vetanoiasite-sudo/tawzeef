@@ -7,6 +7,7 @@ import { Card } from '@/shared/ui/Card'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 
@@ -43,7 +44,7 @@ export default function OfficeEmployedJobSeekersPage() {
                     <td className="px-4 py-3 font-semibold text-content-primary">{item.fullName}</td>
                     <td className="px-4 py-3 text-content-secondary">{item.mobileNumber}</td>
                     <td className="px-4 py-3 text-content-tertiary">
-                      {new Date(item.employedAt).toLocaleDateString('ar')}
+                      {formatDate(item.employedAt)}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge leftJobAt={item.leftJobAt} />
@@ -67,7 +68,7 @@ export default function OfficeEmployedJobSeekersPage() {
                 </div>
                 <div className="flex justify-between text-sm text-content-tertiary">
                   <span>{t('columnEmployedAt')}</span>
-                  <span>{new Date(item.employedAt).toLocaleDateString('ar')}</span>
+                  <span>{formatDate(item.employedAt)}</span>
                 </div>
               </Card>
             ))}

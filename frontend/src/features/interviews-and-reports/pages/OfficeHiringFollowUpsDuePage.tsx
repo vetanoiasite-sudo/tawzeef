@@ -10,6 +10,7 @@ import { StatusTag } from '@/shared/ui/StatusTag'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
 
@@ -42,8 +43,8 @@ export default function OfficeHiringFollowUpsDuePage() {
                   {row.jobTitle} · {row.employerDisplayName}
                 </p>
                 <p className="text-xs text-text-muted">
-                  {t('columnHiredAt')}: {new Date(row.hiredAt).toLocaleDateString('ar')} ·{' '}
-                  {t('columnDueAt')}: {new Date(row.dueAt).toLocaleDateString('ar')}
+                  {t('columnHiredAt')}: {formatDate(row.hiredAt)} ·{' '}
+                  {t('columnDueAt')}: {formatDate(row.dueAt)}
                 </p>
               </div>
               <div className="flex items-center gap-3">

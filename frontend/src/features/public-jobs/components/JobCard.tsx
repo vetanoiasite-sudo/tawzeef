@@ -5,6 +5,7 @@ import { env } from '@/shared/config/env'
 import type { JobListItem } from '../types/publicJobs.types'
 import { MatchBadge } from './MatchBadge'
 import { JobTermsChips } from '@/shared/ui/JobTermsChips'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 /** UI_UX_GUIDELINES.md §4.2 anatomy — more breathing room than Wuzzuf's dense card, per the
  * "trust before volume" principle (§1.1). */
@@ -49,7 +50,7 @@ export function JobCard({ job }: { job: JobListItem }) {
 
         {job.publishedAt && (
           <p className="text-xs text-text-muted">
-            {t('publicJobs:postedOn')} {new Date(job.publishedAt).toLocaleDateString('ar')}
+            {t('publicJobs:postedOn')} {formatDate(job.publishedAt)}
           </p>
         )}
       </Card>

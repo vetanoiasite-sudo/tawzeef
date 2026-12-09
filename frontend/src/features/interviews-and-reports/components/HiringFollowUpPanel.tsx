@@ -12,6 +12,7 @@ import { TextArea } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -74,10 +75,10 @@ export function HiringFollowUpPanel({
   return (
     <Card className="flex flex-col gap-3 text-sm">
       <p className="text-text">
-        {t('hiredAtLabel')}: {new Date(followUp.hiredAt).toLocaleDateString('ar')}
+        {t('hiredAtLabel')}: {formatDate(followUp.hiredAt)}
       </p>
       <p className="text-text">
-        {t('dueAtLabel')}: {new Date(followUp.dueAt).toLocaleDateString('ar')}
+        {t('dueAtLabel')}: {formatDate(followUp.dueAt)}
       </p>
       <StatusTag
         domain="hiringFollowUp"

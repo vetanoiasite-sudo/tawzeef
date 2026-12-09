@@ -16,6 +16,7 @@ import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -101,7 +102,7 @@ export default function CommercialAdDetailPage() {
             </p>
             {ad.expiresAt && (
               <p className="text-sm text-text">
-                {t('expiresAtLabel')}: {new Date(ad.expiresAt).toLocaleDateString('ar')}
+                {t('expiresAtLabel')}: {formatDate(ad.expiresAt)}
               </p>
             )}
           </section>

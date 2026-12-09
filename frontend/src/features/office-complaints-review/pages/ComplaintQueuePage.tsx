@@ -11,6 +11,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const STATUS_FILTERS: (ComplaintStatusCode | 'all')[] = [
   'all',
@@ -63,7 +64,7 @@ export default function ComplaintQueuePage() {
               <div className="flex flex-col gap-1">
                 <span className="font-medium text-text">{row.subjectName}</span>
                 <span className="text-xs text-text-muted">
-                  {new Date(row.createdAt).toLocaleDateString('ar')}
+                  {formatDate(row.createdAt)}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3">

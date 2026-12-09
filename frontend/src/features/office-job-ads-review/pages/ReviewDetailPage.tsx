@@ -29,6 +29,7 @@ import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { RefundDetails, RefundModal } from '@/features/ad-refunds'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -169,7 +170,7 @@ export default function ReviewDetailPage() {
           <div>
             <p className="text-text-muted">{t('columnSubmittedAt')}</p>
             <p className="text-text">
-              {ad.submittedAt ? new Date(ad.submittedAt).toLocaleDateString('ar') : '—'}
+              {ad.submittedAt ? formatDate(ad.submittedAt) : '—'}
             </p>
           </div>
         </section>

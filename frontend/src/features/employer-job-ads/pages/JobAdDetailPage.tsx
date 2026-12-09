@@ -18,6 +18,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { JobRequirementsDetails } from '@/shared/ui/JobRequirementsDetails'
 import { JobTermsDetails } from '@/shared/ui/JobTermsDetails'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -153,7 +154,7 @@ export default function JobAdDetailPage() {
               </p>
               {ad.payment.paidAt && (
                 <p className="text-sm text-text-muted">
-                  {t('paymentPaidAt')}: {new Date(ad.payment.paidAt).toLocaleDateString('ar')}
+                  {t('paymentPaidAt')}: {formatDate(ad.payment.paidAt)}
                 </p>
               )}
               <p className="text-sm text-text">

@@ -7,6 +7,7 @@ import { Card } from '@/shared/ui/Card'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 /**
  * Confirmed 2026-12-02 (real complaint): the job seeker had no way to open one of their own
@@ -48,7 +49,7 @@ export default function MyApplicationDetailPage() {
         </p>
         <p className="text-text">
           {t('jobSeekerApplications:columnAppliedAt')}:{' '}
-          {new Date(application.appliedAt).toLocaleDateString('ar')}
+          {formatDate(application.appliedAt)}
         </p>
         <div className="flex items-center gap-2">
           <span className="text-text">{t('jobSeekerApplications:columnStatus')}:</span>

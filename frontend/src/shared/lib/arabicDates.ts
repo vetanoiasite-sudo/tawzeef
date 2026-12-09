@@ -5,6 +5,38 @@
 
 const LOCALE = 'ar-EG-u-nu-latn'
 
+/**
+ * 2026-12-09: tables showed `toLocaleString('ar-EG')` — "٨‏/١٢‏/٢٠٢٦، ٣:٤٥:١٢ م" (Arabic-Indic
+ * digits, slashes, seconds) — which nobody could read. Every moment the API sends (UTC, with "Z")
+ * is shown in Egypt time, the same "8 ديسمبر 2026، 3:45 م" shape the emails and notifications
+ * use (ArabicDateFormatter.cs).
+ */
+const CAIRO = 'Africa/Cairo'
+
+function parseInstant(iso: string | null | undefined): Date | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+/** A moment from the API → "8 ديسمبر 2026". Null/empty/invalid → '—'. */
+export function formatDate(iso: string | null | undefined): string {
+  const d = parseInstant(iso)
+  return d ? d.toLocaleDateString(LOCALE, { timeZone: CAIRO, day: 'numeric', month: 'long', year: 'numeric' }) : '—'
+}
+
+/** A moment from the API → "3:45 م". */
+export function formatTime(iso: string | null | undefined): string {
+  const d = parseInstant(iso)
+  return d ? d.toLocaleTimeString(LOCALE, { timeZone: CAIRO, hour: 'numeric', minute: '2-digit' }) : '—'
+}
+
+/** A moment from the API → "8 ديسمبر 2026، 3:45 م". */
+export function formatDateTime(iso: string | null | undefined): string {
+  const d = parseInstant(iso)
+  return d ? `${formatDate(iso)}، ${formatTime(iso)}` : '—'
+}
+
 /** "yyyy-mm-dd" (or "yyyy-mm") → a local Date, without the UTC shift `new Date(iso)` causes. */
 function parseIsoDate(iso: string): Date | null {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(iso)

@@ -11,6 +11,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const STATUS_FILTERS: (SuggestionStatusCode | 'all')[] = ['all', 'New', 'UnderReview', 'Responded']
 const PAGE_SIZE = 20
@@ -61,7 +62,7 @@ export default function SuggestionQueuePage() {
                     label={t(`status.${row.status}`)}
                   />
                   <span className="text-xs text-text-muted">
-                    {new Date(row.creationDate).toLocaleDateString('ar')}
+                    {formatDate(row.creationDate)}
                   </span>
                 </div>
                 <p className="text-sm text-text">{row.content}</p>

@@ -10,6 +10,7 @@ import { TextArea } from '@/shared/ui/TextInput'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { StatusTag } from '@/shared/ui/StatusTag'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -91,7 +92,7 @@ export default function MySuggestionsPage() {
                   label={t(`status.${suggestion.status}`)}
                 />
                 <span className="text-xs text-text-muted">
-                  {new Date(suggestion.creationDate).toLocaleDateString('ar')}
+                  {formatDate(suggestion.creationDate)}
                 </span>
               </div>
               <p className="text-sm text-text">{suggestion.content}</p>

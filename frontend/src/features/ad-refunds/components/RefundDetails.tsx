@@ -2,6 +2,7 @@ import type { AdRefund } from '../types/adRefunds.types'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { Button } from '@/shared/ui/Button'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 /** The refund made on an ad — shown on the office ad detail page (2026-12-08). */
 export function RefundDetails({ refund }: { refund: AdRefund }) {
@@ -16,7 +17,7 @@ export function RefundDetails({ refund }: { refund: AdRefund }) {
         {refund.percent != null && <> ({refund.percent}% من المدفوع)</>}
       </p>
       <p className="text-content-secondary">
-        بواسطة {refund.refundedByName ?? '—'} · {new Date(refund.refundedAt).toLocaleString('ar-EG')}
+        بواسطة {refund.refundedByName ?? '—'} · {formatDateTime(refund.refundedAt)}
       </p>
       <Button
         variant="secondary"

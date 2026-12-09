@@ -7,6 +7,7 @@ import { Select } from '@/shared/ui/Select'
 import { GatedField } from '@/shared/ui/GatedField'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import type { ApplicantListItem, EmployerFacingStatusCode } from '../types/employerJobAds.types'
+import { formatDate } from '@/shared/lib/arabicDates'
 
 const OUTCOMES: EmployerFacingStatusCode[] = [
   'NotYetContacted',
@@ -36,7 +37,7 @@ export function ApplicantRow({
         <div>
           <p className="font-semibold text-text">{applicant.jobSeekerName}</p>
           <p className="text-xs text-text-muted">
-            {new Date(applicant.appliedAt).toLocaleDateString('ar')}
+            {formatDate(applicant.appliedAt)}
           </p>
         </div>
         {applicant.withdrawnAt && (

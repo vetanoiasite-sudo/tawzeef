@@ -11,6 +11,7 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { usePlatformSettings, useSupportedCurrencies, useUpdatePlatformSetting } from '../api/platformSettings.queries'
 import type { PlatformSetting } from '../types/platformSettings.types'
+import { formatDateTime } from '@/shared/lib/arabicDates'
 
 // These two settings hold plain numbers (days / an amount).
 // Backend/src/Tawzeef.Domain/Common/PlatformSettingKeys.cs is the source of truth for the keys.
@@ -111,7 +112,7 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
         </p>
       )}
       <p className="text-xs text-content-tertiary">
-        {t('savedAt', { date: new Date(setting.updatedAt).toLocaleString('ar-EG') })}
+        {t('savedAt', { date: formatDateTime(setting.updatedAt) })}
       </p>
     </Card>
   )

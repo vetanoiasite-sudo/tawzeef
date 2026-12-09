@@ -13,6 +13,7 @@ import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { formatDate, formatDateTime } from '@/shared/lib/arabicDates'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -139,8 +140,8 @@ function Members() {
               <p className="truncate text-sm text-content-tertiary" dir="ltr">{m.email}</p>
               <p className="text-xs text-content-secondary">
                 {m.status === 'Invited' && m.inviteExpiresAt
-                  ? t('inviteExpires', { date: new Date(m.inviteExpiresAt).toLocaleDateString('ar-EG') })
-                  : m.joinedAt && t('joinedAt', { date: new Date(m.joinedAt).toLocaleDateString('ar-EG') })}
+                  ? t('inviteExpires', { date: formatDate(m.inviteExpiresAt) })
+                  : m.joinedAt && t('joinedAt', { date: formatDate(m.joinedAt) })}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -188,7 +189,7 @@ function Activity() {
               <span className="font-semibold">{a.byName ?? '—'}</span>
               {a.byOwner && <span className="ms-1 text-xs text-brand">({t('ownerTag')})</span>} {a.action}
             </span>
-            <span className="text-xs text-content-tertiary">{new Date(a.at).toLocaleString('ar-EG')}</span>
+            <span className="text-xs text-content-tertiary">{formatDateTime(a.at)}</span>
           </li>
         ))}
       </ol>
