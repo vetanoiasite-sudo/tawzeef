@@ -11,6 +11,9 @@ import type {
   Interview,
   InterviewReport,
   UpdateInterviewValues,
+  ApplicationFlow,
+  InterviewResultValues,
+  RejectReason,
 } from '../types/interviewsAndReports.types'
 
 export const interviewsAndReportsApi = {
@@ -62,6 +65,25 @@ export const interviewsAndReportsApi = {
       jobSeekerSatisfied: values.jobSeekerSatisfied,
       notes: values.notes || null,
     }),
+  // 2026-12-09: the step-by-step flow.
+  getFlow: (applicationId: string) => httpClient.get<ApplicationFlow>(`/api/applications/${applicationId}/flow`),
+  setInterview: (applicationId: string, values: { scheduledAt: string; locationOrMeetingDetails: string }) =>
+    httpClient.post<ApplicationFlow>(`/api/applications/${applicationId}/flow/interview`, {
+      scheduledAt: new Date(values.scheduledAt).toISOString(),
+      locationOrMeetingDetails: values.locationOrMeetingDetails,
+    }),
+  cancelInterview: (applicationId: string) =>
+    httpClient.post<ApplicationFlow>(`/api/applications/${applicationId}/flow/interview/cancel`),
+  reject: (applicationId: string, values: { reason: RejectReason; notes?: string }) =>
+    httpClient.post<ApplicationFlow>(`/api/applications/${applicationId}/flow/reject`, values),
+  recordResult: (applicationId: string, values: InterviewResultValues) =>
+    httpClient.post<ApplicationFlow>(`/api/applications/${applicationId}/flow/result`, {
+      ...values,
+      startDate: values.startDate ? `${values.startDate}T00:00:00Z` : null,
+    }),
+  reopen: (applicationId: string) => httpClient.post<ApplicationFlow>(`/api/applications/${applicationId}/flow/reopen`),
+  respondEmployerFollowUp: (reportId: string, values: { satisfied: boolean; notes?: string }) =>
+    httpClient.post<void>(`/api/employers/me/follow-up/hiring-follow-up/${reportId}/respond`, values),
   listDueFollowUps: (query: HiringFollowUpQuery) =>
     httpClient.getPaged<HiringFollowUpListItem[]>('/api/office/hiring-follow-ups/due', {
       pageIndex: query.pageIndex,

@@ -24,10 +24,11 @@ export function getNotificationLink(
 
   switch (eventType) {
     // --- Job seeker recipient ---
+    // 2026-12-09: the flow sends the application itself → open its steps.
     case 'JobApplication.StatusChanged':
     case 'Interview.Scheduled':
     case 'Interview.StatusChanged':
-      return '/my-applications'
+      return relatedType === 'JobApplication' ? `/my-applications/${relatedId}` : '/my-applications'
     case 'JobAdvertisement.NewInCategory':
       return `/jobs/${relatedId}`
     case 'JobSeekerDocument.Approved':
@@ -39,8 +40,9 @@ export function getNotificationLink(
       return '/profile'
 
     // --- Employer recipient ---
+    // 2026-12-09: answered on the applicant's page (older ones point at the report → dashboard).
     case 'HiringFollowUp.EmployerCheckIn':
-      return '/employer/dashboard'
+      return relatedType === 'JobApplication' ? `/employer/applications/${relatedId}` : '/employer/dashboard'
     case 'JobApplication.PendingReminder':
     case 'JobApplication.Submitted':
       return `/employer/job-advertisements/${relatedId}/applicants`
@@ -83,6 +85,9 @@ export function getNotificationLink(
       return relatedType === 'Employer' ? `/office/employers/${relatedId}` : `/office/job-seekers/${relatedId}`
     case 'OfficeReview.PendingBacklog':
       return '/office/dashboard'
+    // 2026-12-09: the company hired someone through the flow.
+    case 'JobApplication.Hired':
+      return `/office/applications/${relatedId}`
     case 'HiringFollowUp.Overdue':
       return '/office/hiring-follow-ups'
     case 'OfficeAccounts.MonthlyReview':

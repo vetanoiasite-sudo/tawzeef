@@ -6,9 +6,11 @@ export const jobSeekerApplicationsAr = {
   columnAppliedAt: 'تاريخ التقديم',
   columnStatus: 'الحالة',
   status: {
-    NotContacted: 'لم يتم التواصل بعد',
-    ContactedNotSuitable: 'تم التواصل — غير مناسب',
-    ContactedInterviewScheduled: 'تم التواصل — مقابلة مجدولة',
+    // 2026-12-09: plain words for each step; every "no" reads the same gentle way.
+    NotContacted: 'لسه بيتراجع',
+    ContactedNotSuitable: 'متقبلتش المرة دي',
+    ContactedInterviewScheduled: 'عندك مقابلة',
+    Hired: 'اتقبلت',
   },
   withdrawn: 'تم الانسحاب',
   withdrawAction: 'انسحاب من التقديم',

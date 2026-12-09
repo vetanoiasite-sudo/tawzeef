@@ -83,11 +83,16 @@ const TABLES: Record<StatusDomain, Record<string, StatusTone>> = {
     ContactedInterviewScheduled: 'info',
     ContactedRefused: 'warning',
     NoResponseAfterContact: 'warning',
+    Hired: 'success',
+    RejectedAfterInterview: 'warning',
+    DidNotAttendInterview: 'warning',
+    ApplicantDeclined: 'warning',
   },
   applicationJobSeekerFacing: {
     NotContacted: 'neutral',
     ContactedNotSuitable: 'warning',
     ContactedInterviewScheduled: 'info',
+    Hired: 'success',
   },
   complaint: {
     New: 'info',

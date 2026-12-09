@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ApplicantRow } from '../components/ApplicantRow'
-import { useJobAdApplicants, useUpdateApplicationOutcome } from '../api/employerJobAds.queries'
-import type { EmployerFacingStatusCode } from '../types/employerJobAds.types'
+import { useJobAdApplicants } from '../api/employerJobAds.queries'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -19,7 +18,6 @@ export default function JobAdApplicantsPage() {
   const filter = { pageIndex, pageSize: PAGE_SIZE }
 
   const { data, isLoading } = useJobAdApplicants(adId, filter)
-  const updateOutcome = useUpdateApplicationOutcome(adId, filter)
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -41,18 +39,7 @@ export default function JobAdApplicantsPage() {
       {!isLoading && data && data.items.length > 0 && (
         <div className="flex flex-col gap-4">
           {data.items.map((applicant) => (
-            <ApplicantRow
-              key={applicant.applicationId}
-              adId={adId}
-              applicant={applicant}
-              isUpdating={
-                updateOutcome.isPending &&
-                updateOutcome.variables?.applicationId === applicant.applicationId
-              }
-              onUpdateOutcome={(outcome: EmployerFacingStatusCode) =>
-                updateOutcome.mutate({ applicationId: applicant.applicationId, outcome })
-              }
-            />
+            <ApplicantRow key={applicant.applicationId} applicant={applicant} />
           ))}
         </div>
       )}

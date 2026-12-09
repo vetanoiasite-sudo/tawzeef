@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { useMyApplicationDetail } from '../api/jobSeekerApplications.queries'
-import { InterviewPanel } from '@/features/interviews-and-reports/components/InterviewPanel'
+import { ApplicationSteps, useApplicationFlow } from '@/features/interviews-and-reports'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { StatusTag } from '@/shared/ui/StatusTag'
@@ -12,8 +12,8 @@ import { formatDate } from '@/shared/lib/arabicDates'
 /**
  * Confirmed 2026-12-02 (real complaint): the job seeker had no way to open one of their own
  * applications from the list and see anything beyond a one-line status tag — no interview
- * date/location, nothing. This reuses InterviewPanel in its read-only mode (`editable={false}`,
- * already built for the employer/office detail pages) rather than duplicating that UI.
+ * date/location, nothing. Since 2026-12-09 it shows the same steps the company works through
+ * (ApplicationSteps, seeker mode): interview date/place, the result, the start date.
  */
 export default function MyApplicationDetailPage() {
   const { t } = useTranslation(['jobSeekerApplications', 'interviewsAndReports'])
@@ -21,6 +21,8 @@ export default function MyApplicationDetailPage() {
   const applicationId = id ?? ''
 
   const { data: application, isLoading } = useMyApplicationDetail(applicationId)
+  // 2026-12-09: the same steps the company works through, in the seeker's words.
+  const { data: flow } = useApplicationFlow(applicationId)
 
   if (isLoading) return <LoadingState />
 
@@ -71,12 +73,7 @@ export default function MyApplicationDetailPage() {
         </Link>
       </Card>
 
-      {!application.withdrawnAt && application.jobSeekerFacingStatus === 'ContactedInterviewScheduled' && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold text-text">{t('interviewsAndReports:interviewSection')}</h2>
-          <InterviewPanel applicationId={applicationId} editable={false} />
-        </section>
-      )}
+      {flow && <ApplicationSteps flow={flow} mode="seeker" />}
     </div>
   )
 }

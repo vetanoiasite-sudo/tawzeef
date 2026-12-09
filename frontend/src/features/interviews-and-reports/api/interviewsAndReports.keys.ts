@@ -10,6 +10,7 @@ export const interviewsAndReportsKeys = {
     [...interviewsAndReportsKeys.all, 'evaluation', applicationId] as const,
   hiringFollowUp: (applicationId: string) =>
     [...interviewsAndReportsKeys.all, 'hiringFollowUp', applicationId] as const,
+  flow: (applicationId: string) => [...interviewsAndReportsKeys.all, 'flow', applicationId] as const,
   dueFollowUps: (query: HiringFollowUpQuery) =>
     [...interviewsAndReportsKeys.all, 'due', query] as const,
 }

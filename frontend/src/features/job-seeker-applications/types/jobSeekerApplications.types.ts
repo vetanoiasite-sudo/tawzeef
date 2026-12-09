@@ -1,7 +1,7 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/JobApplications/JobApplicationDtos.cs. */
 
 export type JobSeekerFacingStatusCode =
-  'NotContacted' | 'ContactedNotSuitable' | 'ContactedInterviewScheduled'
+  'NotContacted' | 'ContactedNotSuitable' | 'ContactedInterviewScheduled' | 'Hired'
 
 export type MyApplicationListItem = {
   id: string

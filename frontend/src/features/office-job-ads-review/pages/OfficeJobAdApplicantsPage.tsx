@@ -74,7 +74,7 @@ export default function OfficeJobAdApplicantsPage() {
               </div>
 
               <Link to={`/office/applications/${applicant.applicationId}`} className="self-start">
-                <Button variant="ghost">{t('interviewAndReports')}</Button>
+                <Button variant="secondary">{t('interviewAndReports')}</Button>
               </Link>
             </Card>
           ))}

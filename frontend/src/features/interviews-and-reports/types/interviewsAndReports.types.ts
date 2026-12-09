@@ -1,3 +1,4 @@
+import type { ApplicationStage, SeekerApplicationStatus } from '@/shared/lib/applicationStages'
 /** Mirrors backend/src/Tawzeef.Application/Features/Interviews/*. */
 
 export type InterviewStatusCode = 'Scheduled' | 'Completed' | 'Cancelled' | 'NoShow'
@@ -69,6 +70,9 @@ export type HiringFollowUp = {
   jobSeekerSatisfied: boolean | null
   notes: string | null
   completedAt: string | null
+  /** The company's own answer to the monthly check (2026-12-09). */
+  employerNotes?: string | null
+  employerRespondedAt?: string | null
 }
 
 export type CompleteHiringFollowUpValues = {
@@ -92,4 +96,36 @@ export type HiringFollowUpListItem = {
 export type HiringFollowUpQuery = {
   pageIndex: number
   pageSize: number
+}
+
+/** 2026-12-09: one applicant's step-by-step flow (ApplicationFlowDtos.cs). */
+export type ApplicationFlow = {
+  applicationId: string
+  jobAdvertisementId: string
+  adTitle: string
+  employerDisplayName: string | null
+  jobSeekerName: string
+  appliedAt: string
+  withdrawnAt: string | null
+  stage: ApplicationStage
+  seekerStatus: SeekerApplicationStatus
+  lastStatusChangedAt: string | null
+  isAdPaid: boolean
+  interview: Interview | null
+  /** Not sent to the job seeker. */
+  report: InterviewReport | null
+  hiredAt: string | null
+  followUp: HiringFollowUp | null
+}
+
+export type RejectReason = 'NotSuitable' | 'NoResponse' | 'ApplicantDeclined'
+
+export type InterviewResultValues = {
+  attended: boolean
+  accepted?: boolean
+  /** yyyy-mm-dd */
+  startDate?: string
+  strengths?: string
+  concerns?: string
+  notes?: string
 }

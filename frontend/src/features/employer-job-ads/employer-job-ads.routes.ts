@@ -29,4 +29,10 @@ export const employerJobAdsRoutes: AppRouteDef[] = [
     Component: lazy(() => import('./pages/ApplicantProfilePage')),
     access: { permission: 'jobapplications.view' },
   },
+  // 2026-12-09: the one applicant page (profile + steps) — notifications and the list link here.
+  {
+    path: '/employer/applications/:id',
+    Component: lazy(() => import('./pages/ApplicantProfilePage')),
+    access: { permission: 'jobapplications.view' },
+  },
 ]

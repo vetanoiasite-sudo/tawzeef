@@ -8,6 +8,9 @@ import type {
   CreateInterviewValues,
   HiringFollowUpQuery,
   UpdateInterviewValues,
+  ApplicationFlow,
+  InterviewResultValues,
+  RejectReason,
 } from '../types/interviewsAndReports.types'
 
 // retry: false everywhere here — a 404 commonly means "not created yet", which the pages render as
@@ -111,5 +114,46 @@ export function useDueFollowUps(query: HiringFollowUpQuery) {
   return useQuery({
     queryKey: interviewsAndReportsKeys.dueFollowUps(query),
     queryFn: () => interviewsAndReportsApi.listDueFollowUps(query),
+  })
+}
+
+/** 2026-12-09: one applicant's step-by-step flow. */
+export function useApplicationFlow(applicationId: string) {
+  return useQuery({
+    queryKey: interviewsAndReportsKeys.flow(applicationId),
+    queryFn: () => interviewsAndReportsApi.getFlow(applicationId),
+    enabled: applicationId.length > 0,
+  })
+}
+
+/** Every flow action returns the new flow — put it in the cache; the applicant lists refresh too. */
+function useFlowAction<V>(applicationId: string, fn: (values: V) => Promise<ApplicationFlow>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (data) => {
+      queryClient.setQueryData(interviewsAndReportsKeys.flow(applicationId), data)
+      void queryClient.invalidateQueries({ queryKey: ['employerJobAds'] })
+    },
+  })
+}
+
+export const useSetInterview = (applicationId: string) =>
+  useFlowAction(applicationId, (v: { scheduledAt: string; locationOrMeetingDetails: string }) => interviewsAndReportsApi.setInterview(applicationId, v))
+export const useCancelInterview = (applicationId: string) =>
+  useFlowAction(applicationId, () => interviewsAndReportsApi.cancelInterview(applicationId))
+export const useRejectApplicant = (applicationId: string) =>
+  useFlowAction(applicationId, (v: { reason: RejectReason; notes?: string }) => interviewsAndReportsApi.reject(applicationId, v))
+export const useRecordInterviewResult = (applicationId: string) =>
+  useFlowAction(applicationId, (v: InterviewResultValues) => interviewsAndReportsApi.recordResult(applicationId, v))
+export const useReopenApplicant = (applicationId: string) =>
+  useFlowAction(applicationId, () => interviewsAndReportsApi.reopen(applicationId))
+
+export function useRespondEmployerFollowUp(applicationId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reportId, ...v }: { reportId: string; satisfied: boolean; notes?: string }) =>
+      interviewsAndReportsApi.respondEmployerFollowUp(reportId, v),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: interviewsAndReportsKeys.flow(applicationId) }),
   })
 }

@@ -1,3 +1,4 @@
+import type { ApplicationStage } from '@/shared/lib/applicationStages'
 import type { CvTopUp } from '@/shared/lib/cvTopUps'
 /** Mirrors backend/src/Tawzeef.Application/Features/JobAdvertisements/JobAdvertisementDtos.cs
  * and Features/JobApplications/JobApplicationDtos.cs. */
@@ -135,8 +136,8 @@ export type JobAdQueryFilter = {
   pageSize: number
 }
 
-export type EmployerFacingStatusCode =
-  'NotYetContacted' | 'ContactedInterviewScheduled' | 'ContactedRefused' | 'NoResponseAfterContact'
+/** 2026-12-09: the applicant's step (shared/lib/applicationStages). */
+export type EmployerFacingStatusCode = ApplicationStage
 
 export type ApplicantListItem = {
   applicationId: string

@@ -4,11 +4,6 @@ import './i18n'
 
 export const interviewsAndReportsRoutes: AppRouteDef[] = [
   {
-    path: '/employer/applications/:id',
-    Component: lazy(() => import('./pages/EmployerApplicationDetailPage')),
-    access: { permission: 'interviews.view' },
-  },
-  {
     path: '/office/applications/:id',
     Component: lazy(() => import('./pages/OfficeApplicationDetailPage')),
     access: { permission: 'interviews.view' },

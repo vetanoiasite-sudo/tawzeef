@@ -4,29 +4,31 @@ import { Link, useParams } from 'react-router-dom'
 import { employerJobAdsApi } from '../api/employerJobAds.api'
 import { useApplicantProfile } from '../api/employerJobAds.queries'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
-import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
 import { Button } from '@/shared/ui/Button'
 import { GatedField } from '@/shared/ui/GatedField'
 import { LoadingState } from '@/shared/ui/LoadingState'
-import { StatusTag } from '@/shared/ui/StatusTag'
 import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 import { JobSeekerBackgroundDetails } from '@/features/jobseeker-profile'
+import { ApplicationSteps, useApplicationFlow } from '@/features/interviews-and-reports'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
 import { formatDate } from '@/shared/lib/arabicDates'
 import { ApplicantMatchBadge } from '@/shared/ui/ApplicantMatchBadge'
 
-/** The employer's "open this applicant's profile" page (2026-11-25 product decision) —
- * job title/skills/career summary/education/photo always show; contact info and the CV stay
- * locked behind GatedField until the advertisement's payment gate passes (same rule already
- * enforced server-side — this page never receives those fields at all before then). No
- * verification documents here, ever — those are office-only. */
+/**
+ * One page per applicant (2026-12-09, product owner: the dropdown + separate "المقابلة والتقارير"
+ * page were unclear): who they are, then the steps — decide (interview or reject), the interview
+ * and its result, the hire and its follow-up — each acted on right here. Served at
+ * /employer/applications/:id and the older /employer/job-advertisements/:adId/applicants/:applicationId.
+ * Contact info and the CV stay locked until the ad is paid; no verification documents, ever.
+ */
 export default function ApplicantProfilePage() {
   const { t } = useTranslation('employerJobAds')
-  const { adId, applicationId } = useParams<{ adId: string; applicationId: string }>()
-  const id = applicationId ?? ''
+  const params = useParams<{ id?: string; applicationId?: string }>()
+  const id = params.applicationId ?? params.id ?? ''
 
   const { data: applicant, isLoading, error: loadError } = useApplicantProfile(id)
+  const { data: flow, error: flowError } = useApplicationFlow(id)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const { preview, isLoading: isLoadingCv, error: previewError, open: openCv, close: closeCv } = useFilePreview()
 
@@ -50,102 +52,68 @@ export default function ApplicantProfilePage() {
     }
   }, [applicant?.hasPhoto, id])
 
-  if (loadError) return <QueryErrorState error={loadError} />
+  if (loadError || flowError) return <QueryErrorState error={loadError ?? flowError} />
 
-  if (isLoading || !applicant) {
+  if (isLoading || !applicant || !flow) {
     return <LoadingState />
   }
 
-  // The API sends these as null (not omitted) until the ad is paid — `=== undefined` never
-  // matched, so the contact section rendered empty instead of the lock (2026-12-03).
+  // The API sends these as null (not omitted) until the ad is paid (2026-12-03).
   const isGated = applicant.phone == null && applicant.email == null
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <Link
-        to={`/employer/job-advertisements/${adId}/applicants`}
-        className="text-sm font-medium text-brand hover:underline"
-      >
-        {t('backToApplicants')}
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <Link to={`/employer/job-advertisements/${flow.jobAdvertisementId}/applicants`} className="text-sm font-medium text-brand hover:underline">
+        {t('backToApplicantsOf', { title: flow.adTitle })}
       </Link>
-      <PageHeader title={t('applicantProfileTitle')} />
 
-      <Card className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-primary bg-surface-muted">
-              {photoUrl ? (
-                <img src={photoUrl} alt="" className="size-full object-cover" />
-              ) : (
-                <PersonIcon />
-              )}
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-content-primary">{applicant.jobSeekerName}</h1>
-              {applicant.jobTitle && (
-                <p className="mt-0.5 text-sm font-semibold text-brand">{applicant.jobTitle}</p>
-              )}
-              <ApplicantMatchBadge
-                percent={applicant.matchPercent}
-                matched={applicant.matchedConditions}
-                total={applicant.totalConditions}
-                className="mt-2"
-              />
-            </div>
-          </div>
-          <StatusTag
-            domain="applicationEmployerFacing"
-            value={applicant.employerFacingStatus}
-            label={t(`outcome.${applicant.employerFacingStatus}`)}
-          />
+      <Card className="flex flex-wrap items-center gap-4">
+        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-primary bg-surface-muted">
+          {photoUrl ? <img src={photoUrl} alt="" className="size-full object-cover" /> : <PersonIcon />}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="text-xl font-bold text-content-primary">{applicant.jobSeekerName}</h1>
+          {applicant.jobTitle && <p className="text-sm font-semibold text-brand">{applicant.jobTitle}</p>}
+          <p className="text-xs text-content-tertiary">
+            {t('appliedForOn', { title: flow.adTitle, date: formatDate(applicant.appliedAt) })}
+          </p>
+          <ApplicantMatchBadge percent={applicant.matchPercent} matched={applicant.matchedConditions} total={applicant.totalConditions} className="mt-1 self-start" />
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <ApplicationSteps flow={flow} mode="company" />
         </div>
 
-        <div className="border-t border-border-primary pt-4">
-          {/* jobTitle is already the heading above — not repeated here. No personal data for the
-              company (2026-12-08): that stays with the office. */}
-          <JobSeekerBackgroundDetails profile={applicant} hideJobTitle />
-        </div>
-
-        <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border-primary pt-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-medium text-content-tertiary">{t('appliedAtLabel')}</span>
-            <span className="text-sm text-content-primary">
-              {formatDate(applicant.appliedAt)}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 border-t border-border-primary pt-4">
-          <h2 className="text-xs font-bold tracking-wide text-content-tertiary uppercase">
-            {t('columnContact')}
-          </h2>
+        <Card className="flex flex-col gap-3">
+          <h2 className="font-bold text-content-primary">{t('columnContact')}</h2>
           {isGated ? (
             <GatedField reason={t('dataLockedUntilPayment')} />
           ) : (
             <div className="flex flex-col gap-1 text-sm text-content-primary">
-              {applicant.phone && <span>{applicant.phone}</span>}
-              {applicant.email && <span>{applicant.email}</span>}
+              {applicant.phone && <span dir="ltr" className="self-start">{applicant.phone}</span>}
+              {applicant.email && <span dir="ltr" className="self-start break-all">{applicant.email}</span>}
             </div>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
           {applicant.cvDownloadUrl ? (
-            <Button
-              variant="secondary"
-              disabled={isLoadingCv}
-              onClick={() => applicant.cvDownloadUrl && void openCv(applicant.cvDownloadUrl)}
-            >
+            <Button variant="secondary" className="self-start" disabled={isLoadingCv} onClick={() => applicant.cvDownloadUrl && void openCv(applicant.cvDownloadUrl)}>
               {t('viewCv')}
             </Button>
           ) : (
             <GatedField reason={t('dataLockedUntilPayment')} />
           )}
-        </div>
+          {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
+          {previewError && <p className="text-sm text-danger">{previewError}</p>}
+        </Card>
+      </div>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="font-bold text-content-primary">{t('applicantProfileTitle')}</h2>
+        {/* No personal data for the company (2026-12-08): that stays with the office. */}
+        <JobSeekerBackgroundDetails profile={applicant} hideJobTitle />
       </Card>
 
-      {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}
-      {previewError && <p className="text-sm text-danger">{previewError}</p>}
       {preview && <FilePreviewModal preview={preview} onClose={closeCv} />}
     </div>
   )
