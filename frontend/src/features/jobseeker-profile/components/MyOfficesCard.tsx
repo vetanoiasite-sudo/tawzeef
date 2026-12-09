@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { useMyJobSeekerOffices, useSubmitJobSeekerOffices } from '../api/jobSeekerProfile.queries'
-import { Card } from '@/shared/ui/Card'
+import { ProfileCard } from '@/shared/ui/ProfileLayout'
 import { Button } from '@/shared/ui/Button'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -45,10 +45,7 @@ export function MyOfficesCard() {
   }
 
   return (
-    <Card className="flex flex-col gap-3">
-      <p className="font-bold text-content-primary">
-        {t('jobSeekerProfile:myOfficesTitle', { defaultValue: 'مكاتب التوظيف' })}
-      </p>
+    <ProfileCard icon="building" title={t('jobSeekerProfile:myOfficesTitle', { defaultValue: 'مكاتب التوظيف' })}>
 
       <div className="flex flex-col divide-y divide-border-primary/60">
         {offices.map((office) => (
@@ -128,6 +125,6 @@ export function MyOfficesCard() {
             {t('jobSeekerProfile:addMoreOfficesAction', { defaultValue: 'التقديم لمكتب آخر' })}
           </Button>
         ))}
-    </Card>
+    </ProfileCard>
   )
 }

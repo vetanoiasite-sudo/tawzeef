@@ -73,7 +73,8 @@ export function ageFromIso(iso: string | null | undefined): number | null {
   return age >= 0 ? age : null
 }
 
-function yearsWord(n: number): string {
+/** Spoken-Arabic year count: "سنة", "سنتين", "4 سنين", "12 سنة". */
+export function yearsWord(n: number): string {
   if (n === 1) return 'سنة'
   if (n === 2) return 'سنتين'
   return n <= 10 ? `${n} سنين` : `${n} سنة`

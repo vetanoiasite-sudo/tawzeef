@@ -20,4 +20,7 @@ export const officeUserProfileAr = {
   uploadPhoto: 'رفع صورة',
   replacePhoto: 'تغيير الصورة',
   photoHint: 'JPG أو PNG، بحد أقصى 2 ميجابايت.',
+  photoCameraHint: 'دوس على زرار الكاميرا اللي على الصورة علشان ترفع صورتك.',
+  accountSection: 'بيانات الحساب',
+  editSection: 'تعديل الاسم',
 }

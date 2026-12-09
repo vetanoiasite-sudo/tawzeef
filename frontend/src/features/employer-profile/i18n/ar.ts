@@ -40,6 +40,12 @@ export const employerProfileAr = {
   profileSection: 'بيانات الشركة',
   editProfile: 'تعديل',
   backToProfile: 'رجوع لملف الشركة',
+  // 2026-12-09: the redesigned company page (shared/ui/ProfileLayout).
+  editProfileData: 'تعديل البيانات',
+  notAdded: 'مضافش',
+  companyDataSection: 'بيانات الشركة والتواصل',
+  documentsStatusSection: 'حالة المستندات',
+  logoCameraHint: 'لسه مفيش لوجو — دوس على زرار الكاميرا اللي على اللوجو علشان ترفعه، بيظهر في إعلاناتك للجمهور.',
   representativeNameLabel: 'اسم ممثل الشركة',
   representativeRoleLabel: 'صفة الممثل',
   businessActivityLabel: 'النشاط التجاري',
@@ -78,7 +84,7 @@ export const employerProfileAr = {
   // Read-only summary labels — no "(اختياري)" outside the form.
   websiteDisplayLabel: 'الموقع الإلكتروني أو الصفحة',
   hiringContactEmailDisplayLabel: 'إيميل مسئول التوظيف',
-  hiringContactMissing: 'كمّل بيانات مسئول التوظيف (الاسم والرقم) من زرار "تعديل".',
+  hiringContactMissing: 'كمّل بيانات مسئول التوظيف (الاسم والرقم) من زرار "تعديل البيانات".',
   documentStatus: {
     Pending: 'قيد المراجعة',
     Approved: 'مقبول',

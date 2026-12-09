@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
 import { useToast } from '@/shared/ui/useToast'
 import { DocumentUploadCard } from '../components/DocumentUploadCard'
+import { JobSeekerBackgroundDetails } from '../components/JobSeekerBackgroundDetails'
 import { MyOfficesCard } from '../components/MyOfficesCard'
-import { PhotoUploadCard } from '../components/PhotoUploadCard'
 import { ProfileCompletionForm } from '../components/ProfileCompletionForm'
-import { ProfileSummaryCard } from '../components/ProfileSummaryCard'
+import { useJobSeekerPhotoUrl } from '../components/useJobSeekerPhotoUrl'
 import {
   useMyJobSeekerOffices,
   useMyJobSeekerProfile,
@@ -24,8 +24,16 @@ import {
 } from '../types/jobSeekerProfile.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
-import { PageHeader } from '@/shared/ui/PageHeader'
-import { Card } from '@/shared/ui/Card'
+import { StatusTag } from '@/shared/ui/StatusTag'
+import { yearsWord } from '@/shared/lib/arabicDates'
+import {
+  ProfileCard,
+  ProfileHero,
+  ProfileIcon,
+  ProfileInfoItem,
+  ProfilePage,
+  type ProfileFact,
+} from '@/shared/ui/ProfileLayout'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
@@ -53,6 +61,7 @@ export default function JobSeekerProfilePage() {
   // View-first, edit-on-demand (confirmed 2026-11-25 user report — there was no read-only
   // profile page at all before this, only the edit form shown straight away).
   const [isEditing, setIsEditing] = useState(false)
+  const photoUrl = useJobSeekerPhotoUrl(profile?.hasPhoto ?? false, profile?.photoVersion)
 
   if (loadError) return <QueryErrorState error={loadError} />
 
@@ -134,69 +143,40 @@ export default function JobSeekerProfilePage() {
   )
   const canSubmit = hasPendingOffice && allDocumentsPresent
 
-  return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
-      {!embedded && <BackToHomeLink />}
-      <PageHeader title={embedded ? t('workerSectionTitle') : t('pageTitle')} />
+  const facts: ProfileFact[] = []
+  const place = [profile.governorate, profile.city].filter(Boolean).join('، ')
+  if (place) facts.push({ icon: 'pin', text: place })
+  if (profile.yearsOfExperience != null && profile.yearsOfExperience > 0) {
+    facts.push({ icon: 'briefcase', text: t('experienceFact', { years: yearsWord(profile.yearsOfExperience) }) })
+  }
+  if (profile.careerLevel) facts.push({ icon: 'level', text: t(`careerLevel.${profile.careerLevel}`) })
 
-      {!embedded && <MyOfficesCard />}
-
-      {!isEditing && <ProfileSummaryCard profile={profile} onEdit={() => setIsEditing(true)} />}
-
-      {isEditing && (
-        <section className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-text">{t('profileSection')}</h2>
-            <Button variant="tertiary" size="sm" onClick={() => setIsEditing(false)}>
-              {t('backToProfile')}
-            </Button>
-          </div>
-
-          <PhotoUploadCard
-            hasPhoto={profile.hasPhoto}
-            photoVersion={profile.photoVersion}
-            isUploading={uploadPhoto.isPending}
-            error={errorMessage(uploadPhoto.error)}
-            onUpload={(file) => uploadPhoto.mutate(file)}
-          />
-
-          <Card>
-            <ProfileCompletionForm
-              profile={profile}
-              isSubmitting={updateProfile.isPending}
-              submitError={errorMessage(updateProfile.error)}
-              cvSuggestions={cvSuggestions}
-              onSubmit={handleSaveProfile}
-            />
-          </Card>
-        </section>
-      )}
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold text-text">{t('documentsSection')}</h2>
-        {ALL_DOCUMENT_TYPES.map((type) => (
-          <DocumentUploadCard
-            key={type}
-            documentType={type}
-            document={profile.documents.find((d) => d.documentType === type)}
-            // One uploadDocument mutation is shared across all three document cards (confirmed
-            // 2026-12-02, same bug class as MyApplicationsPage's withdraw button) — scope to this
-            // card's own documentType the same way `error`/`justSucceeded` below already do, or
-            // uploading one document would show all three cards as uploading.
-            isUploading={uploadDocument.isPending && uploadDocument.variables?.documentType === type}
-            error={
-              uploadDocument.variables?.documentType === type
-                ? errorMessage(uploadDocument.error)
-                : undefined
-            }
-            justSucceeded={uploadDocument.isSuccess && uploadDocument.variables?.documentType === type}
-            onUpload={(file) => handleUpload(type, file)}
-          />
-        ))}
-      </section>
-
+  const documentsCard = (
+    <ProfileCard icon="files" title={t('documentsSection')}>
+      <ul className="flex flex-col gap-2">
+        {ALL_DOCUMENT_TYPES.map((type) => {
+          const document = profile.documents.find((d) => d.documentType === type)
+          return (
+            <li key={type} className="flex items-center justify-between gap-2 text-sm">
+              <span className="flex items-center gap-2 text-content-primary">
+                <ProfileIcon
+                  name={document ? 'shield' : 'files'}
+                  size={16}
+                  className={document ? 'text-success' : 'text-content-tertiary'}
+                />
+                {t(`documentType.${type}`)}
+              </span>
+              {document ? (
+                <StatusTag domain="documentReview" value={document.reviewStatus} label={t(`documentStatus.${document.reviewStatus}`)} />
+              ) : (
+                <span className="text-xs text-content-tertiary">{t('noFileUploaded')}</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
       {hasPendingOffice && (
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-col gap-2 border-t border-border-primary pt-4">
           <Button
             disabled={!canSubmit || submitForReview.isPending}
             loading={submitForReview.isPending}
@@ -205,14 +185,90 @@ export default function JobSeekerProfilePage() {
           >
             {t('submitForReview')}
           </Button>
-          {!allDocumentsPresent && (
-            <p className="text-sm text-text-muted">{t('submitMissingDocs')}</p>
-          )}
-          {errorMessage(submitForReview.error) && (
-            <p className="text-sm text-danger">{errorMessage(submitForReview.error)}</p>
-          )}
+          {!allDocumentsPresent && <p className="text-sm text-text-muted">{t('submitMissingDocs')}</p>}
+          {errorMessage(submitForReview.error) && <p className="text-sm text-danger">{errorMessage(submitForReview.error)}</p>}
         </div>
       )}
-    </div>
+    </ProfileCard>
+  )
+
+  return (
+    <ProfilePage
+      top={!embedded ? <BackToHomeLink /> : undefined}
+      hero={
+        <ProfileHero
+          avatarUrl={photoUrl}
+          name={profile.fullName}
+          title={profile.jobTitle}
+          facts={facts}
+          actions={
+            isEditing ? (
+              <Button variant="secondary" onClick={() => setIsEditing(false)}>
+                {t('backToProfile')}
+              </Button>
+            ) : (
+              <Button onClick={() => setIsEditing(true)}>{t('editProfileData')}</Button>
+            )
+          }
+          onPhotoSelected={(file) => uploadPhoto.mutate(file)}
+          isUploadingPhoto={uploadPhoto.isPending}
+          photoLabel={profile.hasPhoto ? t('replacePhoto') : t('uploadPhoto')}
+          photoHint={profile.hasPhoto ? undefined : t('photoCameraHint')}
+          photoError={errorMessage(uploadPhoto.error)}
+        />
+      }
+      side={
+        <>
+          <ProfileCard icon="contact" title={t('contactSection')}>
+            <div className="flex flex-col gap-4">
+              <ProfileInfoItem icon="phone" label={t('mobileLabel')} value={profile.mobileNumber} ltr emptyText={t('notAdded')} />
+              <ProfileInfoItem icon="mail" label={t('emailLabel')} value={profile.email} ltr emptyText={t('notAdded')} />
+            </div>
+          </ProfileCard>
+          {!embedded && <MyOfficesCard />}
+          {documentsCard}
+        </>
+      }
+    >
+      {isEditing ? (
+        <ProfileCard icon="person" title={t('profileSection')}>
+          <ProfileCompletionForm
+            profile={profile}
+            isSubmitting={updateProfile.isPending}
+            submitError={errorMessage(updateProfile.error)}
+            cvSuggestions={cvSuggestions}
+            onSubmit={handleSaveProfile}
+          />
+        </ProfileCard>
+      ) : (
+        // 2026-12-08: the same ordered sections the office sees, here one card each.
+        <JobSeekerBackgroundDetails profile={profile} personal={profile} hideJobTitle variant="cards" />
+      )}
+
+      <section className="flex flex-col gap-4">
+        <h2 className="flex items-center gap-2.5 text-lg font-bold text-content-primary">
+          <span className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <ProfileIcon name="files" size={18} />
+          </span>
+          {t('documentsUploadSection')}
+        </h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {ALL_DOCUMENT_TYPES.map((type) => (
+            <DocumentUploadCard
+              key={type}
+              documentType={type}
+              document={profile.documents.find((d) => d.documentType === type)}
+              // One uploadDocument mutation is shared across all the document cards (confirmed
+              // 2026-12-02) — scope uploading/error/success to this card's own documentType, or
+              // uploading one document would show every card as uploading.
+              isUploading={uploadDocument.isPending && uploadDocument.variables?.documentType === type}
+              error={uploadDocument.variables?.documentType === type ? errorMessage(uploadDocument.error) : undefined}
+              justSucceeded={uploadDocument.isSuccess && uploadDocument.variables?.documentType === type}
+              onUpload={(file) => handleUpload(type, file)}
+            />
+          ))}
+        </div>
+      </section>
+    </ProfilePage>
   )
 }

@@ -24,6 +24,13 @@ export const jobSeekerProfileAr = {
   profileSection: 'بيانات الملف الشخصي',
   editProfile: 'تعديل',
   backToProfile: 'رجوع للملف الشخصي',
+  // 2026-12-09: the redesigned profile page (shared/ui/ProfileLayout).
+  editProfileData: 'تعديل البيانات',
+  experienceFact: 'خبرة {{years}}',
+  contactSection: 'بيانات التواصل',
+  mobileLabel: 'رقم الموبايل',
+  documentsUploadSection: 'رفع المستندات',
+  photoCameraHint: 'لسه مفيش صورة — دوس على زرار الكاميرا اللي على الصورة علشان ترفع صورتك، بتخلي ملفك أوضح للمكتب.',
   emailLabel: 'البريد الإلكتروني',
   addressLabel: 'العنوان',
   governorateLabel: 'المحافظة',

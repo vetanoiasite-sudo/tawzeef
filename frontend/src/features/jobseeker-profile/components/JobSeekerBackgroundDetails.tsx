@@ -6,6 +6,7 @@ import { formatExperienceRange, type JobSeekerExperience } from '@/features/jobs
 import type { JobSeekerCourse } from '@/features/jobseeker-courses'
 import type { EducationFields } from '@/shared/lib/educationSummary'
 import { ageFromIso, formatLongDate, formatMonthNumberYear } from '@/shared/lib/arabicDates'
+import { ProfileCard, type ProfileIconName } from '@/shared/ui/ProfileLayout'
 
 export type JobSeekerBackground = EducationFields & {
   jobTitle?: string | null
@@ -49,11 +50,15 @@ export function JobSeekerBackgroundDetails({
   profile,
   personal,
   hideJobTitle = false,
+  variant = 'inline',
 }: {
   profile: JobSeekerBackground
   personal?: JobSeekerPersonal
   /** When the page already shows the job title as its heading. */
   hideJobTitle?: boolean
+  /** 'cards' (2026-12-09, the person's own profile page): every section in its own card with an
+   * icon. 'inline' (office review, company): sections separated by lines inside the page's card. */
+  variant?: 'inline' | 'cards'
 }) {
   const { t } = useTranslation(['jobSeekerProfile', 'jobSeekerLanguages', 'jobSeekerExperiences', 'jobSeekerCourses', 'jobRequirements'])
   const tp = (key: string) => t(`jobSeekerProfile:${key}`)
@@ -62,9 +67,9 @@ export function JobSeekerBackgroundDetails({
   const birthDate = formatLongDate(personal?.dateOfBirth)
 
   return (
-    <div className="flex flex-col">
+    <div className={variant === 'cards' ? 'flex flex-col gap-6' : 'flex flex-col'}>
       {personal && (
-        <Section title={tp('sections.personal')}>
+        <Section variant={variant} icon="person" title={tp('sections.personal')}>
           <Fields>
             <Field label={t('jobRequirements:genderLabel')} value={personal.gender ? t(`jobRequirements:gender.${personal.gender}`) : null} />
             <Field
@@ -95,7 +100,7 @@ export function JobSeekerBackgroundDetails({
       )}
 
       {personal && (
-        <Section title={tp('sections.residence')}>
+        <Section variant={variant} icon="pin" title={tp('sections.residence')}>
           <Fields>
             <Field label={tp('governorateLabel')} value={personal.governorate} />
             <Field label={tp('cityLabel')} value={personal.city} />
@@ -104,7 +109,7 @@ export function JobSeekerBackgroundDetails({
         </Section>
       )}
 
-      <Section title={tp('sections.job')}>
+      <Section variant={variant} icon="briefcase" title={tp('sections.job')}>
         <Fields>
           {profile.desiredCategoryName !== undefined && <Field label={tp('jobTitleCategoryLabel')} value={profile.desiredCategoryName} />}
           {!hideJobTitle && profile.jobTitle !== undefined && <Field label={tp('jobTitleLabel')} value={profile.jobTitle} />}
@@ -130,14 +135,14 @@ export function JobSeekerBackgroundDetails({
         </Fields>
       </Section>
 
-      <Section title={tp('sections.education')}>
+      <Section variant={variant} icon="school" title={tp('sections.education')}>
         <Fields>
           <EducationFieldsView profile={profile} tp={tp} />
         </Fields>
       </Section>
 
       {profile.experiences !== undefined && (
-        <Section title={tp('sections.experiences')}>
+        <Section variant={variant} icon="level" title={tp('sections.experiences')}>
           {(profile.experiences ?? []).length === 0 ? (
             <NotAdded text={tp('noExperiencesAdded')} />
           ) : (
@@ -162,7 +167,7 @@ export function JobSeekerBackgroundDetails({
       )}
 
       {profile.courses !== undefined && (
-        <Section title={tp('sections.courses')}>
+        <Section variant={variant} icon="book" title={tp('sections.courses')}>
           {(profile.courses ?? []).length === 0 ? (
             <NotAdded text={tp('noCoursesAdded')} />
           ) : (
@@ -189,7 +194,7 @@ export function JobSeekerBackgroundDetails({
       )}
 
       {profile.languages !== undefined && (
-        <Section title={tp('sections.languages')}>
+        <Section variant={variant} icon="globe" title={tp('sections.languages')}>
           {(profile.languages ?? []).length === 0 ? (
             <NotAdded text={tp('noLanguagesAdded')} />
           ) : (
@@ -222,7 +227,7 @@ export function JobSeekerBackgroundDetails({
       )}
 
       {(profile.skills !== undefined || profile.careerSummary !== undefined) && (
-        <Section title={tp('sections.skillsAndSummary')}>
+        <Section variant={variant} icon="star" title={tp('sections.skillsAndSummary')}>
           <Fields>
             {profile.skills !== undefined && <Field label={tp('skillsLabel')} value={profile.skills} wide multiline />}
             {profile.careerSummary !== undefined && <Field label={tp('careerSummaryLabel')} value={profile.careerSummary} wide multiline />}
@@ -297,7 +302,24 @@ function EducationFieldsView({ profile, tp }: { profile: EducationFields; tp: (k
   }
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  icon,
+  variant,
+  children,
+}: {
+  title: string
+  icon: ProfileIconName
+  variant: 'inline' | 'cards'
+  children: ReactNode
+}) {
+  if (variant === 'cards') {
+    return (
+      <ProfileCard icon={icon} title={title}>
+        {children}
+      </ProfileCard>
+    )
+  }
   return (
     <section className="flex flex-col gap-3 border-t border-border-primary py-4 first:border-t-0 first:pt-0 last:pb-0">
       <h3 className="text-sm font-bold text-brand">{title}</h3>

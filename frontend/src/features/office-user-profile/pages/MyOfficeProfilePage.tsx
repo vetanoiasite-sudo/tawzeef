@@ -1,24 +1,45 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/shared/api/types'
+import { officeUserProfileApi } from '../api/officeUserProfile.api'
 import {
   useMyOfficeUserProfile,
   useUpdateMyOfficeUserProfile,
   useUploadOfficeUserPhoto,
 } from '../api/officeUserProfile.queries'
-import { MyPhotoCard } from '../components/MyPhotoCard'
 import type { OfficeUserProfile } from '../types/officeUserProfile.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
-import { PageHeader } from '@/shared/ui/PageHeader'
-import { Card } from '@/shared/ui/Card'
 import { TextInput } from '@/shared/ui/TextInput'
 import { Button } from '@/shared/ui/Button'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { useToast } from '@/shared/ui/useToast'
 import { QueryErrorState } from '@/shared/ui/QueryErrorState'
+import { ProfileCard, ProfileHero, ProfileInfoItem, ProfilePage } from '@/shared/ui/ProfileLayout'
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
+}
+
+/** Private, self-only photo — never a public URL (unlike the office's own logo), fetched as an
+ * authenticated blob and re-fetched when photoVersion changes. */
+function useMyPhotoUrl(hasPhoto: boolean, photoVersion: string | null | undefined): string | null {
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!hasPhoto) return
+    let objectUrl: string | null = null
+    let cancelled = false
+    void officeUserProfileApi.getPhoto().then(({ blob }) => {
+      if (cancelled) return
+      objectUrl = URL.createObjectURL(blob)
+      setPhotoUrl(objectUrl)
+    })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [hasPhoto, photoVersion])
+  // Never show a stale blob URL once the server says there's no photo anymore.
+  return hasPhoto ? photoUrl : null
 }
 
 export default function MyOfficeProfilePage() {
@@ -27,6 +48,7 @@ export default function MyOfficeProfilePage() {
   const { data: profile, isLoading, error: loadError } = useMyOfficeUserProfile()
   const updateProfile = useUpdateMyOfficeUserProfile()
   const uploadPhoto = useUploadOfficeUserPhoto()
+  const photoUrl = useMyPhotoUrl(profile?.hasPhoto ?? false, profile?.photoVersion)
 
   if (loadError) return <QueryErrorState error={loadError} />
 
@@ -35,35 +57,50 @@ export default function MyOfficeProfilePage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <BackToHomeLink />
-      <PageHeader title={t('pageTitle')} />
+    <ProfilePage
+      top={<BackToHomeLink />}
+      hero={
+        <ProfileHero
+          avatarUrl={photoUrl}
+          name={profile.fullName}
+          title={t(`role.${profile.role}`)}
+          subtitle={profile.officeName}
+          facts={[{ icon: 'mail', text: profile.email }]}
+          onPhotoSelected={(file) => uploadPhoto.mutate(file)}
+          isUploadingPhoto={uploadPhoto.isPending}
+          photoLabel={profile.hasPhoto ? t('replacePhoto') : t('uploadPhoto')}
+          photoHint={profile.hasPhoto ? t('photoHint') : `${t('noPhotoUploaded')} ${t('photoCameraHint')} ${t('photoHint')}`}
+          photoError={errorMessage(uploadPhoto.error)}
+        />
+      }
+    >
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <ProfileCard icon="id" title={t('accountSection')}>
+          <div className="flex flex-col gap-4">
+            <ProfileInfoItem icon="mail" label={t('emailLabel')} value={profile.email} ltr />
+            <ProfileInfoItem icon="shield" label={t('roleLabel')} value={t(`role.${profile.role}`)} />
+            {profile.officeName && <ProfileInfoItem icon="building" label={t('officeLabel')} value={profile.officeName} />}
+            <p className="rounded-200 bg-surface-muted p-3 text-xs text-content-tertiary">{t('emailHint')}</p>
+          </div>
+        </ProfileCard>
 
-      <MyPhotoCard
-        hasPhoto={profile.hasPhoto}
-        photoVersion={profile.photoVersion}
-        isUploading={uploadPhoto.isPending}
-        error={errorMessage(uploadPhoto.error)}
-        onUpload={(file) => uploadPhoto.mutate(file)}
-      />
-
-      {/* Keyed by userId so local edit-state resets correctly if the signed-in account ever
-       * changes without a full page reload — same guard as every "edit-local-state-seeded-from-a-
-       * fetched-record" form in this app. */}
-      <ProfileForm
-        key={profile.userId}
-        profile={profile}
-        isSaving={updateProfile.isPending}
-        saveError={errorMessage(updateProfile.error)}
-        onSave={(fullName) =>
-          updateProfile.mutate({ fullName }, { onSuccess: () => toast.success(t('saveSuccess')) })
-        }
-      />
-    </div>
+        {/* Keyed by userId so local edit-state resets correctly if the signed-in account ever
+         * changes without a full page reload. */}
+        <ProfileCard icon="person" title={t('editSection')}>
+          <NameForm
+            key={profile.userId}
+            profile={profile}
+            isSaving={updateProfile.isPending}
+            saveError={errorMessage(updateProfile.error)}
+            onSave={(fullName) => updateProfile.mutate({ fullName }, { onSuccess: () => toast.success(t('saveSuccess')) })}
+          />
+        </ProfileCard>
+      </div>
+    </ProfilePage>
   )
 }
 
-function ProfileForm({
+function NameForm({
   profile,
   isSaving,
   saveError,
@@ -75,9 +112,8 @@ function ProfileForm({
   onSave: (fullName: string) => void
 }) {
   const { t } = useTranslation('officeUserProfile')
-  // Seeded once from the already-loaded profile (this component only ever mounts once `profile`
-  // exists, and remounts via the parent's `key={profile.userId}` if the account changes) — no
-  // effect-based sync needed.
+  // Seeded once from the already-loaded profile; the parent remounts this via `key` if the
+  // account changes — no effect-based sync needed.
   const [fullName, setFullName] = useState(profile.fullName)
 
   function handleSubmit(e: FormEvent) {
@@ -86,36 +122,18 @@ function ProfileForm({
   }
 
   return (
-    <Card>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <TextInput
-          id="fullName"
-          label={t('fullNameLabel')}
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-        />
-
-        <TextInput
-          id="email"
-          type="email"
-          label={t('emailLabel')}
-          value={profile.email}
-          disabled
-          helperText={t('emailHint')}
-        />
-
-        <TextInput id="role" label={t('roleLabel')} value={t(`role.${profile.role}`)} disabled />
-
-        {profile.officeName && (
-          <TextInput id="officeName" label={t('officeLabel')} value={profile.officeName} disabled />
-        )}
-
-        {saveError && <p className="text-sm text-danger">{saveError}</p>}
-
-        <Button type="submit" variant="primary" disabled={isSaving || !fullName.trim()} className="self-start">
-          {t('saveAction')}
-        </Button>
-      </form>
-    </Card>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <TextInput id="fullName" label={t('fullNameLabel')} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      {saveError && <p className="text-sm text-danger">{saveError}</p>}
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={isSaving || !fullName.trim() || fullName.trim() === profile.fullName}
+        loading={isSaving}
+        className="self-start"
+      >
+        {t('saveAction')}
+      </Button>
+    </form>
   )
 }
