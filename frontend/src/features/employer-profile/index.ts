@@ -11,3 +11,4 @@ export type {
   EmployerDocumentTypeCode,
 } from './types/employerProfile.types'
 export { useMyEmployerCard } from './api/employerProfile.queries'
+export { EmployerOwnerSync } from './components/EmployerOwnerSync'

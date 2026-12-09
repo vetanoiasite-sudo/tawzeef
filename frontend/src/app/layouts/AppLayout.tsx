@@ -6,7 +6,7 @@ import { NewActivityPopup, NotificationBell } from '@/features/notifications'
 import { usePublicOffices } from '@/features/auth/api/auth.queries'
 import { useMyJobSeekerProfile } from '@/features/jobseeker-profile/api/jobSeekerProfile.queries'
 import { jobSeekerProfileApi } from '@/features/jobseeker-profile/api/jobSeekerProfile.api'
-import { useMyEmployerCard } from '@/features/employer-profile'
+import { EmployerOwnerSync, useMyEmployerCard } from '@/features/employer-profile'
 import { useMyOfficeUserProfile, officeUserProfileApi } from '@/features/office-user-profile'
 import { OfficePermissionsSync } from '@/features/office-users'
 import { useAccess } from '@/shared/auth/useAccess'
@@ -94,6 +94,18 @@ function AppLayoutChrome() {
   // hasn't. Mirrors the post-login redirect (roleLandingPath, also used by LoginPage.tsx) so the
   // logo always means "my own home screen", for every role.
   const homeLink = user ? roleLandingPath(user.role) : '/'
+  // 2026-12-09: the photo + name at the top of the menu opens the account's own profile for every
+  // role that has one (it used to work for office members only).
+  const ownProfilePath =
+    user?.role === 'JobSeeker'
+      ? '/profile'
+      : user?.role === 'Employer'
+        ? hasPermission('employers.viewown')
+          ? '/company-profile'
+          : null
+        : hasPermission('officeuserprofile.view')
+          ? '/office/my-profile'
+          : null
 
   // Confirmed 2026-11-24 (real bug): clearSession alone left the user on whatever protected page
   // they were viewing; RequireAuth then redirected to /login?redirect=<that-same-page>, so logging
@@ -397,6 +409,7 @@ function AppLayoutChrome() {
   return (
     <div className="flex min-h-screen flex-col bg-surface">
       <OfficePermissionsSync />
+      <EmployerOwnerSync />
       <header
         className={clsx(
           'fixed inset-x-0 top-0 z-30 backdrop-saturate-150',
@@ -494,12 +507,9 @@ function AppLayoutChrome() {
             </div>
 
             {/* Profile header — the account's own photo (personal photo / job seeker photo /
-             *  company logo), name and role, always first, with the link list below it. Clickable
-             *  through to /office/my-profile for an office member (confirmed 2026-11-29) — every
-             *  other role's header stays a plain display block, same as before. */}
-            {user && (
-              <ProfileHeader user={user} onNavigate={() => setMenuOpen(false)} hasOwnProfile={hasPermission('officeuserprofile.view')} />
-            )}
+             *  company logo), name and role, always first, with the link list below it. Opens the
+             *  account's own profile (ownProfilePath, 2026-12-09 — every role that has one). */}
+            {user && <ProfileHeader user={user} onNavigate={() => setMenuOpen(false)} profilePath={ownProfilePath} />}
 
             <div className="flex-1 overflow-y-auto px-4 py-3">
               <nav className="flex flex-col gap-0.5">{renderNavLinks(drawerLinkClasses)}</nav>
@@ -527,11 +537,12 @@ function AppLayoutChrome() {
 function ProfileHeader({
   user,
   onNavigate,
-  hasOwnProfile,
+  profilePath,
 }: {
   user: SessionUser
   onNavigate: () => void
-  hasOwnProfile: boolean
+  /** The account's own profile page, or null when it has none (company staff, advertiser). */
+  profilePath: string | null
 }) {
   const content = (
     <>
@@ -545,12 +556,12 @@ function ProfileHeader({
   const className =
     'flex shrink-0 items-center gap-3 border-b border-border-primary bg-gradient-to-b from-brand-soft/70 to-transparent px-4 py-5'
 
-  if (!hasOwnProfile) {
+  if (!profilePath) {
     return <div className={className}>{content}</div>
   }
 
   return (
-    <Link to="/office/my-profile" onClick={onNavigate} className={clsx(className, 'transition-colors duration-150 hover:from-brand-soft')}>
+    <Link to={profilePath} onClick={onNavigate} className={clsx(className, 'transition-colors duration-150 hover:from-brand-soft')}>
       {content}
     </Link>
   )
