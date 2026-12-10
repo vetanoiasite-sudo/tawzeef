@@ -195,6 +195,7 @@ function AppLayoutChrome() {
       officeCan('jobadvertisementpackages.view') ||
       officeCan('advertisementpayments.view') ||
       hasPermission('auditlogs.view') ||
+      officeCan('reports.view') ||
       officeCan('commercialadpackages.view') ||
       (user?.role === 'SuperAdmin' && hasPermission('platformsettings.view'))
     const showPersonalGroup = hasPermission('officeuserprofile.view')
@@ -368,6 +369,12 @@ function AppLayoutChrome() {
         {hasPermission('auditlogs.view') && (
           <Link to="/audit-log" className={linkClassName}>
             {t('auditLog:pageTitle')}
+          </Link>
+        )}
+        {/* 2026-12-10: the office's period report as Excel (مدير الخدمة and أبونا). */}
+        {officeCan('reports.view') && (
+          <Link to="/office/reports" className={linkClassName}>
+            التقارير
           </Link>
         )}
         {/* Platform-wide settings (currencies, advertisement defaults — shared by every office,

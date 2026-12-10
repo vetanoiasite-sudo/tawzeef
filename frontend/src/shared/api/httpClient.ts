@@ -147,14 +147,14 @@ async function requestPaged<T>(
 /** For an endpoint that streams a file (e.g. a gated CV download) instead of a ServiceResult
  * envelope — a plain <a href> can't carry the Authorization header, so this fetches the bytes
  * with it and hands back a Blob the caller turns into a download. */
-async function requestBlob(path: string): Promise<{ blob: Blob; fileName: string }> {
+async function requestBlob(path: string, query?: RequestOptions['query']): Promise<{ blob: Blob; fileName: string }> {
   const headers: HeadersInit = {}
   const token = getAuthToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
 
   let response: Response
   try {
-    response = await fetch(buildUrl(path), { method: 'GET', headers, cache: 'no-store' })
+    response = await fetch(buildUrl(path, query), { method: 'GET', headers, cache: 'no-store' })
   } catch {
     throw new ApiError('network', ['تعذر الوصول إلى الخادم. تحقق من اتصالك بالإنترنت.'])
   }
@@ -173,14 +173,25 @@ async function requestBlob(path: string): Promise<{ blob: Blob; fileName: string
   }
 
   const blob = await response.blob()
-  const match = /filename="?([^";]+)"?/i.exec(response.headers.get('Content-Disposition') ?? '')
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  // An Arabic file name (the Excel downloads, 2026-12-10) comes as RFC 5987 filename*=UTF-8''… —
+  // read that first; the plain filename= is only the ASCII fallback.
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
+  if (encoded?.[1]) {
+    try {
+      return { blob, fileName: decodeURIComponent(encoded[1].trim()) }
+    } catch {
+      // fall through to the plain name
+    }
+  }
+  const match = /filename="?([^";]+)"?/i.exec(disposition)
   return { blob, fileName: match?.[1] ?? 'download' }
 }
 
 export const httpClient = {
   get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
   getPaged: <T>(path: string, query?: RequestOptions['query']) => requestPaged<T>(path, query),
-  getBlob: (path: string) => requestBlob(path),
+  getBlob: (path: string, query?: RequestOptions['query']) => requestBlob(path, query),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>('POST', path, body, options),
   put: <T>(path: string, body?: unknown, options?: RequestOptions) =>

@@ -13,6 +13,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
 
 const COMPLAINT_THRESHOLD = 3
 
@@ -46,7 +47,11 @@ export default function ReviewQueuePage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
       <BackToHomeLink />
-      <PageHeader title={t('queueTitle')} />
+      {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
+      <PageHeader
+        title={t('queueTitle')}
+        action={<ExcelDownloadButton path="/api/office/exports/employers" query={{ verificationStatus }} />}
+      />
 
       <FilterChips
         options={STATUS_FILTERS.map((status) => ({

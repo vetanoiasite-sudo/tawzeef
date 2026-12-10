@@ -14,6 +14,7 @@ import { FilterChips } from '@/shared/ui/FilterChips'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
 
 const PAGE_SIZE = 20
 type StatusFilter = JobAdvertisementStatusCode | 'all'
@@ -41,7 +42,11 @@ export default function ReviewQueuePage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
       <BackToHomeLink />
-      <PageHeader title={t('queueTitle')} />
+      {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
+      <PageHeader
+        title={t('queueTitle')}
+        action={<ExcelDownloadButton path="/api/office/exports/job-advertisements" query={{ status }} />}
+      />
 
       <FilterChips<StatusFilter>
         options={[

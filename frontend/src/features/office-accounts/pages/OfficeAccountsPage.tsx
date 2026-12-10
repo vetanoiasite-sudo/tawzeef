@@ -17,6 +17,7 @@ import { OldPriceBadge } from '@/shared/ui/OldPriceBadge'
 import { useFilePreview } from '@/shared/hooks/useFilePreview'
 import { formatDate, formatDateTime, formatTime } from '@/shared/lib/arabicDates'
 import { formatNumber } from '@/shared/lib/formatNumber'
+import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
 
 const PAGE_SIZE = 20
 const MONTH_NAMES_AR = [
@@ -82,7 +83,16 @@ export default function OfficeAccountsPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <BackToHomeLink />
-      <PageHeader title={t('pageTitle')} />
+      {/* 2026-12-10: the chosen month/day (and name search) as Excel, with a totals sheet. */}
+      <PageHeader
+        title={t('pageTitle')}
+        action={
+          <ExcelDownloadButton
+            path="/api/office/exports/accounts"
+            query={{ year, month, day, employerName: employerName || undefined }}
+          />
+        }
+      />
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

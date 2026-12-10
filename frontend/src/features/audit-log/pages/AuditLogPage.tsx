@@ -13,16 +13,17 @@ import { Select } from '@/shared/ui/Select'
 import { formatDateTime } from '@/shared/lib/arabicDates'
 
 const PAGE_SIZE = 20
-const TARGET_TYPES: AuditLogTargetTypeCode[] = ['JobSeeker', 'Employer']
+const TARGET_TYPES: AuditLogTargetTypeCode[] = ['JobSeeker', 'Employer', 'ExcelFile']
 const DECISION_TYPES: AuditLogDecisionTypeCode[] = [
   'Suspend',
   'Reinstate',
   'StopCooperation',
   'ResumeCooperation',
+  'Downloaded',
 ]
 
 /** سجل التدقيق — a read-only viewer over OfficeDecision rows (suspend/reinstate/stop-cooperation/
- * resume-cooperation). Office staff implicitly see only their own office (the backend scopes it
+ * resume-cooperation, and since 2026-12-10 every Excel download — who downloaded which file). Office staff implicitly see only their own office (the backend scopes it
  * server-side); SuperAdmin sees every office, so the office name column stays visible for them. */
 export default function AuditLogPage() {
   const { t } = useTranslation('auditLog')
@@ -88,8 +89,12 @@ export default function AuditLogPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-content-primary">
                   {t(`decisionType.${entry.decisionType}`)}
-                  {' — '}
-                  {entry.targetName ?? t(`targetType.${entry.targetType}`)}
+                  {entry.decisionType !== 'Downloaded' && (
+                    <>
+                      {' — '}
+                      {entry.targetName ?? t(`targetType.${entry.targetType}`)}
+                    </>
+                  )}
                 </span>
                 <span className="text-sm text-content-tertiary">
                   {formatDateTime(entry.decidedAt)}
@@ -109,7 +114,7 @@ export default function AuditLogPage() {
 
               {entry.reason && (
                 <p className="text-sm text-content-secondary">
-                  {t('columnReason')}: {entry.reason}
+                  {entry.decisionType === 'Downloaded' ? t('columnFile') : t('columnReason')}: {entry.reason}
                 </p>
               )}
             </Card>

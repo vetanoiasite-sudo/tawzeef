@@ -1,9 +1,10 @@
 /** Mirrors backend/src/Tawzeef.Application/Features/AuditLog/AuditLogDtos.cs. */
 
-export type AuditLogTargetTypeCode = 'JobSeeker' | 'Employer'
+/** ExcelFile / Downloaded (2026-12-10): every Excel download is on record. */
+export type AuditLogTargetTypeCode = 'JobSeeker' | 'Employer' | 'ExcelFile'
 
 export type AuditLogDecisionTypeCode =
-  'Suspend' | 'Reinstate' | 'StopCooperation' | 'ResumeCooperation'
+  'Suspend' | 'Reinstate' | 'StopCooperation' | 'ResumeCooperation' | 'Downloaded'
 
 export type AuditLogEntry = {
   id: string
