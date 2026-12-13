@@ -1,12 +1,13 @@
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { MatchBadge, useJobSearch } from '@/features/public-jobs'
 import type { JobListItem } from '@/features/public-jobs'
 import { useJobCategories } from '@/features/job-categories'
 import { useGovernorates } from '@/features/governorates'
 import { CompanyCard, useCooperatingCompanies } from '@/features/cooperating-companies'
+import { roleLandingPath } from '@/shared/auth/roleLandingPath'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { Button } from '@/shared/ui/Button'
 import { Reveal } from '@/shared/ui/Reveal'
@@ -15,6 +16,14 @@ import { JobTermsChips } from '@/shared/ui/JobTermsChips'
 import { formatNumber } from '@/shared/lib/formatNumber'
 
 export default function HomePage() {
+  // 2026-12-13 (real bug): a signed-in member who trimmed the URL down to the bare site address
+  // landed on this visitors' homepage under their own member header. "/" now means "my home"
+  // for anyone signed in, same as the logo and the post-login redirect (roleLandingPath).
+  // Visitors still get the homepage; a role with no landing page of its own ("/") stays here.
+  const user = useSessionStore((s) => s.user)
+  const landing = user ? roleLandingPath(user.role) : '/'
+  if (landing !== '/') return <Navigate to={landing} replace />
+
   return (
     <div className="flex flex-col">
       <HeroSearch />
