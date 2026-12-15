@@ -5,7 +5,7 @@ import { PAGE_HELP } from './pageHelp'
 /** The site name from index.html, kept as the suffix of every tab title. */
 const SITE_NAME = typeof document !== 'undefined' ? document.title : ''
 
-/** Screens with no "شرح الصفحة" entry (visitors' pages, sign-up and login). */
+/** Screens with no "شرح الصفحة" entry (visitors' pages, sign-up, login, advertiser, super admin). */
 const EXTRA_TITLES: { path: string; title: string }[] = [
   { path: '/login', title: 'تسجيل الدخول' },
   { path: '/register/job-seeker', title: 'تسجيل باحث عن عمل' },
@@ -20,6 +20,13 @@ const EXTRA_TITLES: { path: string; title: string }[] = [
   { path: '/companies', title: 'الشركات المتعاونة' },
   { path: '/companies/:id', title: 'بيانات الشركة' },
   { path: '/forbidden', title: 'مش مسموح' },
+  // Advertiser and super-admin screens have no "شرح الصفحة" entry either.
+  { path: '/advertiser/dashboard', title: 'إعلاناتي التجارية' },
+  { path: '/advertiser/commercial-ads/new', title: 'إعلان جديد' },
+  { path: '/advertiser/commercial-ads/:id', title: 'تفاصيل الإعلان' },
+  { path: '/super-admin/dashboard', title: 'لوحة الإدارة' },
+  { path: '/super-admin/offices', title: 'مكاتب التوظيف' },
+  { path: '/super-admin/settings', title: 'إعدادات المنصة' },
 ]
 
 // Static paths first, so "/office/job-seekers/employed" never resolves to ".../:id".
