@@ -75,7 +75,7 @@ export function OfficeRow({
         />
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium text-text">{office.name}</p>
+            <p className="font-medium text-text">{office.arName || office.name}</p>
             <StatusTag domain="office" value={office.status} label={t(`status.${office.status}`)} />
           </div>
           <p className="text-sm text-text-muted">

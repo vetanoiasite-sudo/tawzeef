@@ -1,6 +1,6 @@
 export const employerJobAdsAr = {
   pageTitle: 'إعلاناتي الوظيفية',
-  createAction: 'إعلان وظيفة جديدة',
+  createAction: 'إعلان وظيفة جديد',
   profileIncompleteWarning: 'لازم تكمل ملف الشركة وترسله للمراجعة الأول قبل ما تقدر تنشر إعلان وظيفة.',
   completeProfileAction: 'إكمال ملف الشركة',
   profileWaitingForOffice: 'ملف شركتك عند المكتب بيتراجع دلوقتي — أول ما يتوافق عليه تقدر تعمل إعلان وظيفة.',

@@ -28,8 +28,13 @@ export function OfficeMultiSelect({
   const excluded = new Set(excludeOfficeIds ?? [])
   const selectable = (offices ?? []).filter((office) => !excluded.has(office.id))
 
+  // 2026-12-15 E2E: ticking every office one by one (often the only one) now shows "اختار كل
+  // المكاتب" ticked too, and unticking it clears them all, instead of the two disagreeing.
+  const everyOfficePicked =
+    selectable.length > 0 && selectable.every((office) => value.officeIds.includes(office.id))
+
   function toggleAll(checked: boolean) {
-    onChange({ officeIds: checked ? [] : value.officeIds, allOffices: checked })
+    onChange({ officeIds: [], allOffices: checked })
   }
 
   function toggleOffice(officeId: string, checked: boolean) {
@@ -44,7 +49,7 @@ export function OfficeMultiSelect({
       <label className="flex cursor-pointer items-center gap-2 rounded-200 border border-border-primary bg-surface px-3 py-2.5 text-[14px] font-bold text-content-primary">
         <input
           type="checkbox"
-          checked={value.allOffices}
+          checked={value.allOffices || everyOfficePicked}
           onChange={(e) => toggleAll(e.target.checked)}
           className="size-4 accent-brand"
         />
