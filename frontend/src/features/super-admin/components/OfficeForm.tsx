@@ -99,6 +99,10 @@ export function OfficeForm({
             }}
           >
             <option value="">—</option>
+            {/* 2026-12-15: older offices may hold a value outside the list — show it instead of "—". */}
+            {governorate && governorates && !governorates.some((g) => g.name === governorate) && (
+              <option value={governorate}>{governorate}</option>
+            )}
             {(governorates ?? []).map((g) => (
               <option key={g.id} value={g.name}>
                 {g.name}
@@ -109,10 +113,11 @@ export function OfficeForm({
             id="officeCity"
             label={t('cityLabel')}
             value={city}
-            disabled={!selectedGovernorateId}
+            disabled={!selectedGovernorateId && !city}
             onChange={(e) => setCity(e.target.value)}
           >
             <option value="">—</option>
+            {city && !(cities ?? []).some((c) => c.name === city) && <option value={city}>{city}</option>}
             {(cities ?? []).map((c) => (
               <option key={c.id} value={c.name}>
                 {c.name}

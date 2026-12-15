@@ -31,6 +31,7 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
   const { data: currencies } = useSupportedCurrencies()
 
   const label = t(`settingLabel.${setting.key}`, { defaultValue: setting.key })
+  const help = t(`settingHelp.${setting.key}`, { defaultValue: setting.description ?? '' })
 
   function handleSave() {
     update.mutate(
@@ -49,7 +50,7 @@ function SettingRow({ setting }: { setting: PlatformSetting }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-bold text-content-primary">{label}</p>
-          <p className="text-sm text-content-tertiary">{setting.description}</p>
+          <p className="text-sm text-content-tertiary">{help}</p>
         </div>
         {!editing && (
           <Button
