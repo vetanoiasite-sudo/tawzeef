@@ -62,3 +62,16 @@ export type MyOfficePermissions = {
   permissions: OfficePermissionLabel[]
   permissionCodes: string[]
 }
+
+/** "دعوات مستنية" (2026-12-15): an invite sent but not accepted yet. */
+export type OfficeStaffInvite = {
+  id: string
+  fullName: string
+  email: string
+  role: string
+  templateNames: string[]
+  sentAt: string
+  expiresAt: string
+  isExpired: boolean
+  canManage: boolean
+}

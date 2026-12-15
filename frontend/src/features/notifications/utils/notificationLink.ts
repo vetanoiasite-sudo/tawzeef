@@ -42,6 +42,7 @@ export function getNotificationLink(
     // --- Employer recipient ---
     // 2026-12-09: answered on the applicant's page (older ones point at the report → dashboard).
     case 'HiringFollowUp.EmployerCheckIn':
+    case 'Interview.ResultReminder': // 2026-12-15: "سجّل نتيجة المقابلة"
       return relatedType === 'JobApplication' ? `/employer/applications/${relatedId}` : '/employer/dashboard'
     case 'JobApplication.PendingReminder':
     case 'JobApplication.Submitted':

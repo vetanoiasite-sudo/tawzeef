@@ -13,7 +13,7 @@ export default function TermsPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold text-content-primary">الشروط والأحكام</h1>
         <p className="text-sm font-medium text-content-secondary">
-          منصة توظيف القديسين – فرص العمل والتوظيف والتطوير المهني
+          منصة توظيف – فرص العمل والتوظيف والتطوير المهني
         </p>
       </div>
 

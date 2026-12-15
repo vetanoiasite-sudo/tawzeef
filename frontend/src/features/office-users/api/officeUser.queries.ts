@@ -31,7 +31,34 @@ export function useInviteOfficeUser() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: officeUserApi.invite,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeUserKeys.list() }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: officeUserKeys.list() })
+      void queryClient.invalidateQueries({ queryKey: officeUserKeys.invites() })
+    },
+  })
+}
+
+/** "دعوات مستنية" (2026-12-15). */
+export function usePendingOfficeInvites() {
+  return useQuery({
+    queryKey: officeUserKeys.invites(),
+    queryFn: officeUserApi.listInvites,
+  })
+}
+
+export function useResendOfficeInvite() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: officeUserApi.resendInvite,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeUserKeys.invites() }),
+  })
+}
+
+export function useCancelOfficeInvite() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: officeUserApi.cancelInvite,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeUserKeys.invites() }),
   })
 }
 

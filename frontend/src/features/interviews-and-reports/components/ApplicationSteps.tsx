@@ -247,19 +247,25 @@ function InterviewStep({ flow, mode, canAct, interviewDone }: { flow: Applicatio
   const stage = flow.stage
 
   if (stage === 'ContactedInterviewScheduled' && i) {
+    // 2026-12-15 (product owner): the result only once the interview time has passed (the API
+    // refuses it before) — the company gets a reminder then.
+    const timePassed = !i.scheduledAt || new Date(i.scheduledAt).getTime() <= Date.now()
     return (
       <div className="flex flex-col gap-3">
         <InterviewInfo at={i.scheduledAt} place={i.locationOrMeetingDetails} />
         {mode === 'seeker' && <p className="text-xs text-text-muted">هيوصلك تذكير قبل المقابلة بيوم. بالتوفيق!</p>}
         {canAct && open === null && (
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setOpen('result')}>سجّل نتيجة المقابلة</Button>
+            {timePassed && <Button onClick={() => setOpen('result')}>سجّل نتيجة المقابلة</Button>}
             <Button variant="secondary" onClick={() => setOpen('move')}>تغيير الميعاد</Button>
             <Button variant="ghost" loading={cancel.isPending}
               onClick={() => cancel.mutate(undefined, { onSuccess: () => toast.success('اتلغت المقابلة.') })}>
               إلغاء المقابلة
             </Button>
           </div>
+        )}
+        {canAct && !timePassed && (
+          <p className="text-xs text-text-muted">تقدر تسجّل نتيجة المقابلة بعد ميعادها — هيوصلك تنبيه أول ما الميعاد يعدّي.</p>
         )}
         {open === 'move' && <InterviewForm applicationId={flow.applicationId} initial={{ at: i.scheduledAt, place: i.locationOrMeetingDetails }} onDone={() => setOpen(null)} />}
         {open === 'result' && <ResultForm applicationId={flow.applicationId} onDone={() => setOpen(null)} />}

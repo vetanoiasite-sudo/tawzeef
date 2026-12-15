@@ -6,6 +6,7 @@ import { useSessionStore } from '@/shared/auth/sessionStore'
 import { useToast } from '@/shared/ui/useToast'
 import { InviteOfficeUserForm } from '../components/InviteOfficeUserForm'
 import { OfficeUserRow } from '../components/OfficeUserRow'
+import { PendingInvitesSection } from '../components/PendingInvitesSection'
 import {
   useDeactivateOfficeUser,
   useInviteOfficeUser,
@@ -72,6 +73,8 @@ export default function OfficeUsersPage() {
           onCancel={() => setShowInvite(false)}
         />
       )}
+
+      <PendingInvitesSection canInvite={canInvite} />
 
       {deactivateUser.error && <p className="text-sm text-danger">{errorMessage(deactivateUser.error)}</p>}
 
