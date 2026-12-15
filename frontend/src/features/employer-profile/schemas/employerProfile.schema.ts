@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { egyptianMobileSchema } from '@/shared/lib/egyptianMobile'
 
 export const employerProfileFormSchema = z.object({
   businessActivity: z.string().trim().max(200, 'validation:tooLong'),
@@ -17,11 +18,8 @@ export const employerProfileFormSchema = z.object({
   businessType: z.enum(['Other', 'Pharmacy', 'Shop']),
   website: z.string().trim().max(300, 'validation:tooLong'),
   hiringContactName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
-  hiringContactPhone: z
-    .string()
-    .trim()
-    .min(1, 'validation:required')
-    .regex(/^\+?[0-9]{8,15}$/, 'validation:phoneFormat'),
+  // 2026-12-15: a person's mobile — Egyptian only (shared/lib/egyptianMobile.ts).
+  hiringContactPhone: egyptianMobileSchema,
   hiringContactEmail: z.union([z.literal(''), z.email('validation:emailFormat')]),
 })
 export type EmployerProfileFormValues = z.infer<typeof employerProfileFormSchema>

@@ -15,6 +15,7 @@ export const officeJobAdsReviewApi = {
     httpClient.getPaged<OfficeJobAdListItem[]>('/api/office/job-advertisements', {
       status: filter.status,
       awaitingPaymentOnly: filter.awaitingPaymentOnly,
+      search: filter.search || undefined,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

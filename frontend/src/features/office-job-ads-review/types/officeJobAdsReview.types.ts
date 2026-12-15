@@ -132,6 +132,8 @@ export type UpdateJobAdPayload = JobRequirementsRequest & {
 }
 
 export type ReviewQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   status?: JobAdvertisementStatusCode
   /** Confirmed 2026-11-30: the office dashboard's "awaiting payment" stat — Published ads with no
    * Paid payment yet (replaces the old ApprovedAwaitingPayment status filter, now that approval

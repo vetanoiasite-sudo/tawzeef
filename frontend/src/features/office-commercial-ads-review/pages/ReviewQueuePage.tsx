@@ -14,6 +14,7 @@ import { FilterChips } from '@/shared/ui/FilterChips'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const PAGE_SIZE = 20
 type StatusFilter = CommercialAdStatusCode | 'all'
@@ -32,16 +33,34 @@ export default function ReviewQueuePage() {
   const { t } = useTranslation('officeCommercialAdsReview')
   const [status, setStatus] = useState<CommercialAdStatusCode | undefined>(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
   const [refunding, setRefunding] = useState<CommercialAdListItem | null>(null)
   const { hasPermission } = useAccess()
   const canRefund = hasPermission('commercialads.refund')
 
-  const { data, isLoading } = useCommercialAdsReviewQueue({ status, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useCommercialAdsReviewQueue({ search, status, pageIndex, pageSize: PAGE_SIZE })
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
       <BackToHomeLink />
       <PageHeader title={t('queueTitle')} />
+
+      <ListSearchBox
+
+        id="commercialAdSearch"
+
+        placeholder="ابحث: عنوان الإعلان أو اسم المعلن/موبايله"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
+      />
 
       <FilterChips<StatusFilter>
         options={[

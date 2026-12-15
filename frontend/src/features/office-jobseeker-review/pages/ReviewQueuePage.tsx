@@ -14,6 +14,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatDate } from '@/shared/lib/arabicDates'
 import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const COMPLAINT_THRESHOLD = 3
 
@@ -34,8 +35,10 @@ export default function ReviewQueuePage() {
   const { t } = useTranslation('officeJobSeekerReview')
   const [reviewStatus, setReviewStatus] = useState<JobSeekerReviewStatusCode | undefined>(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useReviewQueue({ reviewStatus, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useReviewQueue({ search, reviewStatus, pageIndex, pageSize: PAGE_SIZE })
 
   function handleFilterChange(next: StatusFilterValue) {
     setReviewStatus(next === 'all' ? undefined : next)
@@ -48,7 +51,23 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/job-seekers" query={{ reviewStatus }} />}
+        action={<ExcelDownloadButton path="/api/office/exports/job-seekers" query={{ reviewStatus, search: search || undefined }} />}
+      />
+
+      <ListSearchBox
+
+        id="jobSeekerSearch"
+
+        placeholder="ابحث: اسم، موبايل، رقم قومي أو إيميل"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
       />
 
       <FilterChips

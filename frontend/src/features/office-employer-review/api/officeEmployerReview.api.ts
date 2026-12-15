@@ -11,6 +11,7 @@ export const officeEmployerReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
     httpClient.getPaged<OfficeEmployerListItem[]>('/api/office/employers', {
       verificationStatus: filter.verificationStatus,
+      search: filter.search || undefined,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

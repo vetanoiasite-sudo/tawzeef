@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { egyptianMobileSchema } from '@/shared/lib/egyptianMobile'
 import { GENDERS } from '@/shared/lib/jobRequirements'
 import {
   requireConscription,
@@ -7,13 +8,9 @@ import {
   requireJobData,
 } from '@/shared/lib/jobSeekerRequiredFields'
 
-// Loose international format — the backend is the source of truth for what counts as a valid
-// number (AuthDtos.cs: [Required, MaxLength(30)]); this only catches obvious typos early.
-const phoneSchema = z
-  .string()
-  .trim()
-  .min(1, 'validation:required')
-  .regex(/^\+?[0-9]{8,15}$/, 'validation:phoneFormat')
+// 2026-12-15 (UX review, product owner): Egyptian mobile only — shared/lib/egyptianMobile.ts.
+// The backend applies the same rule and stores the number as "01XXXXXXXXX".
+const phoneSchema = egyptianMobileSchema
 
 export const requestOtpSchema = z.object({
   phoneNumber: phoneSchema,

@@ -14,6 +14,8 @@ export type Suggestion = {
 }
 
 export type SuggestionQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   status?: SuggestionStatusCode
   pageIndex: number
   pageSize: number

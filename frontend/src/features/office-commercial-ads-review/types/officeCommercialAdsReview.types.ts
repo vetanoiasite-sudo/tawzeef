@@ -84,6 +84,8 @@ export type CommercialAdDetail = {
 }
 
 export type ReviewQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   status?: CommercialAdStatusCode
   pageIndex: number
   pageSize: number

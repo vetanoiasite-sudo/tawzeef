@@ -15,6 +15,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const PAGE_SIZE = 20
 type StatusFilter = JobAdvertisementStatusCode | 'all'
@@ -33,11 +34,13 @@ export default function ReviewQueuePage() {
   const { t } = useTranslation('officeJobAdsReview')
   const [status, setStatus] = useState<JobAdvertisementStatusCode | undefined>(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
   const [refunding, setRefunding] = useState<OfficeJobAdListItem | null>(null)
   const { hasPermission } = useAccess()
   const canRefund = hasPermission('jobadvertisements.refund')
 
-  const { data, isLoading } = useReviewQueue({ status, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useReviewQueue({ search, status, pageIndex, pageSize: PAGE_SIZE })
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -45,7 +48,23 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/job-advertisements" query={{ status }} />}
+        action={<ExcelDownloadButton path="/api/office/exports/job-advertisements" query={{ status, search: search || undefined }} />}
+      />
+
+      <ListSearchBox
+
+        id="jobAdSearch"
+
+        placeholder="ابحث: اسم الوظيفة أو الشركة"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
       />
 
       <FilterChips<StatusFilter>

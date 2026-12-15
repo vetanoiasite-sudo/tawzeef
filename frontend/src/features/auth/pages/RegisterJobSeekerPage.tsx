@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { useToast } from '@/shared/ui/useToast'
+import { LoadingState } from '@/shared/ui/LoadingState'
 import {
   ALL_DOCUMENT_TYPES,
   REQUIRED_DOCUMENT_TYPES,
@@ -38,8 +39,12 @@ import { EmailStep } from '../components/EmailStep'
 import { JobDataStep, type StagedCourse } from '../components/JobDataStep'
 import { OtpStep } from '../components/OtpStep'
 import { PersonalDataStep } from '../components/PersonalDataStep'
-import { REGISTRATION_STEPS_JOB_SEEKER, RegistrationStepper } from '../components/RegistrationStepper'
+import {
+  REGISTRATION_STEPS_JOB_SEEKER,
+  RegistrationStepper,
+} from '../components/RegistrationStepper'
 import { TermsStep } from '../components/TermsStep'
+import { useRegistrationDraft, useWizardStep, withoutPasswords } from '../lib/registrationDraft'
 import type {
   JobSeekerJobDataFormValues,
   JobSeekerPersonalDataFormValues,
@@ -47,6 +52,24 @@ import type {
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
+}
+
+const STEPS = ['email', 'otp', 'terms', 'documents', 'personal-data', 'job-data'] as const
+type Step = (typeof STEPS)[number]
+type PersonalDraft = Partial<Omit<JobSeekerPersonalDataFormValues, 'password' | 'confirmPassword'>>
+
+/** What the browser keeps between reloads (lib/registrationDraft.ts) — never the password. */
+type JobSeekerDraft = {
+  step: Step
+  email: string
+  otpToken: string
+  acceptTerms: boolean
+  stagedDocuments: Partial<Record<JobSeekerDocumentTypeCode, File>>
+  personalDraft: PersonalDraft | null
+  jobDataDraft: Partial<JobSeekerJobDataFormValues> | null
+  stagedLanguages: CreateJobSeekerLanguageFormValues[]
+  stagedCourses: StagedCourse[]
+  stagedExperiences: CreateJobSeekerExperienceFormValues[]
 }
 
 // Confirmed 2026-12-02 (خطوات التسجيل لطالب العمل.docx): document staging runs BEFORE "بيانات
@@ -61,25 +84,93 @@ export default function RegisterJobSeekerPage() {
   const toast = useToast()
   const setSession = useSessionStore((s) => s.setSession)
 
-  const [step, setStep] = useState<
-    'email' | 'otp' | 'terms' | 'documents' | 'personal-data' | 'job-data'
-  >('email')
   const [email, setEmail] = useState('')
   const [otpToken, setOtpToken] = useState('')
   const [acceptTerms, setAcceptTerms] = useState(false)
-  const [stagedDocuments, setStagedDocuments] = useState<Partial<Record<JobSeekerDocumentTypeCode, File>>>({})
+  const [stagedDocuments, setStagedDocuments] = useState<
+    Partial<Record<JobSeekerDocumentTypeCode, File>>
+  >({})
   const [personalData, setPersonalData] = useState<JobSeekerPersonalDataFormValues | null>(null)
+  // 2026-12-15: the personal-data fields as typed so far (no password) — kept in the browser draft
+  // so a reload restores them; personalData above is only set once the step is submitted.
+  const [personalDraft, setPersonalDraft] = useState<PersonalDraft | null>(null)
+  const [restoredWithoutPassword, setRestoredWithoutPassword] = useState(false)
   // Draft of JobDataStep's own fields (languages/courses are already staged separately below) —
   // captured on every "back" so a half-filled step survives leaving it, same as personalData.
   const [jobDataDraft, setJobDataDraft] = useState<Partial<JobSeekerJobDataFormValues> | null>(null)
   const [stagedLanguages, setStagedLanguages] = useState<CreateJobSeekerLanguageFormValues[]>([])
   const [stagedCourses, setStagedCourses] = useState<StagedCourse[]>([])
-  const [stagedExperiences, setStagedExperiences] = useState<CreateJobSeekerExperienceFormValues[]>([])
+  const [stagedExperiences, setStagedExperiences] = useState<CreateJobSeekerExperienceFormValues[]>(
+    [],
+  )
   const [isFinishing, setIsFinishing] = useState(false)
   // Confirmed 2026-12-02: validate per step (email here, mobile/national-ID in
   // handlePersonalDataSubmit) instead of only finding out at the very last step's final submit.
   const [emailCheckError, setEmailCheckError] = useState<string | undefined>()
   const [personalDataCheckError, setPersonalDataCheckError] = useState<string | undefined>()
+
+  // 2026-12-15 (UX review, product owner — "يكمّل من مكانه"): the step is in the address so the
+  // browser's back button goes one step back; a step can only show once what it needs exists
+  // (after a reload the password isn't kept, so "job-data" falls back to "personal-data").
+  const [step, setStep] = useWizardStep<Step>(STEPS, (candidate) => {
+    switch (candidate) {
+      case 'email':
+        return true
+      case 'otp':
+        return email !== ''
+      case 'job-data':
+        return otpToken !== '' && personalData !== null && personalData.password !== ''
+      case 'terms':
+      case 'documents':
+      case 'personal-data':
+        return otpToken !== ''
+    }
+  })
+
+  const draftSnapshot = useMemo<JobSeekerDraft>(
+    () => ({
+      step,
+      email,
+      otpToken,
+      acceptTerms,
+      stagedDocuments,
+      personalDraft: personalDraft ?? (personalData ? withoutPasswords(personalData) : null),
+      jobDataDraft,
+      stagedLanguages,
+      stagedCourses,
+      stagedExperiences,
+    }),
+    [
+      step,
+      email,
+      otpToken,
+      acceptTerms,
+      stagedDocuments,
+      personalDraft,
+      personalData,
+      jobDataDraft,
+      stagedLanguages,
+      stagedCourses,
+      stagedExperiences,
+    ],
+  )
+  const draft = useRegistrationDraft<JobSeekerDraft>('job-seeker', draftSnapshot, (saved) => {
+    setEmail(saved.email)
+    setOtpToken(saved.otpToken)
+    setAcceptTerms(saved.acceptTerms)
+    setStagedDocuments(saved.stagedDocuments ?? {})
+    setPersonalDraft(saved.personalDraft)
+    setJobDataDraft(saved.jobDataDraft)
+    setStagedLanguages(saved.stagedLanguages ?? [])
+    setStagedCourses(saved.stagedCourses ?? [])
+    setStagedExperiences(saved.stagedExperiences ?? [])
+    // The password is never kept — someone who had reached the last step types it again first.
+    const resumeAt: Step = saved.step === 'job-data' ? 'personal-data' : saved.step
+    if (saved.step === 'job-data' || saved.step === 'personal-data')
+      setRestoredWithoutPassword(true)
+    setStep(resumeAt, { replace: true })
+    if (saved.step !== 'email') toast.success(t('auth:registrationDraftRestored'))
+  })
 
   const requestEmailOtp = useRequestEmailOtp()
   const verifyEmailOtp = useVerifyEmailOtp()
@@ -176,6 +267,8 @@ export default function RegisterJobSeekerPage() {
         onSuccess: async (result) => {
           setSession(result.accessToken, toSessionUser(result), result.expiresAt)
           setIsFinishing(true)
+          // The account exists now — the browser draft (documents, password-less data) goes.
+          await draft.clear()
 
           // Best-effort — a single failed step here doesn't block account creation; the job
           // seeker can always retry/add any of this from their profile page afterward. Failed
@@ -194,7 +287,9 @@ export default function RegisterJobSeekerPage() {
             }
           }
           if (failedDocumentLabels.length > 0) {
-            toast.error(t('auth:documentsUploadFailed', { documents: failedDocumentLabels.join('، ') }))
+            toast.error(
+              t('auth:documentsUploadFailed', { documents: failedDocumentLabels.join('، ') }),
+            )
           }
 
           // PUT /me is a full replace — Email MUST be sent or it wipes the verified address
@@ -244,7 +339,9 @@ export default function RegisterJobSeekerPage() {
           // disconnected from what was just chosen.
           if (jobData.jobTitleCategoryId) {
             try {
-              await updateDesiredCategory.mutateAsync({ desiredCategoryId: jobData.jobTitleCategoryId })
+              await updateDesiredCategory.mutateAsync({
+                desiredCategoryId: jobData.jobTitleCategoryId,
+              })
             } catch {
               // intentionally swallowed — see comment above
             }
@@ -265,12 +362,19 @@ export default function RegisterJobSeekerPage() {
                 institution: course.values.institution,
                 whatLearned: course.values.whatLearned || undefined,
                 kind: course.values.kind,
-                achievedMonth: course.values.achievedMonth ? Number(course.values.achievedMonth) : undefined,
-                achievedYear: course.values.achievedYear ? Number(course.values.achievedYear) : undefined,
+                achievedMonth: course.values.achievedMonth
+                  ? Number(course.values.achievedMonth)
+                  : undefined,
+                achievedYear: course.values.achievedYear
+                  ? Number(course.values.achievedYear)
+                  : undefined,
                 grade: course.values.grade || undefined,
               })
               if (course.certificateFile) {
-                await uploadCourseCertificate.mutateAsync({ id: created.id, file: course.certificateFile })
+                await uploadCourseCertificate.mutateAsync({
+                  id: created.id,
+                  file: course.certificateFile,
+                })
               }
             } catch {
               // intentionally swallowed — see comment above
@@ -309,7 +413,9 @@ export default function RegisterJobSeekerPage() {
 
       <RegistrationStepper current={step} steps={REGISTRATION_STEPS_JOB_SEEKER} />
 
-      {step === 'email' && (
+      {!draft.ready && <LoadingState />}
+
+      {draft.ready && step === 'email' && (
         <>
           <p className="mb-4 text-sm text-content-secondary">{t('auth:emailStepHint')}</p>
           <EmailStep
@@ -321,7 +427,7 @@ export default function RegisterJobSeekerPage() {
         </>
       )}
 
-      {step === 'otp' && (
+      {draft.ready && step === 'otp' && (
         <OtpStep
           contact={email}
           isSubmitting={verifyEmailOtp.isPending}
@@ -333,7 +439,7 @@ export default function RegisterJobSeekerPage() {
         />
       )}
 
-      {step === 'terms' && (
+      {draft.ready && step === 'terms' && (
         <TermsStep
           checked={acceptTerms}
           onCheckedChange={setAcceptTerms}
@@ -342,7 +448,7 @@ export default function RegisterJobSeekerPage() {
         />
       )}
 
-      {step === 'documents' && (
+      {draft.ready && step === 'documents' && (
         <DocumentsStageStep
           // Confirmed 2026-12-02: Cv is optional (not required for review, see the
           // allPresent check below, which still only checks REQUIRED_DOCUMENT_TYPES) but must
@@ -360,13 +466,20 @@ export default function RegisterJobSeekerPage() {
         />
       )}
 
-      {step === 'personal-data' && (
+      {draft.ready && step === 'personal-data' && (
         <PersonalDataStep
           email={email}
-          defaultValues={personalData ?? undefined}
+          defaultValues={{ ...(personalData ?? {}), ...(personalDraft ?? {}) }}
+          onDraftChange={(values) => setPersonalDraft(withoutPasswords(values))}
+          passwordNotice={
+            restoredWithoutPassword ? t('auth:registrationDraftRetypePassword') : undefined
+          }
           isSubmitting={checkAvailability.isPending}
           submitError={personalDataCheckError}
-          onSubmit={(values) => void handlePersonalDataSubmit(values)}
+          onSubmit={(values) => {
+            setRestoredWithoutPassword(false)
+            void handlePersonalDataSubmit(values)
+          }}
           onBack={(values) => {
             setPersonalData(values)
             setStep('documents')
@@ -374,14 +487,17 @@ export default function RegisterJobSeekerPage() {
         />
       )}
 
-      {step === 'job-data' && (
+      {draft.ready && step === 'job-data' && (
         <JobDataStep
           defaultValues={jobDataDraft ?? undefined}
+          onDraftChange={setJobDataDraft}
           isSubmitting={registerJobSeeker.isPending || isFinishing}
           submitError={errorMessage(registerJobSeeker.error)}
           stagedLanguages={stagedLanguages}
           onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
-          onRemoveLanguage={(index) => setStagedLanguages((prev) => prev.filter((_, i) => i !== index))}
+          onRemoveLanguage={(index) =>
+            setStagedLanguages((prev) => prev.filter((_, i) => i !== index))
+          }
           stagedCourses={stagedCourses}
           onAddCourse={(values, certificateFile) =>
             setStagedCourses((prev) => [...prev, { values, certificateFile }])
@@ -389,7 +505,9 @@ export default function RegisterJobSeekerPage() {
           onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
           stagedExperiences={stagedExperiences}
           onAddExperience={(values) => setStagedExperiences((prev) => [...prev, values])}
-          onRemoveExperience={(index) => setStagedExperiences((prev) => prev.filter((_, i) => i !== index))}
+          onRemoveExperience={(index) =>
+            setStagedExperiences((prev) => prev.filter((_, i) => i !== index))
+          }
           onSubmit={handleFinish}
           onBack={(values) => {
             setJobDataDraft(values)

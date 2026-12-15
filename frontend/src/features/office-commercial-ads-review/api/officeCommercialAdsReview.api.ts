@@ -9,6 +9,7 @@ export const officeCommercialAdsReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
     httpClient.getPaged<CommercialAdListItem[]>('/api/office/commercial-ads', {
       status: filter.status,
+      search: filter.search || undefined,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

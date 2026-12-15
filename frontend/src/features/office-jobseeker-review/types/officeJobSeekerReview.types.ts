@@ -70,6 +70,8 @@ export type OfficeJobSeekerDetail = JobSeekerBackground & {
 }
 
 export type ReviewQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   reviewStatus?: JobSeekerReviewStatusCode
   pageIndex: number
   pageSize: number

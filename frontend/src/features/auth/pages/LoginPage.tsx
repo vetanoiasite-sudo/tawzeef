@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { roleLandingPath } from '@/shared/auth/roleLandingPath'
@@ -16,6 +16,7 @@ import { loginSchema, type LoginFormValues } from '../schemas/auth.schemas'
 export default function LoginPage() {
   const { t } = useTranslation(['auth', 'validation'])
   const navigate = useNavigate()
+  const location = useLocation()
   const setSession = useSessionStore((s) => s.setSession)
   const login = useLogin()
 
@@ -35,6 +36,15 @@ export default function LoginPage() {
         // exact page, especially if they're logging into a different account. Every other
         // login-success flow in this codebase (AcceptStaffInvitePage, etc.) already does this
         // unconditionally; this was the one place that didn't.
+        // 2026-12-15 (UX review, confirmed by the user): the one exception — a visitor who pressed
+        // "سجّل دخول وقدّم" on a job ad (?apply=<id>) and turns out to be a job seeker goes back to
+        // that ad to apply. Only an id is taken (never a free path), and any other role still
+        // lands on its own home.
+        const applyTo = new URLSearchParams(location.search).get('apply')
+        if (result.role === 'JobSeeker' && applyTo && /^[0-9a-fA-F-]{36}$/.test(applyTo)) {
+          void navigate(`/jobs/${applyTo}`, { replace: true })
+          return
+        }
         void navigate(roleLandingPath(result.role), { replace: true })
       },
     })

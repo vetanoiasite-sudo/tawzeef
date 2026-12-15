@@ -50,6 +50,7 @@ export function JobDataStep({
   onAddExperience,
   onRemoveExperience,
   onSubmit,
+  onDraftChange,
   onBack,
 }: {
   defaultValues?: Partial<JobSeekerJobDataFormValues>
@@ -68,6 +69,8 @@ export function JobDataStep({
   onAddExperience: (values: CreateJobSeekerExperienceFormValues) => void
   onRemoveExperience: (index: number) => void
   onSubmit: (values: JobSeekerJobDataFormValues) => void
+  /** 2026-12-15: reports every change, for the wizard's browser draft. */
+  onDraftChange?: (values: Partial<JobSeekerJobDataFormValues>) => void
   onBack: (currentValues: JobSeekerJobDataFormValues) => void
 }) {
   const { t } = useTranslation([
@@ -108,6 +111,14 @@ export function JobDataStep({
       ...defaultValues,
     },
   })
+  // 2026-12-15 (UX review): every change goes up to the wizard so its browser draft
+  // (lib/registrationDraft.ts) keeps half-typed fields across a reload; the page drops the
+  // password fields before saving.
+  useEffect(() => {
+    if (!onDraftChange) return
+    const subscription = watch((values) => onDraftChange(values as Partial<JobSeekerJobDataFormValues>))
+    return () => subscription.unsubscribe()
+  }, [watch, onDraftChange])
   const hasComputerSkills = watch('hasComputerSkills')
   const educationLevel = watch('educationLevel')
   const postIntermediateType = watch('postIntermediateType')

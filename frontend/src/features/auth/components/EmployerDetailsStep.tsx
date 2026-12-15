@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -11,12 +12,18 @@ export function EmployerDetailsStep({
   isSubmitting,
   submitError,
   onSubmit,
+  onDraftChange,
+  defaultValues,
 }: {
   /** Already verified in the earlier email-OTP step — shown read-only, not re-collected here. */
   email: string
   isSubmitting: boolean
   submitError?: string
   onSubmit: (values: EmployerDetailsFormValues) => void
+  /** 2026-12-15: reports every change, for the wizard's browser draft. */
+  onDraftChange?: (values: Partial<EmployerDetailsFormValues>) => void
+  /** 2026-12-15: restored from the wizard's browser draft (no password). */
+  defaultValues?: Partial<EmployerDetailsFormValues>
 }) {
   const { t } = useTranslation(['auth', 'validation', 'employerProfile'])
   const {
@@ -40,8 +47,19 @@ export function EmployerDetailsStep({
       confirmPassword: '',
       officeIds: [],
       allOffices: false,
+      ...defaultValues,
     },
   })
+  // 2026-12-15 (UX review): every change goes up to the wizard so its browser draft
+  // (lib/registrationDraft.ts) keeps half-typed fields across a reload; the page drops the
+  // password fields before saving.
+  useEffect(() => {
+    if (!onDraftChange) return
+    const subscription = watch((values) =>
+      onDraftChange(values as Partial<EmployerDetailsFormValues>),
+    )
+    return () => subscription.unsubscribe()
+  }, [watch, onDraftChange])
   const officeIds = watch('officeIds')
   const allOffices = watch('allOffices')
 

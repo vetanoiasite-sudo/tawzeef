@@ -10,6 +10,7 @@ export const officeJobSeekerReviewApi = {
   listQueue: (filter: ReviewQueueFilter) =>
     httpClient.getPaged<OfficeJobSeekerListItem[]>('/api/office/job-seekers', {
       reviewStatus: filter.reviewStatus,
+      search: filter.search || undefined,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

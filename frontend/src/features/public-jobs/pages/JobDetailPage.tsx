@@ -114,7 +114,22 @@ export default function JobDetailPage() {
           </p>
         )}
 
-        {!user && <p className="text-sm text-text-muted">{t('loginToApply')}</p>}
+        {/* 2026-12-15 (UX review, confirmed by the user): this used to be plain grey text — a
+            visitor reaching the end of an ad had nothing to press. Login carries ?apply=<id> so a
+            job seeker lands back on this ad (LoginPage); a new seeker goes to sign-up. */}
+        {!user && (
+          <div className="flex flex-col gap-3 rounded-200 border border-border-primary bg-surface-muted p-4">
+            <p className="text-sm font-medium text-text">{t('loginToApply')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/login?apply=${encodeURIComponent(job.id)}`}>
+                <Button variant="primary">{t('loginToApplyAction')}</Button>
+              </Link>
+              <Link to="/register/job-seeker">
+                <Button variant="secondary">{t('registerToApplyAction')}</Button>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {user?.role === 'JobSeeker' && job.myApplicationId && (
           <Link to={`/my-applications/${job.myApplicationId}`} className="self-start">

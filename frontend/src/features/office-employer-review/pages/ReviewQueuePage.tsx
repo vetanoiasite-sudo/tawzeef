@@ -14,6 +14,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { formatDate } from '@/shared/lib/arabicDates'
 import { ExcelDownloadButton } from '@/shared/ui/ExcelDownloadButton'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const COMPLAINT_THRESHOLD = 3
 
@@ -36,8 +37,10 @@ export default function ReviewQueuePage() {
     EmployerVerificationStatusCode | undefined
   >(undefined)
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useReviewQueue({ verificationStatus, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useReviewQueue({ search, verificationStatus, pageIndex, pageSize: PAGE_SIZE })
 
   function handleFilterChange(next: StatusFilterValue) {
     setVerificationStatus(next === 'all' ? undefined : next)
@@ -50,7 +53,23 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/employers" query={{ verificationStatus }} />}
+        action={<ExcelDownloadButton path="/api/office/exports/employers" query={{ verificationStatus, search: search || undefined }} />}
+      />
+
+      <ListSearchBox
+
+        id="employerSearch"
+
+        placeholder="ابحث: اسم الشركة، المسئول، موبايل أو إيميل"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
       />
 
       <FilterChips

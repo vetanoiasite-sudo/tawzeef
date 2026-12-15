@@ -35,6 +35,8 @@ export function PersonalDataStep({
   isSubmitting,
   submitError,
   onSubmit,
+  onDraftChange,
+  passwordNotice,
   onBack,
 }: {
   /** Already verified in the earlier email-OTP step — shown read-only, not re-collected here. */
@@ -46,6 +48,10 @@ export function PersonalDataStep({
       check's conflict error (e.g. "هذا الرقم القومي مسجل بالفعل.") right here. */
   submitError?: string
   onSubmit: (values: JobSeekerPersonalDataFormValues) => void
+  /** 2026-12-15: reports every change, for the wizard's browser draft. */
+  onDraftChange?: (values: Partial<JobSeekerPersonalDataFormValues>) => void
+  /** 2026-12-15: shown when the wizard came back from a reload — the password isn't kept. */
+  passwordNotice?: string
   onBack: (currentValues: JobSeekerPersonalDataFormValues) => void
 }) {
   const { t } = useTranslation(['auth', 'jobSeekerProfile', 'jobRequirements', 'validation'])
@@ -79,6 +85,14 @@ export function PersonalDataStep({
       ...defaultValues,
     },
   })
+  // 2026-12-15 (UX review): every change goes up to the wizard so its browser draft
+  // (lib/registrationDraft.ts) keeps half-typed fields across a reload; the page drops the
+  // password fields before saving.
+  useEffect(() => {
+    if (!onDraftChange) return
+    const subscription = watch((values) => onDraftChange(values as Partial<JobSeekerPersonalDataFormValues>))
+    return () => subscription.unsubscribe()
+  }, [watch, onDraftChange])
   const officeIds = watch('officeIds')
   const allOffices = watch('allOffices')
   const conscriptionStatus = watch('conscriptionStatus')
@@ -114,6 +128,11 @@ export function PersonalDataStep({
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
+      {passwordNotice && (
+        <p role="status" className="rounded-200 border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm font-medium text-content-primary">
+          {passwordNotice}
+        </p>
+      )}
       <TextInput
         id="confirmedEmail"
         type="email"

@@ -12,6 +12,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const STATUS_FILTERS: (SuggestionStatusCode | 'all')[] = ['all', 'New', 'UnderReview', 'Responded']
 const PAGE_SIZE = 20
@@ -20,8 +21,10 @@ export default function SuggestionQueuePage() {
   const { t } = useTranslation('officeSuggestionsReview')
   const [status, setStatus] = useState<SuggestionStatusCode | 'all'>('all')
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useSuggestionQueue({
+  const { data, isLoading } = useSuggestionQueue({ search,
     status: status === 'all' ? undefined : status,
     pageIndex,
     pageSize: PAGE_SIZE,
@@ -36,6 +39,22 @@ export default function SuggestionQueuePage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8">
       <BackToHomeLink />
       <PageHeader title={t('queueTitle')} />
+
+      <ListSearchBox
+
+        id="suggestionSearch"
+
+        placeholder="ابحث: نص الاقتراح أو اسم صاحبه"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
+      />
 
       <FilterChips
         options={STATUS_FILTERS.map((s) => ({

@@ -1,14 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '@/shared/api/types'
 import { useSessionStore } from '@/shared/auth/sessionStore'
 import { toSessionUser } from '../api/auth.mapper'
-import {
-  useRegisterAdvertiser,
-  useRequestEmailOtp,
-  useVerifyEmailOtp,
-} from '../api/auth.queries'
+import { useRegisterAdvertiser, useRequestEmailOtp, useVerifyEmailOtp } from '../api/auth.queries'
 import { AdvertiserDetailsStep } from '../components/AdvertiserDetailsStep'
 import { AuthHeader } from '../components/AuthHeader'
 import { AuthScaffold } from '../components/AuthScaffold'
@@ -17,6 +13,21 @@ import { OtpStep } from '../components/OtpStep'
 import { RegistrationStepper } from '../components/RegistrationStepper'
 import { TermsStep } from '../components/TermsStep'
 import type { AdvertiserDetailsFormValues } from '../schemas/auth.schemas'
+import { LoadingState } from '@/shared/ui/LoadingState'
+import { useToast } from '@/shared/ui/useToast'
+import { useRegistrationDraft, useWizardStep, withoutPasswords } from '../lib/registrationDraft'
+
+const STEPS = ['email', 'otp', 'terms', 'details'] as const
+type Step = (typeof STEPS)[number]
+type DetailsDraft = Partial<Omit<AdvertiserDetailsFormValues, 'password' | 'confirmPassword'>>
+/** What the browser keeps between reloads (lib/registrationDraft.ts) — never the password. */
+type AdvertiserDraft = {
+  step: Step
+  email: string
+  otpToken: string
+  acceptTerms: boolean
+  detailsDraft: DetailsDraft | null
+}
 
 function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
@@ -28,11 +39,31 @@ export default function RegisterAdvertiserPage() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const setSession = useSessionStore((s) => s.setSession)
+  const toast = useToast()
 
-  const [step, setStep] = useState<'email' | 'otp' | 'terms' | 'details'>('email')
   const [email, setEmail] = useState('')
   const [otpToken, setOtpToken] = useState('')
   const [acceptTerms, setAcceptTerms] = useState(false)
+  const [detailsDraft, setDetailsDraft] = useState<DetailsDraft | null>(null)
+  const [restoredAtDetails, setRestoredAtDetails] = useState(false)
+
+  // 2026-12-15 (UX review, product owner — "يكمّل من مكانه"): same as RegisterJobSeekerPage.
+  const [step, setStep] = useWizardStep<Step>(STEPS, (candidate) =>
+    candidate === 'email' ? true : candidate === 'otp' ? email !== '' : otpToken !== '',
+  )
+  const draftSnapshot = useMemo<AdvertiserDraft>(
+    () => ({ step, email, otpToken, acceptTerms, detailsDraft }),
+    [step, email, otpToken, acceptTerms, detailsDraft],
+  )
+  const draft = useRegistrationDraft<AdvertiserDraft>('advertiser', draftSnapshot, (saved) => {
+    setEmail(saved.email)
+    setOtpToken(saved.otpToken)
+    setAcceptTerms(saved.acceptTerms)
+    setDetailsDraft(saved.detailsDraft)
+    setRestoredAtDetails(saved.step === 'details')
+    setStep(saved.step, { replace: true })
+    if (saved.step !== 'email') toast.success(t('registrationDraftRestored'))
+  })
 
   const requestEmailOtp = useRequestEmailOtp()
   const verifyEmailOtp = useVerifyEmailOtp()
@@ -78,7 +109,8 @@ export default function RegisterAdvertiserPage() {
       {
         onSuccess: (result) => {
           setSession(result.accessToken, toSessionUser(result), result.expiresAt)
-          void navigate('/advertiser/dashboard', { replace: true })
+          // The account exists now — the browser draft goes.
+          void draft.clear().then(() => navigate('/advertiser/dashboard', { replace: true }))
         },
       },
     )
@@ -90,7 +122,9 @@ export default function RegisterAdvertiserPage() {
 
       <RegistrationStepper current={step} />
 
-      {step === 'email' && (
+      {!draft.ready && <LoadingState />}
+
+      {draft.ready && step === 'email' && (
         <>
           <p className="mb-4 text-sm text-content-secondary">{t('emailStepHint')}</p>
           <EmailStep
@@ -102,7 +136,7 @@ export default function RegisterAdvertiserPage() {
         </>
       )}
 
-      {step === 'otp' && (
+      {draft.ready && step === 'otp' && (
         <OtpStep
           contact={email}
           isSubmitting={verifyEmailOtp.isPending}
@@ -114,7 +148,7 @@ export default function RegisterAdvertiserPage() {
         />
       )}
 
-      {step === 'terms' && (
+      {draft.ready && step === 'terms' && (
         <TermsStep
           checked={acceptTerms}
           onCheckedChange={setAcceptTerms}
@@ -123,13 +157,25 @@ export default function RegisterAdvertiserPage() {
         />
       )}
 
-      {step === 'details' && (
-        <AdvertiserDetailsStep
-          email={email}
-          isSubmitting={registerAdvertiser.isPending}
-          submitError={errorMessage(registerAdvertiser.error)}
-          onSubmit={handleRegister}
-        />
+      {draft.ready && step === 'details' && (
+        <>
+          {restoredAtDetails && (
+            <p
+              role="status"
+              className="mb-4 rounded-200 border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm font-medium text-content-primary"
+            >
+              {t('registrationDraftRetypePassword')}
+            </p>
+          )}
+          <AdvertiserDetailsStep
+            email={email}
+            defaultValues={detailsDraft ?? undefined}
+            onDraftChange={(values) => setDetailsDraft(withoutPasswords(values))}
+            isSubmitting={registerAdvertiser.isPending}
+            submitError={errorMessage(registerAdvertiser.error)}
+            onSubmit={handleRegister}
+          />
+        </>
       )}
 
       <p className="mt-6 text-center text-[14px] text-content-secondary">

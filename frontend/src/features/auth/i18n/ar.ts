@@ -12,7 +12,7 @@ export const authAr = {
   stepPersonalData: 'البيانات الشخصية',
   stepJobData: 'البيانات الوظيفية',
   phoneLabel: 'رقم الهاتف المحمول',
-  phonePlaceholder: 'مثال: ‎+201012345678',
+  phonePlaceholder: 'مثال: 01012345678',
   sendCode: 'إرسال رمز التحقق',
   otpSentTo: 'تم إرسال رمز مكوّن من 6 أرقام إلى {{contact}}',
   otpLabel: 'رمز التحقق',
@@ -26,6 +26,9 @@ export const authAr = {
   fullNameArabicHint: 'من فضلك اكتب الاسم بالعربي زي ما هو مكتوب في البطاقة.',
   emailAlreadyRegistered: 'هذا البريد الإلكتروني مسجل بالفعل.',
   profileDataSaveFailed: 'حسابك اتعمل، بس بياناتك متحفظتش كلها — كمّلها من صفحة ملفك وابعته للمراجعة.',
+  // 2026-12-15: the sign-up wizard resumes after a reload (lib/registrationDraft.ts).
+  registrationDraftRestored: 'رجّعناك لنفس الخطوة اللي كنت فيها، وكل اللي كتبته ورفعته محفوظ.',
+  registrationDraftRetypePassword: 'اكتب كلمة المرور وتأكيدها تاني — مش بنحفظها على الجهاز عشان أمانك. باقي بياناتك محفوظة.',
   documentsUploadFailed: 'حسابك اتعمل، بس المستندات دي مترفعتش: {{documents}} — ارفعها تاني من صفحة ملفك.',
   availabilityCheckFailed: 'تعذر التحقق من البيانات الآن — تأكد من الاتصال وحاول مرة أخرى.',
   mobileNumberAlreadyRegistered: 'رقم الهاتف هذا مسجل بالفعل.',

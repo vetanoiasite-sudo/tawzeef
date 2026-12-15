@@ -25,6 +25,8 @@ export const publicJobsAr = {
   applyAction: 'تقديم على الوظيفة',
   applySuccess: 'تم تقديم طلبك بنجاح',
   alreadyAppliedAction: 'تم التقديم — عرض طلبك',
-  loginToApply: 'سجّل دخولك كباحث عن عمل للتقديم على هذه الوظيفة',
+  loginToApply: 'عشان تقدّم على الوظيفة دي لازم تدخل بحساب باحث عن عمل.',
+  loginToApplyAction: 'سجّل دخول وقدّم',
+  registerToApplyAction: 'معنديش حساب — سجّل',
   mustBeApprovedToApply: 'يجب أن يكون ملفك الشخصي معتمدًا من المكتب قبل التقديم',
 }

@@ -95,6 +95,8 @@ export type UpdateEmployerPayload = {
 }
 
 export type ReviewQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   verificationStatus?: EmployerVerificationStatusCode
   pageIndex: number
   pageSize: number

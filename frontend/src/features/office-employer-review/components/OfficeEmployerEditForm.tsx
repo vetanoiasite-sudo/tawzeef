@@ -12,6 +12,7 @@ import { TextInput } from '@/shared/ui/TextInput'
 import { Select } from '@/shared/ui/Select'
 import { useGovernorates } from '@/features/governorates'
 import { useCities } from '@/features/cities'
+import { isEgyptianMobile } from '@/shared/lib/egyptianMobile'
 
 /** Office-side correction of a company profile's own fields — a quick-fix tool for a typo the
  * employer got wrong, plain useState like OfficeJobAdEditForm.tsx's sibling pattern. */
@@ -46,8 +47,16 @@ export function OfficeEmployerEditForm({
   const [hiringContactPhone, setHiringContactPhone] = useState(employer.hiringContactPhone ?? '')
   const [hiringContactEmail, setHiringContactEmail] = useState(employer.hiringContactEmail ?? '')
 
+  // 2026-12-15: the recruitment officer's number is a person's mobile — Egyptian only, same rule
+  // as the backend (EmployerContactRules.ValidatePhoneIfPresent). Empty is allowed for the office.
+  const hiringContactPhoneError =
+    hiringContactPhone.trim() !== '' && !isEgyptianMobile(hiringContactPhone)
+      ? 'رقم موبايل مصري: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015'
+      : undefined
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    if (hiringContactPhoneError) return
     onSubmit({
       businessActivity: businessActivity.trim() || undefined,
       address: address.trim() || undefined,
@@ -180,6 +189,7 @@ export function OfficeEmployerEditForm({
             label={t('hiringContactPhoneLabel')}
             value={hiringContactPhone}
             onChange={(e) => setHiringContactPhone(e.target.value)}
+            error={hiringContactPhoneError}
           />
 
           <TextInput

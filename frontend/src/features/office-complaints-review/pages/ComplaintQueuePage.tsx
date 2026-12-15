@@ -12,6 +12,7 @@ import { LoadingState } from '@/shared/ui/LoadingState'
 import { Pagination } from '@/shared/ui/Pagination'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { formatDate } from '@/shared/lib/arabicDates'
+import { ListSearchBox } from '@/shared/ui/ListSearchBox'
 
 const STATUS_FILTERS: (ComplaintStatusCode | 'all')[] = [
   'all',
@@ -27,8 +28,10 @@ export default function ComplaintQueuePage() {
   const { t } = useTranslation('officeComplaintReview')
   const [status, setStatus] = useState<ComplaintStatusCode | 'all'>('all')
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
+  const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useComplaintQueue({
+  const { data, isLoading } = useComplaintQueue({ search,
     status: status === 'all' ? undefined : status,
     pageIndex,
     pageSize: PAGE_SIZE,
@@ -43,6 +46,22 @@ export default function ComplaintQueuePage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8">
       <BackToHomeLink />
       <PageHeader title={t('queueTitle')} />
+
+      <ListSearchBox
+
+        id="complaintSearch"
+
+        placeholder="ابحث: نص الشكوى، اللي اشتكى أو اللي عليه الشكوى"
+
+        onSearch={(value) => {
+
+          setSearch(value)
+
+          setPageIndex(0)
+
+        }}
+
+      />
 
       <FilterChips
         options={STATUS_FILTERS.map((s) => ({

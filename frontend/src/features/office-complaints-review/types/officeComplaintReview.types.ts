@@ -26,6 +26,8 @@ export type OfficeComplaint = {
 }
 
 export type ComplaintQueueFilter = {
+  /** 2026-12-15: the list's search box (backend OfficeListSearch). */
+  search?: string
   status?: ComplaintStatusCode
   validityDecision?: ComplaintValidityDecisionCode
   subjectType?: ComplaintSubjectTypeCode

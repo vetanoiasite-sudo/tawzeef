@@ -21,6 +21,7 @@ export const officeComplaintReviewApi = {
       status: filter.status,
       validityDecision: filter.validityDecision,
       subjectType: filter.subjectType,
+      search: filter.search || undefined,
       pageIndex: filter.pageIndex,
       pageSize: filter.pageSize,
     }),

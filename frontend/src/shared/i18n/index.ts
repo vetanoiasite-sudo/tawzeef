@@ -25,6 +25,7 @@ void i18n.use(initReactI18next).init({
       validation: {
         required: 'هذا الحقل مطلوب',
         phoneFormat: 'رقم الهاتف غير صالح',
+        egyptianMobile: 'اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015',
         nationalIdFormat: 'الرقم القومي يجب أن يكون 14 رقمًا',
         otpCodeFormat: 'أدخل الرمز المكوّن من 6 أرقام',
         emailFormat: 'البريد الإلكتروني غير صالح',
