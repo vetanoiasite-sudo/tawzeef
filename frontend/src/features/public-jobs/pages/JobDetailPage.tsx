@@ -101,11 +101,11 @@ export default function JobDetailPage() {
 
         <section className="grid grid-cols-1 gap-4 border-t border-surface-muted pt-5 text-sm sm:grid-cols-2">
           <h2 className="col-span-1 font-semibold text-text sm:col-span-2">{t('requirementsSection')}</h2>
-          <JobRequirementsDetails requirements={job} />
+          <JobRequirementsDetails requirements={job} hideUnset />
         </section>
 
         <section className="border-t border-surface-muted pt-5">
-          <JobTermsDetails terms={job.terms} salaryMin={job.salaryMin} />
+          <JobTermsDetails terms={job.terms} salaryMin={job.salaryMin} hideUnset />
         </section>
 
         {job.contactNote && (

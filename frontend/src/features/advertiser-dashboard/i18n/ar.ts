@@ -1,6 +1,6 @@
 export const advertiserDashboardAr = {
   dashboardNav: 'إعلاناتي',
-  dashboardGreeting: 'أهلًا بك، {{name}}',
+  dashboardGreeting: 'أهلًا بيك، {{name}}',
   pageTitle: 'إعلاناتي التجارية',
   createAction: 'إعلان جديد',
   emptyList: 'لسه معملتش أي إعلان تجاري.',
@@ -20,7 +20,7 @@ export const advertiserDashboardAr = {
   rejectionReasonLabel: 'سبب الرفض',
   // Confirmed 2026-12-01: shown on an approved-awaiting-payment ad when the office has set a
   // payment-contact number — mirrors the approval notification's own wording.
-  paymentDueBannerTitle: 'برجاء سداد مستحقات الإعلان',
+  paymentDueBannerTitle: 'من فضلك ادفع مستحقات الإعلان',
   paymentDueBannerBody: 'للتواصل: {{phone}}',
   paymentSection: 'بيانات السداد',
   paymentAmount: 'المبلغ',
@@ -29,9 +29,9 @@ export const advertiserDashboardAr = {
   editAction: 'تعديل الإعلان',
   saveChangesAction: 'حفظ التعديلات',
   cancelAction: 'إلغاء',
-  editSuccess: 'تم حفظ التعديلات',
+  editSuccess: 'التعديلات اتحفظت',
   rejectedEditHint: 'عدّل الإعلان حسب سبب الرفض، وبعدها ابعته للمراجعة تاني.',
-  submitSuccess: 'تم إرسال الإعلان للمراجعة',
+  submitSuccess: 'الإعلان اتبعت للمراجعة',
   status: {
     Draft: 'مسودة',
     SubmittedForReview: 'تم الإرسال للمراجعة',

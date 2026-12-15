@@ -1,6 +1,6 @@
 export const officeDashboardAr = {
   dashboardNav: 'لوحة التحكم',
-  dashboardGreeting: 'أهلًا بك، {{name}}',
+  dashboardGreeting: 'أهلًا بيك، {{name}}',
   dashboardSubtitle: 'نظرة سريعة على كل حاجة محتاجة متابعتك، وأماكن وصول سريع لباقي المكتب.',
   // Confirmed 2026-12-01: each card's big number is now the category's TOTAL — the
   // awaiting-review/new count moved to a small notification-style badge on the icon instead (see
@@ -15,8 +15,12 @@ export const officeDashboardAr = {
   suggestionsLabel: 'الاقتراحات',
   dueFollowUpsLabel: 'متابعات توظيف مستحقة',
   viewAction: 'عرض',
-  needsAttentionSection: 'يحتاج انتباهك',
-  needsAttentionEmpty: 'مفيش حاجة محتاجة انتباهك دلوقتي — كل شيء تمام.',
+  needsAttentionSection: 'محتاج انتباهك',
+  needsAttentionEmpty: 'مفيش حاجة محتاجة انتباهك دلوقتي — كله تمام.',
+  // 2026-12-15: the waiting count written under each card (OfficeDashboardPage StatCard).
+  waitingReview: 'مستني مراجعة: {{count}}',
+  waitingNew: 'جديد: {{count}}',
+  nothingWaiting: 'مفيش حاجة مستنية',
   quickLinksSection: 'الوصول السريع',
   quickNav: {
     jobAdsReview: 'مراجعة الإعلانات الوظيفية',

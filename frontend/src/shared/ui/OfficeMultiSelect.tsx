@@ -48,18 +48,18 @@ export function OfficeMultiSelect({
           onChange={(e) => toggleAll(e.target.checked)}
           className="size-4 accent-brand"
         />
-        {t('officeMultiSelect.allOffices', { defaultValue: 'اختر كل المكاتب' })}
+        {t('officeMultiSelect.allOffices', { defaultValue: 'اختار كل المكاتب' })}
       </label>
 
       {isLoading ? (
         <p className="text-[13px] text-content-tertiary">
-          {t('officeMultiSelect.loading', { defaultValue: 'جارٍ تحميل المكاتب...' })}
+          {t('officeMultiSelect.loading', { defaultValue: 'بنحمّل المكاتب...' })}
         </p>
       ) : (
         <div className="flex max-h-56 flex-col gap-1 overflow-y-auto rounded-200 border border-border-primary p-2">
           {selectable.length === 0 && (
             <p className="px-1 py-1 text-[13px] text-content-tertiary">
-              {t('officeMultiSelect.none', { defaultValue: 'لا يوجد مكاتب متاحة.' })}
+              {t('officeMultiSelect.none', { defaultValue: 'مفيش مكاتب متاحة.' })}
             </p>
           )}
           {selectable.map((office) => (

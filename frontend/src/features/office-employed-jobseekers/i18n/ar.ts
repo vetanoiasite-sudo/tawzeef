@@ -1,6 +1,6 @@
 export const officeEmployedJobSeekersAr = {
-  pageTitle: 'الباحثون الذين وجدوا عملًا',
-  emptyList: 'لا يوجد باحثون سجّلوا توظيفهم حتى الآن',
+  pageTitle: 'الباحثين اللي لقوا شغل',
+  emptyList: 'لسه مفيش باحثين سجّلوا إنهم اتوظفوا',
   columnName: 'الاسم',
   columnMobile: 'رقم الموبايل',
   columnEmployedAt: 'تاريخ التوظيف',

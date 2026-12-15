@@ -27,20 +27,29 @@ const STATUS_FILTERS: StatusFilterValue[] = [
   'Approved',
   'Rejected',
   'Suspended',
+  // 2026-12-15 (UX review): sign-ups that never reached the office had no chip of their own.
+  'Draft',
 ]
 
 const PAGE_SIZE = 20
 
 export default function ReviewQueuePage() {
   const { t } = useTranslation('officeEmployerReview')
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
   const [verificationStatus, setVerificationStatus] = useState<
     EmployerVerificationStatusCode | undefined
-  >(undefined)
+  >('Submitted')
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useReviewQueue({ search, verificationStatus, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useReviewQueue({
+    search,
+    verificationStatus,
+    pageIndex,
+    pageSize: PAGE_SIZE,
+  })
 
   function handleFilterChange(next: StatusFilterValue) {
     setVerificationStatus(next === 'all' ? undefined : next)
@@ -53,23 +62,21 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/employers" query={{ verificationStatus, search: search || undefined }} />}
+        action={
+          <ExcelDownloadButton
+            path="/api/office/exports/employers"
+            query={{ verificationStatus, search: search || undefined }}
+          />
+        }
       />
 
       <ListSearchBox
-
         id="employerSearch"
-
         placeholder="ابحث: اسم الشركة، المسئول، موبايل أو إيميل"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips
@@ -105,19 +112,21 @@ export default function ReviewQueuePage() {
                     value={row.cooperationStatus}
                     label={t(`cooperationStatus.${row.cooperationStatus}`)}
                   />
-                  <span
-                    className={clsx(
-                      'text-sm font-medium',
-                      row.validComplaintCount >= COMPLAINT_THRESHOLD
-                        ? 'text-danger'
-                        : 'text-text-muted',
-                    )}
-                  >
-                    {t('columnComplaints')}: {row.validComplaintCount}
-                  </span>
-                  <span className="text-sm text-text-muted">
-                    {formatDate(row.lastUpdatedAt)}
-                  </span>
+                  {/* 2026-12-15 (UX review): shown only when there is at least one — a "0" on every
+                      row was noise. */}
+                  {row.validComplaintCount > 0 && (
+                    <span
+                      className={clsx(
+                        'text-sm font-medium',
+                        row.validComplaintCount >= COMPLAINT_THRESHOLD
+                          ? 'text-danger'
+                          : 'text-text-muted',
+                      )}
+                    >
+                      {t('columnComplaints')}: {row.validComplaintCount}
+                    </span>
+                  )}
+                  <span className="text-sm text-text-muted">{formatDate(row.lastUpdatedAt)}</span>
                 </div>
               </Card>
             </Link>

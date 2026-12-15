@@ -1,6 +1,6 @@
 export const jobSeekerApplicationsAr = {
   pageTitle: 'طلباتي للوظائف',
-  emptyList: 'لم تتقدم لأي وظيفة بعد',
+  emptyList: 'لسه مقدّمتش على أي وظيفة',
   columnJob: 'الوظيفة',
   columnEmployer: 'الشركة',
   columnAppliedAt: 'تاريخ التقديم',
@@ -14,14 +14,14 @@ export const jobSeekerApplicationsAr = {
   },
   withdrawn: 'تم الانسحاب',
   withdrawAction: 'انسحاب من التقديم',
-  withdrawConfirm: 'هل تريد الانسحاب من هذا التقديم؟',
-  withdrawSuccess: 'تم الانسحاب من التقديم',
+  withdrawConfirm: 'عايز تنسحب من التقديم ده؟',
+  withdrawSuccess: 'انسحبت من التقديم',
   prevPage: 'السابق',
   nextPage: 'التالي',
   pageOf: 'صفحة {{current}} من {{total}}',
   applyAction: 'تقديم على الوظيفة',
-  applySuccess: 'تم تقديم طلبك بنجاح',
-  alreadyApplied: 'لقد تقدمت لهذه الوظيفة من قبل',
+  applySuccess: 'قدّمت على الوظيفة بنجاح',
+  alreadyApplied: 'انت مقدّم على الوظيفة دي قبل كده',
   viewApplication: 'عرض طلبي',
 
   // Application detail page — confirmed 2026-12-02 (real complaint): clicking an application

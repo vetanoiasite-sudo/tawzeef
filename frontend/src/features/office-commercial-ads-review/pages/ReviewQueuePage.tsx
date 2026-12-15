@@ -4,7 +4,10 @@ import { Link } from 'react-router-dom'
 import { useCommercialAdsReviewQueue } from '../api/officeCommercialAdsReview.queries'
 import { RefundModal } from '@/features/ad-refunds'
 import { useAccess } from '@/shared/auth/useAccess'
-import type { CommercialAdListItem, CommercialAdStatusCode } from '../types/officeCommercialAdsReview.types'
+import type {
+  CommercialAdListItem,
+  CommercialAdStatusCode,
+} from '../types/officeCommercialAdsReview.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -31,7 +34,9 @@ const STATUS_FILTERS: CommercialAdStatusCode[] = [
 
 export default function ReviewQueuePage() {
   const { t } = useTranslation('officeCommercialAdsReview')
-  const [status, setStatus] = useState<CommercialAdStatusCode | undefined>(undefined)
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
+  const [status, setStatus] = useState<CommercialAdStatusCode | undefined>('SubmittedForReview')
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
@@ -39,7 +44,12 @@ export default function ReviewQueuePage() {
   const { hasPermission } = useAccess()
   const canRefund = hasPermission('commercialads.refund')
 
-  const { data, isLoading } = useCommercialAdsReviewQueue({ search, status, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useCommercialAdsReviewQueue({
+    search,
+    status,
+    pageIndex,
+    pageSize: PAGE_SIZE,
+  })
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -47,19 +57,12 @@ export default function ReviewQueuePage() {
       <PageHeader title={t('queueTitle')} />
 
       <ListSearchBox
-
         id="commercialAdSearch"
-
         placeholder="ابحث: عنوان الإعلان أو اسم المعلن/موبايله"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips<StatusFilter>
@@ -87,9 +90,15 @@ export default function ReviewQueuePage() {
                 <p className="text-xs text-text-muted">{row.advertiserDisplayName ?? '—'}</p>
               </div>
               <div className="flex items-center gap-3">
-                <StatusTag domain="commercialAd" value={row.status} label={t(`status.${row.status}`)} />
+                <StatusTag
+                  domain="commercialAd"
+                  value={row.status}
+                  label={t(`status.${row.status}`)}
+                />
                 {row.isRefunded && (
-                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">{t('refundedBadge')}</span>
+                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">
+                    {t('refundedBadge')}
+                  </span>
                 )}
                 {canRefund && row.isPaid && !row.isRefunded && row.paidAmount != null && (
                   <Button variant="danger" size="sm" onClick={() => setRefunding(row)}>

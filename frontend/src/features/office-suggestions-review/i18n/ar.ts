@@ -1,7 +1,7 @@
 export const officeSuggestionsReviewAr = {
   queueTitle: 'مراجعة الاقتراحات',
   filterAll: 'الكل',
-  emptyQueue: 'لا توجد اقتراحات',
+  emptyQueue: 'مفيش اقتراحات',
   columnContent: 'الاقتراح',
   columnStatus: 'الحالة',
   columnDate: 'التاريخ',
@@ -21,7 +21,7 @@ export const officeSuggestionsReviewAr = {
   officeNotesLabel: 'رد المكتب',
   respondLabel: 'اكتب الرد هنا',
   respondAction: 'إرسال الرد',
-  alreadyResponded: 'تم الرد على هذا الاقتراح بالفعل',
+  alreadyResponded: 'الاقتراح ده اترد عليه قبل كده',
   prevPage: 'السابق',
   nextPage: 'التالي',
   pageOf: 'صفحة {{current}} من {{total}}',

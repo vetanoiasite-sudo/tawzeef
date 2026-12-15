@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/Button'
 import type { PageHelpText } from './pageHelp'
 import { usePageHelp } from './usePageHelp'
 
-/** شرح الصفحة (2026-12-08): a round "!" button in the header that opens a short, plain-language
+/** شرح الصفحة (2026-12-08): a round "؟" button in the header that opens a short, plain-language
  * explanation of the current screen — what it is for and what to do here. */
 export function PageHelpButton({ onDark = false }: { onDark?: boolean }) {
   const help = usePageHelp()
@@ -34,7 +34,8 @@ export function PageHelpButton({ onDark = false }: { onDark?: boolean }) {
           aria-hidden="true"
           className="flex size-6 items-center justify-center rounded-full border-2 border-current text-sm font-black leading-none"
         >
-          !
+          {/* 2026-12-15 (UX review): was "!", which reads as a warning; "؟" reads as help. */}
+          ؟
         </span>
       </button>
       {open && <PageHelpDialog help={help} onClose={() => setOpenOn(null)} />}

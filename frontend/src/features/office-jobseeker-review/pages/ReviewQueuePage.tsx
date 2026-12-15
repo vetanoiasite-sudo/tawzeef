@@ -27,18 +27,29 @@ const STATUS_FILTERS: StatusFilterValue[] = [
   'Approved',
   'Rejected',
   'Suspended',
+  // 2026-12-15 (UX review): sign-ups that never reached the office had no chip of their own.
+  'Draft',
 ]
 
 const PAGE_SIZE = 20
 
 export default function ReviewQueuePage() {
   const { t } = useTranslation('officeJobSeekerReview')
-  const [reviewStatus, setReviewStatus] = useState<JobSeekerReviewStatusCode | undefined>(undefined)
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
+  const [reviewStatus, setReviewStatus] = useState<JobSeekerReviewStatusCode | undefined>(
+    'Submitted',
+  )
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useReviewQueue({ search, reviewStatus, pageIndex, pageSize: PAGE_SIZE })
+  const { data, isLoading } = useReviewQueue({
+    search,
+    reviewStatus,
+    pageIndex,
+    pageSize: PAGE_SIZE,
+  })
 
   function handleFilterChange(next: StatusFilterValue) {
     setReviewStatus(next === 'all' ? undefined : next)
@@ -51,23 +62,21 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/job-seekers" query={{ reviewStatus, search: search || undefined }} />}
+        action={
+          <ExcelDownloadButton
+            path="/api/office/exports/job-seekers"
+            query={{ reviewStatus, search: search || undefined }}
+          />
+        }
       />
 
       <ListSearchBox
-
         id="jobSeekerSearch"
-
         placeholder="ابحث: اسم، موبايل، رقم قومي أو إيميل"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips
@@ -101,19 +110,21 @@ export default function ReviewQueuePage() {
                     value={row.reviewStatus}
                     label={t(`status.${row.reviewStatus}`)}
                   />
-                  <span
-                    className={clsx(
-                      'text-sm font-medium',
-                      row.validComplaintCount >= COMPLAINT_THRESHOLD
-                        ? 'text-danger'
-                        : 'text-text-muted',
-                    )}
-                  >
-                    {t('columnComplaints')}: {row.validComplaintCount}
-                  </span>
-                  <span className="text-sm text-text-muted">
-                    {formatDate(row.lastUpdatedAt)}
-                  </span>
+                  {/* 2026-12-15 (UX review): shown only when there is at least one — a "0" on every
+                      row was noise. */}
+                  {row.validComplaintCount > 0 && (
+                    <span
+                      className={clsx(
+                        'text-sm font-medium',
+                        row.validComplaintCount >= COMPLAINT_THRESHOLD
+                          ? 'text-danger'
+                          : 'text-text-muted',
+                      )}
+                    >
+                      {t('columnComplaints')}: {row.validComplaintCount}
+                    </span>
+                  )}
+                  <span className="text-sm text-text-muted">{formatDate(row.lastUpdatedAt)}</span>
                 </div>
               </Card>
             </Link>

@@ -11,7 +11,7 @@ export const officeAccountsAr = {
   paymentsCount: '{{count}} دفعة',
   refundsCount: '{{count}} استرداد',
   employerNameFilterLabel: 'بحث باسم الشركة أو المعلن',
-  emptyList: 'لا توجد حركات في الفترة دي',
+  emptyList: 'مفيش حركات في الفترة دي',
   columnType: 'النوع',
   columnEmployer: 'الشركة / المعلن',
   columnAd: 'الإعلان',

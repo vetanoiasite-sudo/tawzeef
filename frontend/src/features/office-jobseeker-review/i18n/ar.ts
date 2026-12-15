@@ -18,7 +18,7 @@ export const officeJobSeekerReviewAr = {
   columnLastUpdated: 'آخر تحديث',
   columnComplaints: 'شكاوى صحيحة',
   viewAction: 'عرض',
-  emptyQueue: 'لا يوجد طلبات مطابقة',
+  emptyQueue: 'مفيش طلبات مطابقة',
   pageOf: 'صفحة {{current}} من {{total}}',
   prevPage: 'السابق',
   nextPage: 'التالي',
@@ -41,7 +41,7 @@ export const officeJobSeekerReviewAr = {
   cancel: 'إلغاء',
   reasonPlaceholder: 'اكتب السبب...',
   approveProfile: 'الموافقة على الملف',
-  autoApproveHint: 'سيتم اعتماد الملف تلقائيًا بعد الموافقة على كل المستندات المطلوبة.',
+  autoApproveHint: 'الملف هيتعتمد لوحده أول ما كل المستندات المطلوبة يتوافق عليها.',
   rejectProfile: 'رفض الملف',
   nationalIdLabel: 'الرقم القومي',
   suspendProfile: 'إيقاف الملف',
@@ -55,5 +55,5 @@ export const officeJobSeekerReviewAr = {
   skillsLabel: 'المهارات',
   careerSummaryLabel: 'نبذة مختصرة',
   complaintThresholdWarning:
-    'وصل عدد الشكاوى الصحيحة المؤكدة ضد هذا الباحث إلى {{count}} — راجع إمكانية اتخاذ قرار إداري.',
+    'عدد الشكاوى الصحيحة المؤكدة ضد الباحث ده وصل {{count}} — شوف لو محتاج تاخد قرار إداري.',
 }

@@ -4,7 +4,7 @@ export const suggestionsAr = {
   contentLabel: 'اكتب اقتراحك هنا',
   submitAction: 'إرسال الاقتراح',
   cancel: 'إلغاء',
-  emptyList: 'لم ترسل أي اقتراحات بعد',
+  emptyList: 'لسه مبعتش أي اقتراحات',
   status: {
     New: 'جديد',
     UnderReview: 'قيد المراجعة',

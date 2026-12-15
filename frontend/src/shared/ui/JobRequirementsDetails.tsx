@@ -17,16 +17,21 @@ export type JobRequirementsDisplay = {
 export function JobRequirementsDetails({
   requirements,
   categoryName,
+  hideUnset = false,
 }: {
   requirements: JobRequirementsDisplay
   categoryName?: string | null
+  /** 2026-12-15 (UX review): the public job page shows only what the ad actually asks for — no
+   * rows of "غير ملزم". The employer and office pages keep every row (they check the whole ad). */
+  hideUnset?: boolean
 }) {
   const { t } = useTranslation('jobRequirements')
   const notRequired = t('notRequired')
   const r = requirements
 
   const rows: { label: string; value: string; wide?: boolean }[] = []
-  if (categoryName !== undefined) rows.push({ label: t('categoryLabel'), value: categoryName ?? '—' })
+  if (categoryName !== undefined)
+    rows.push({ label: t('categoryLabel'), value: categoryName ?? '—' })
   rows.push({ label: t('jobTitleLabel'), value: r.requiredJobTitle ?? t('anyJobTitle') })
   rows.push({
     label: t('careerLevelLabel'),
@@ -67,9 +72,11 @@ export function JobRequirementsDetails({
     wide: true,
   })
 
+  const shown = hideUnset ? rows.filter((row) => row.value !== notRequired) : rows
+
   return (
     <>
-      {rows.map((row) => (
+      {shown.map((row) => (
         <div key={row.label} className={row.wide ? 'col-span-1 sm:col-span-2' : undefined}>
           <p className="text-text-muted">{row.label}</p>
           <p className="text-text">{row.value}</p>

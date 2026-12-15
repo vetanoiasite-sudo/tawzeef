@@ -22,10 +22,10 @@ export const officeProfileAr = {
   paymentContactPhoneLabel: 'رقم التواصل لسداد مستحقات الإعلانات',
   emailLabel: 'البريد الإلكتروني',
   save: 'حفظ',
-  saveSuccess: 'تم حفظ البيانات',
+  saveSuccess: 'البيانات اتحفظت',
   logoLabel: 'شعار المكتب',
   uploadLogo: 'رفع شعار',
   replaceLogo: 'تغيير الشعار',
   logoUploadHint: 'JPG أو PNG — حتى 2 ميجابايت. بيظهر للجمهور.',
-  officeNotFound: 'المكتب غير موجود',
+  officeNotFound: 'المكتب ده مش موجود',
 }

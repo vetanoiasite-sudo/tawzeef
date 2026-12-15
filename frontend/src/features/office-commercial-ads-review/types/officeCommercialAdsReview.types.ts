@@ -65,6 +65,10 @@ export type CommercialAdDetail = {
   id: string
   title: string
   imageUrl: string
+  /** 2026-12-15: read from the stored file (null if unreadable); imageTooSmall = under 800×250. */
+  imageWidth: number | null
+  imageHeight: number | null
+  imageTooSmall: boolean
   clickThroughUrl: string | null
   status: CommercialAdStatusCode
   submittedAt: string | null

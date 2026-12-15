@@ -7,6 +7,26 @@ import { useActiveCommercialAdPackages } from '../api/advertiserDashboard.querie
 import type { AdvertiserOfficeStatus } from '../types/advertiserDashboard.types'
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png']
+/** 2026-12-15 (product owner): same minimum the server enforces (ImageDimensions.cs). Checked here
+ * too so the advertiser hears it the moment they pick the file, not after submitting. */
+const MIN_WIDTH = 800
+const MIN_HEIGHT = 250
+
+function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      resolve({ width: img.naturalWidth, height: img.naturalHeight })
+      URL.revokeObjectURL(url)
+    }
+    img.onerror = () => {
+      resolve(null)
+      URL.revokeObjectURL(url)
+    }
+    img.src = url
+  })
+}
 
 export function CommercialAdForm({
   offices,
@@ -43,9 +63,17 @@ export function CommercialAdForm({
       setImageError(t('imageTypeError'))
       return
     }
-    setImageError(undefined)
-    setImage(file)
-    setPreviewUrl(URL.createObjectURL(file))
+    void readImageSize(file).then((size) => {
+      if (size && (size.width < MIN_WIDTH || size.height < MIN_HEIGHT)) {
+        setImageError(
+          `الصورة صغيرة (${size.width}×${size.height}). أقل مقاس للإعلان ${MIN_WIDTH}×${MIN_HEIGHT} بكسل عشان تبان واضحة.`,
+        )
+        return
+      }
+      setImageError(undefined)
+      setImage(file)
+      setPreviewUrl(URL.createObjectURL(file))
+    })
   }
 
   const effectiveOfficeId = officeId || offices[0]?.officeId || ''
@@ -57,7 +85,10 @@ export function CommercialAdForm({
   const selectedPackage = activePackages.find((p) => p.id === effectivePackageId)
 
   const isValid =
-    effectiveOfficeId.length > 0 && effectivePackageId.length > 0 && title.trim().length > 0 && image !== null
+    effectiveOfficeId.length > 0 &&
+    effectivePackageId.length > 0 &&
+    title.trim().length > 0 &&
+    image !== null
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,7 +120,8 @@ export function CommercialAdForm({
           >
             {activePackages.map((pkg) => (
               <option key={pkg.id} value={pkg.id}>
-                {pkg.name} — {pkg.price} {pkg.currency} {t('packagePriceSuffix', { days: pkg.durationDays })}
+                {pkg.name} — {pkg.price} {pkg.currency}{' '}
+                {t('packagePriceSuffix', { days: pkg.durationDays })}
               </option>
             ))}
           </Select>
@@ -136,9 +168,17 @@ export function CommercialAdForm({
           className="hidden"
           onChange={handleFileChange}
         />
-        <Button type="button" variant="secondary" className="self-start" onClick={() => fileInputRef.current?.click()}>
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-start"
+          onClick={() => fileInputRef.current?.click()}
+        >
           {image ? t('replaceImage') : t('uploadImage')}
         </Button>
+        <p className="text-xs text-content-tertiary">
+          أقل مقاس {MIN_WIDTH}×{MIN_HEIGHT} بكسل، والأحسن صورة عريضة (زي 1600×500).
+        </p>
         {imageError && <p className="text-sm text-danger">{imageError}</p>}
         {previewUrl && (
           <div className="mt-2 aspect-[16/5] w-full max-w-sm overflow-hidden rounded-200 bg-surface-muted">

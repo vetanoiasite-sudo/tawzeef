@@ -17,6 +17,7 @@ import { env } from '@/shared/config/env'
 import { PageHelpButton } from '@/shared/help/PageHelpButton'
 import { Button } from '@/shared/ui/Button'
 import { TawzeefLogo } from '@/shared/ui/TawzeefLogo'
+import { useDocumentTitle } from '@/shared/help/useDocumentTitle'
 
 const ROLE_LABELS: Record<string, string> = {
   JobSeeker: 'باحث عن عمل',
@@ -44,6 +45,7 @@ const HERO_ROUTES = new Set(['/'])
 
 export function AppLayout() {
   const location = useLocation()
+  useDocumentTitle()
   if (BARE_ROUTES.includes(location.pathname)) {
     return <Outlet />
   }

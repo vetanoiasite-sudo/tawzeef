@@ -1,7 +1,7 @@
 export const officeCommercialAdsReviewAr = {
   queueTitle: 'مراجعة الإعلانات التجارية',
   filterAll: 'الكل',
-  emptyQueue: 'لا توجد إعلانات',
+  emptyQueue: 'مفيش إعلانات',
   status: {
     Draft: 'مسودة',
     SubmittedForReview: 'تم الإرسال للمراجعة',
@@ -34,7 +34,7 @@ export const officeCommercialAdsReviewAr = {
   paymentReceiptLabel: 'صورة إيصال الدفع',
   uploadReceipt: 'رفع صورة الإيصال',
   replaceReceipt: 'تغيير صورة الإيصال',
-  noReceiptUploaded: 'لم يتم رفع صورة الإيصال',
+  noReceiptUploaded: 'لسه مفيش صورة إيصال مرفوعة',
   confirmPaymentAction: 'تأكيد السداد ونشر الإعلان',
   placement: {
     JobsSection: 'قسم الإعلانات',

@@ -76,6 +76,17 @@ export default function ReviewDetailPage() {
         <div className="aspect-[16/5] w-full overflow-hidden rounded-200 bg-surface-muted">
           {imageSrc && <img src={imageSrc} alt="" className="size-full object-cover" />}
         </div>
+        {/* 2026-12-15: uploads under 800×250 are refused now; older ads may still have one. */}
+        {ad.imageTooSmall && (
+          <p
+            role="alert"
+            className="rounded-200 border border-warning/40 bg-orange-50 px-4 py-3 text-sm font-medium text-content-primary"
+          >
+            صورة الإعلان صغيرة ({ad.imageWidth}×{ad.imageHeight}) — أقل من 800×250، فهتبان مش واضحة
+            على الموقع. الصورة مبتتغيرش بعد الرفع، فلو عايزها أوضح ارفض الإعلان وقول للمعلن يعمل
+            إعلان جديد بصورة أكبر.
+          </p>
+        )}
         {ad.clickThroughUrl && (
           <a
             href={ad.clickThroughUrl}
@@ -124,7 +135,10 @@ export default function ReviewDetailPage() {
               {t('paymentAmount')}: {ad.payment.amount} {ad.payment.currency}
               {ad.payment.isOldPrice && (
                 <span className="ms-2">
-                  <OldPriceBadge currentPrice={ad.payment.currentPackagePrice} currency={ad.payment.currency} />
+                  <OldPriceBadge
+                    currentPrice={ad.payment.currentPackagePrice}
+                    currency={ad.payment.currency}
+                  />
                 </span>
               )}
             </p>
@@ -233,7 +247,9 @@ export default function ReviewDetailPage() {
           </div>
         )}
         {(errorMessage(pause.error) ?? errorMessage(resume.error)) && (
-          <p className="text-sm text-danger">{errorMessage(pause.error) ?? errorMessage(resume.error)}</p>
+          <p className="text-sm text-danger">
+            {errorMessage(pause.error) ?? errorMessage(resume.error)}
+          </p>
         )}
         {showRefund && ad.payment && (
           <RefundModal

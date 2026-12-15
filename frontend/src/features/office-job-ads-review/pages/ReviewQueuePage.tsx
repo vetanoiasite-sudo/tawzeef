@@ -4,7 +4,10 @@ import { Link } from 'react-router-dom'
 import { useReviewQueue } from '../api/officeJobAdsReview.queries'
 import { RefundModal } from '@/features/ad-refunds'
 import { useAccess } from '@/shared/auth/useAccess'
-import type { JobAdvertisementStatusCode, OfficeJobAdListItem } from '../types/officeJobAdsReview.types'
+import type {
+  JobAdvertisementStatusCode,
+  OfficeJobAdListItem,
+} from '../types/officeJobAdsReview.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Card } from '@/shared/ui/Card'
@@ -32,7 +35,9 @@ const STATUS_FILTERS: JobAdvertisementStatusCode[] = [
 
 export default function ReviewQueuePage() {
   const { t } = useTranslation('officeJobAdsReview')
-  const [status, setStatus] = useState<JobAdvertisementStatusCode | undefined>(undefined)
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
+  const [status, setStatus] = useState<JobAdvertisementStatusCode | undefined>('SubmittedForReview')
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
@@ -48,23 +53,21 @@ export default function ReviewQueuePage() {
       {/* 2026-12-10: the whole list for the chosen status as Excel (all pages). */}
       <PageHeader
         title={t('queueTitle')}
-        action={<ExcelDownloadButton path="/api/office/exports/job-advertisements" query={{ status, search: search || undefined }} />}
+        action={
+          <ExcelDownloadButton
+            path="/api/office/exports/job-advertisements"
+            query={{ status, search: search || undefined }}
+          />
+        }
       />
 
       <ListSearchBox
-
         id="jobAdSearch"
-
         placeholder="ابحث: اسم الوظيفة أو الشركة"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips<StatusFilter>
@@ -100,7 +103,9 @@ export default function ReviewQueuePage() {
                   label={t(`status.${row.status}`)}
                 />
                 {row.isRefunded && (
-                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">{t('refundedBadge')}</span>
+                  <span className="rounded-full bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">
+                    {t('refundedBadge')}
+                  </span>
                 )}
                 {canRefund && row.isPaid && !row.isRefunded && row.paidAmount != null && (
                   <Button variant="danger" size="sm" onClick={() => setRefunding(row)}>

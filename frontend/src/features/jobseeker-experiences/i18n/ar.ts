@@ -10,7 +10,7 @@ export const jobSeekerExperiencesAr = {
   startDateLabel: 'تاريخ البداية',
   endDateLabel: 'تاريخ النهاية',
   isCurrentLabel: 'لسه شغال هنا',
-  present: 'حتى الآن',
+  present: 'لحد دلوقتي',
   rangeFrom: 'من',
   rangeTo: 'إلى',
   save: 'حفظ',

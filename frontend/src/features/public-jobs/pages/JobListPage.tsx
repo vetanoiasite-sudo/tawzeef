@@ -33,6 +33,12 @@ export default function JobListPage() {
   // 2026-12-03: the shift filter replaces the removed employment type.
   const [workShift, setWorkShift] = useState<WorkShiftCode | ''>('')
   const [pageIndex, setPageIndex] = useState(0)
+  // 2026-12-15 (UX review): on a phone the five filters pushed the first job far down the page.
+  // Below the desktop layout they sit behind a "فلترة" button; the keyword search stays visible.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const activeFilters = [governorate, city, category, employerName, workShift].filter(
+    Boolean,
+  ).length
 
   /* Debounced: the DB must not get a request per keystroke. The query only fires once the
    * user stops typing for 400ms (useDebouncedValue), not on every onChange. City/Category are
@@ -78,82 +84,104 @@ export default function JobListPage() {
             startIcon={<SearchIcon />}
             className="border-brand/30 bg-brand-soft/40 focus:border-brand"
           />
-          {/* Governorates come from the real Governorates table (api/governorates), the city
-           *  select cascades on it from the real Cities table (api/cities) — confirmed 2026-12-02:
-           *  previously "city" here was (confusingly) populated from the governorate list itself. */}
-          <Select
-            label={t('governoratePlaceholder')}
-            value={governorate}
-            onChange={(e) => {
-              setGovernorate(e.target.value)
-              setCity('')
-              setPageIndex(0)
-            }}
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="job-filters"
+            className="flex min-h-11 items-center justify-between rounded-200 border border-surface-muted px-4 text-sm font-semibold text-text hover:bg-surface-muted lg:hidden"
           >
-            <option value="">{t('governorateAll')}</option>
-            {(governorates ?? []).map((g) => (
-              <option key={g.id} value={g.name}>
-                {g.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            label={t('cityPlaceholder')}
-            value={city}
-            disabled={!selectedGovernorateId}
-            onChange={(e) => {
-              setCity(e.target.value)
-              setPageIndex(0)
-            }}
+            <span>
+              {t('filtersToggle')}
+              {activeFilters > 0 && (
+                <span className="ms-2 rounded-full bg-brand px-2 py-0.5 text-xs text-white">
+                  {activeFilters}
+                </span>
+              )}
+            </span>
+            <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
+          </button>
+          <div
+            id="job-filters"
+            className={filtersOpen ? 'flex flex-col gap-4' : 'hidden flex-col gap-4 lg:flex'}
           >
-            <option value="">{t('cityAll')}</option>
-            {(cities ?? []).map((c) => (
-              <option key={c.id} value={c.name}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-          {/* Real office-managed categories now (JobCategory), not free text — a typed value
-           *  could never match since a Published ad's category is always office-assigned. */}
-          <Select
-            label={t('categoryPlaceholder')}
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value)
-              setPageIndex(0)
-            }}
-          >
-            <option value="">{t('categoryPlaceholder')}</option>
-            {categories?.map((c) => (
-              <option key={c.id} value={c.name}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-          <TextInput
-            label={t('employerFilterLabel')}
-            value={employerName}
-            onChange={(e) => {
-              setEmployerName(e.target.value)
-              setPageIndex(0)
-            }}
-            placeholder={t('employerFilterLabel')}
-          />
-          <Select
-            label={t('workShiftAll')}
-            value={workShift}
-            onChange={(e) => {
-              setWorkShift(e.target.value as WorkShiftCode | '')
-              setPageIndex(0)
-            }}
-          >
-            <option value="">{t('workShiftAll')}</option>
-            {WORK_SHIFTS.map((shift) => (
-              <option key={shift} value={shift}>
-                {t(`jobRequirements:terms.shift.${shift}`)}
-              </option>
-            ))}
-          </Select>
+            {/* Governorates come from the real Governorates table (api/governorates), the city
+             *  select cascades on it from the real Cities table (api/cities) — confirmed 2026-12-02:
+             *  previously "city" here was (confusingly) populated from the governorate list itself. */}
+            <Select
+              label={t('governoratePlaceholder')}
+              value={governorate}
+              onChange={(e) => {
+                setGovernorate(e.target.value)
+                setCity('')
+                setPageIndex(0)
+              }}
+            >
+              <option value="">{t('governorateAll')}</option>
+              {(governorates ?? []).map((g) => (
+                <option key={g.id} value={g.name}>
+                  {g.name}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label={t('cityPlaceholder')}
+              value={city}
+              disabled={!selectedGovernorateId}
+              onChange={(e) => {
+                setCity(e.target.value)
+                setPageIndex(0)
+              }}
+            >
+              <option value="">{t('cityAll')}</option>
+              {(cities ?? []).map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+            {/* Real office-managed categories now (JobCategory), not free text — a typed value
+             *  could never match since a Published ad's category is always office-assigned. */}
+            <Select
+              label={t('categoryPlaceholder')}
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value)
+                setPageIndex(0)
+              }}
+            >
+              <option value="">{t('categoryPlaceholder')}</option>
+              {categories?.map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+            <TextInput
+              label={t('employerFilterLabel')}
+              value={employerName}
+              onChange={(e) => {
+                setEmployerName(e.target.value)
+                setPageIndex(0)
+              }}
+              placeholder={t('employerFilterLabel')}
+            />
+            <Select
+              label={t('workShiftAll')}
+              value={workShift}
+              onChange={(e) => {
+                setWorkShift(e.target.value as WorkShiftCode | '')
+                setPageIndex(0)
+              }}
+            >
+              <option value="">{t('workShiftAll')}</option>
+              {WORK_SHIFTS.map((shift) => (
+                <option key={shift} value={shift}>
+                  {t(`jobRequirements:terms.shift.${shift}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
         </Card>
 
         <div className="flex flex-1 flex-col gap-4">

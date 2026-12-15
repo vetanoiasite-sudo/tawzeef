@@ -19,7 +19,7 @@ export default function CompanyListPage() {
       {isLoading && <LoadingState />}
 
       {!isLoading && data && data.items.length === 0 && (
-        <EmptyState message="لا توجد شركات متعاونة حاليًا" />
+        <EmptyState message="مفيش شركات متعاونة دلوقتي" />
       )}
 
       {!isLoading && data && data.items.length > 0 && (

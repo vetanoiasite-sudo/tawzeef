@@ -14,7 +14,7 @@ export const officeUserProfileAr = {
     SuperAdmin: 'سوبر أدمن',
   },
   saveAction: 'حفظ التعديلات',
-  saveSuccess: 'تم حفظ بياناتك.',
+  saveSuccess: 'بياناتك اتحفظت.',
   photoSection: 'الصورة الشخصية',
   noPhotoUploaded: 'لسه مفيش صورة مرفوعة.',
   uploadPhoto: 'رفع صورة',

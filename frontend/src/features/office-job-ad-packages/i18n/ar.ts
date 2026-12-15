@@ -1,7 +1,7 @@
 export const officeJobAdPackagesAr = {
   pageTitle: 'باقات الإعلانات الوظيفية',
   pageSubtitle: '3 باقات ثابتة لمكتبك — تقدر تعدّل السعر والمدة وعدد الـCVs المتاحة لكل باقة.',
-  emptyList: 'لا توجد باقات بعد.',
+  emptyList: 'لسه مفيش باقات.',
   priceLabel: 'السعر',
   cvViewLimitLabel: 'عدد الـCVs المتاحة',
   unlimitedCv: 'غير محدود',

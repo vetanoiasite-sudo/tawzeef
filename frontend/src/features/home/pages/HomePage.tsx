@@ -107,7 +107,7 @@ function HeroSearch() {
               type="search"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="ابحث بالمسمى الوظيفي أو الكلمة المفتاحية"
+              placeholder="دوّر بالمسمى الوظيفي أو بكلمة مفتاحية"
               className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-content-primary outline-none placeholder:text-content-tertiary"
               aria-label="كلمة البحث"
             />
@@ -284,10 +284,10 @@ function LatestJobs() {
 
       {isLoading && <GridSkeleton />}
       {isError && (
-        <p className="text-[14px] text-danger">تعذّر تحميل الوظائف. جرّب مرة أخرى بعد قليل.</p>
+        <p className="text-[14px] text-danger">مقدرناش نحمّل الوظائف. جرّب تاني كمان شوية.</p>
       )}
       {!isLoading && !isError && jobs.length === 0 && (
-        <p className="text-[14px] text-content-secondary">لا توجد وظائف منشورة حالياً.</p>
+        <p className="text-[14px] text-content-secondary">مفيش وظائف منشورة دلوقتي.</p>
       )}
       {!isLoading && jobs.length > 0 && (
         <Reveal delayMs={100} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -472,14 +472,14 @@ function JoinTawzeefCTA() {
     <section className="bg-brand-soft">
       <Reveal className="grid w-full grid-cols-1 gap-4 px-4 py-16 sm:px-8 md:grid-cols-2 xl:px-16 2xl:px-24">
         <CtaCard
-          title="هل تبحث عن عمل؟"
+          title="بتدوّر على شغل؟"
           body="سجّل حسابك وقدّم على وظائف موثوقة من خلال مكتبك."
           actionHref="/register/job-seeker"
           actionLabel={t('registerLink')}
         />
         <CtaCard
-          title="هل أنت صاحب عمل؟"
-          body="انشر إعلانك وقابل مرشّحين مرشّحين مسبقاً من المكتب."
+          title="إنت صاحب عمل؟"
+          body="انشر إعلانك وقابل مرشّحين المكتب اختارهم لك."
           actionHref="/register/employer"
           actionLabel={t('registerEmployerLink')}
         />

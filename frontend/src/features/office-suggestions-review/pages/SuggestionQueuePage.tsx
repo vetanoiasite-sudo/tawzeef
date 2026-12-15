@@ -19,12 +19,15 @@ const PAGE_SIZE = 20
 
 export default function SuggestionQueuePage() {
   const { t } = useTranslation('officeSuggestionsReview')
-  const [status, setStatus] = useState<SuggestionStatusCode | 'all'>('all')
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
+  const [status, setStatus] = useState<SuggestionStatusCode | 'all'>('New')
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useSuggestionQueue({ search,
+  const { data, isLoading } = useSuggestionQueue({
+    search,
     status: status === 'all' ? undefined : status,
     pageIndex,
     pageSize: PAGE_SIZE,
@@ -41,19 +44,12 @@ export default function SuggestionQueuePage() {
       <PageHeader title={t('queueTitle')} />
 
       <ListSearchBox
-
         id="suggestionSearch"
-
         placeholder="ابحث: نص الاقتراح أو اسم صاحبه"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips
@@ -80,9 +76,7 @@ export default function SuggestionQueuePage() {
                     value={row.status}
                     label={t(`status.${row.status}`)}
                   />
-                  <span className="text-xs text-text-muted">
-                    {formatDate(row.creationDate)}
-                  </span>
+                  <span className="text-xs text-text-muted">{formatDate(row.creationDate)}</span>
                 </div>
                 <p className="text-sm text-text">{row.content}</p>
               </Card>

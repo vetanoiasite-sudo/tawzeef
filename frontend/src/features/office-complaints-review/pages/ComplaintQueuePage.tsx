@@ -26,12 +26,15 @@ const PAGE_SIZE = 20
 
 export default function ComplaintQueuePage() {
   const { t } = useTranslation('officeComplaintReview')
-  const [status, setStatus] = useState<ComplaintStatusCode | 'all'>('all')
+  // 2026-12-15 (UX review, product owner): the list opens on what still waits for the office;
+  // "الكل" is one click away.
+  const [status, setStatus] = useState<ComplaintStatusCode | 'all'>('New')
   const [pageIndex, setPageIndex] = useState(0)
   // 2026-12-15 (UX review): the list's search box — name, mobile, etc. (ListSearchBox).
   const [search, setSearch] = useState('')
 
-  const { data, isLoading } = useComplaintQueue({ search,
+  const { data, isLoading } = useComplaintQueue({
+    search,
     status: status === 'all' ? undefined : status,
     pageIndex,
     pageSize: PAGE_SIZE,
@@ -48,19 +51,12 @@ export default function ComplaintQueuePage() {
       <PageHeader title={t('queueTitle')} />
 
       <ListSearchBox
-
         id="complaintSearch"
-
         placeholder="ابحث: نص الشكوى، اللي اشتكى أو اللي عليه الشكوى"
-
         onSearch={(value) => {
-
           setSearch(value)
-
           setPageIndex(0)
-
         }}
-
       />
 
       <FilterChips
@@ -82,9 +78,7 @@ export default function ComplaintQueuePage() {
             <Card key={row.id} className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <span className="font-medium text-text">{row.subjectName}</span>
-                <span className="text-xs text-text-muted">
-                  {formatDate(row.createdAt)}
-                </span>
+                <span className="text-xs text-text-muted">{formatDate(row.createdAt)}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <StatusTag

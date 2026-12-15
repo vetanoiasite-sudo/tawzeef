@@ -1,8 +1,8 @@
 export const notificationsAr = {
   pageTitle: 'الإشعارات',
-  unreadOnly: 'غير المقروءة فقط',
+  unreadOnly: 'غير المقروءة بس',
   all: 'الكل',
-  emptyList: 'لا توجد إشعارات',
+  emptyList: 'مفيش إشعارات',
   markAllRead: 'تحديد الكل كمقروء',
   markRead: 'تحديد كمقروء',
   openAction: 'فتح',

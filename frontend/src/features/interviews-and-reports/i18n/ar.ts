@@ -3,7 +3,7 @@ export const interviewsAndReportsAr = {
   backToApplicants: 'عودة لقائمة المتقدمين',
 
   interviewSection: 'المقابلة الشخصية',
-  noInterviewYet: 'لم يتم تحديد موعد مقابلة بعد',
+  noInterviewYet: 'لسه متحددش ميعاد مقابلة',
   scheduleInterview: 'تحديد موعد المقابلة',
   rescheduleInterview: 'تعديل موعد المقابلة',
   scheduledAtLabel: 'موعد المقابلة',
@@ -21,7 +21,7 @@ export const interviewsAndReportsAr = {
   save: 'حفظ',
 
   interviewReportSection: 'تقرير المقابلة',
-  noReportYet: 'لم يتم كتابة تقرير بعد',
+  noReportYet: 'لسه متكتبش تقرير',
   writeReport: 'كتابة تقرير المقابلة',
   attendanceLabel: 'الحضور',
   attendance: {
@@ -31,14 +31,14 @@ export const interviewsAndReportsAr = {
   interviewResultLabel: 'نتيجة المقابلة',
   employerEvaluationLabel: 'تقييم صاحب العمل',
   strengthsLabel: 'نقاط القوة',
-  concernsLabel: 'نقاط تحتاج اهتمام',
+  concernsLabel: 'نقاط محتاجة اهتمام',
   recommendationLabel: 'التوصية',
   notesLabel: 'ملاحظات',
   reportMustFollowCompletedInterview:
-    'يجب تحديد المقابلة كـ "تمت" أو "لم يحضر" أولًا قبل كتابة التقرير',
+    'لازم تحدد المقابلة "تمت" أو "لم يحضر" الأول قبل ما تكتب التقرير',
 
   evaluationSection: 'تقييم المتقدم',
-  noEvaluationYet: 'لم يتم تقييم المتقدم بعد',
+  noEvaluationYet: 'المتقدم لسه متقيّمش',
   writeEvaluation: 'كتابة التقييم',
   outcomeLabel: 'النتيجة',
   outcome: {
@@ -49,7 +49,7 @@ export const interviewsAndReportsAr = {
   },
 
   hiringFollowUpSection: 'متابعة التوظيف (بعد شهر)',
-  noFollowUpYet: 'لم يتم تسجيل هذا المتقدم كموظَّف بعد',
+  noFollowUpYet: 'المتقدم ده لسه متسجلش كموظَّف',
   markHired: 'تسجيل كموظَّف',
   hiredAtLabel: 'تاريخ التوظيف',
   dueAtLabel: 'موعد المتابعة',
@@ -59,15 +59,15 @@ export const interviewsAndReportsAr = {
     Overdue: 'متأخرة',
   },
   completeFollowUp: 'إكمال المتابعة',
-  stillEmployedLabel: 'لا يزال يعمل؟',
-  employerSatisfiedLabel: 'صاحب العمل راضٍ؟',
-  jobSeekerSatisfiedLabel: 'الباحث عن عمل راضٍ؟',
+  stillEmployedLabel: 'لسه شغال؟',
+  employerSatisfiedLabel: 'صاحب العمل راضي؟',
+  jobSeekerSatisfiedLabel: 'الباحث عن عمل راضي؟',
   yes: 'نعم',
   no: 'لا',
   unspecified: 'غير محدد',
 
   dueFollowUpsTitle: 'متابعات التوظيف المستحقة',
-  emptyDueFollowUps: 'لا توجد متابعات مستحقة حاليًا',
+  emptyDueFollowUps: 'مفيش متابعات مستحقة دلوقتي',
   columnApplicant: 'المتقدم',
   columnEmployer: 'الشركة',
   columnJob: 'الوظيفة',

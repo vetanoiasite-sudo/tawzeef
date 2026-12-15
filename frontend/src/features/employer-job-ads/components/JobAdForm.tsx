@@ -156,7 +156,7 @@ export function JobAdForm({
             {...register('officeId')}
           >
             <option value="" disabled>
-              {t('employerJobAds:officePlaceholder', { defaultValue: 'اختر مكتب التوظيف' })}
+              {t('employerJobAds:officePlaceholder', { defaultValue: 'اختار مكتب التوظيف' })}
             </option>
             {approvedOffices.map((office) => (
               <option key={office.officeId} value={office.officeId}>
