@@ -64,6 +64,8 @@ export type OfficeEmployerDetail = {
   companyPhone: string | null
   representativeName: string | null
   representativeRole: string | null
+  /** 2026-12-15 (E2E): the mobile typed at sign-up — office detail only. */
+  representativeMobile?: string | null
   businessType: EmployerBusinessTypeCode
   website: string | null
   hiringContactName: string | null

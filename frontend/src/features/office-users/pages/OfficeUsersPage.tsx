@@ -87,6 +87,8 @@ export default function OfficeUsersPage() {
               user={user}
               catalogue={catalogue}
               callerIsAdmin={callerIsAdmin}
+              canEdit={hasPermission('officeusers.edit')}
+              canDeactivate={hasPermission('officeusers.deactivate')}
               isSavingPermissions={updatePermissions.isPending && updatePermissions.variables?.membershipId === user.membershipId}
               permissionsError={
                 updatePermissions.variables?.membershipId === user.membershipId ? errorMessage(updatePermissions.error) : undefined

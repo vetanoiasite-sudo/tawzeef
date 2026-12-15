@@ -9,11 +9,14 @@ import { TextArea } from '@/shared/ui/TextInput'
 
 export function DecideControl({
   subjectType,
+  subjectIsBlocked,
   isSubmitting,
   error,
   onDecide,
 }: {
   subjectType: ComplaintSubjectTypeCode
+  /** null/undefined = unknown → both buttons, as before. */
+  subjectIsBlocked?: boolean | null
   isSubmitting: boolean
   error?: string
   onDecide: (decisionType: OfficeDecisionTypeCode, reason: string) => void
@@ -42,12 +45,16 @@ export function DecideControl({
 
       {!decisionType && (
         <div className="flex gap-2">
-          <Button variant="danger" onClick={() => setDecisionType(negative)}>
-            {label(negative)}
-          </Button>
-          <Button variant="primary" onClick={() => setDecisionType(positive)}>
-            {label(positive)}
-          </Button>
+          {subjectIsBlocked !== true && (
+            <Button variant="danger" onClick={() => setDecisionType(negative)}>
+              {label(negative)}
+            </Button>
+          )}
+          {subjectIsBlocked !== false && (
+            <Button variant="primary" onClick={() => setDecisionType(positive)}>
+              {label(positive)}
+            </Button>
+          )}
         </div>
       )}
 

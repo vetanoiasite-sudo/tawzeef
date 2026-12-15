@@ -169,6 +169,10 @@ export default function ReviewDetailPage() {
             <p className="text-text">{employer.representativeName ?? '—'}</p>
           </div>
           <div>
+            <p className="text-text-muted">{t('representativeMobileLabel')}</p>
+            <p className="text-text" dir="ltr">{employer.representativeMobile ?? '—'}</p>
+          </div>
+          <div>
             <p className="text-text-muted">{t('governorateLabel')}</p>
             <p className="text-text">{employer.governorate ?? '—'}</p>
           </div>
@@ -211,6 +215,7 @@ export default function ReviewDetailPage() {
             key={document.id}
             document={document}
             employerId={employerId}
+            canReview={canEdit}
             // Both mutations are shared across every document row (confirmed 2026-12-02, same
             // bug class as MyApplicationsPage's withdraw button) — scope to this row's own
             // document the same way `rejectError` below already does, or approving/rejecting one

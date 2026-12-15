@@ -96,10 +96,12 @@ export default function ApplicantProfilePage() {
               {applicant.email && <span dir="ltr" className="self-start break-all">{applicant.email}</span>}
             </div>
           )}
-          {applicant.cvDownloadUrl ? (
+          {applicant.cvDownloadUrl && applicant.hasApprovedCv ? (
             <Button variant="secondary" className="self-start" disabled={isLoadingCv} onClick={() => applicant.cvDownloadUrl && void openCv(applicant.cvDownloadUrl)}>
               {t('viewCv')}
             </Button>
+          ) : applicant.cvDownloadUrl ? (
+            <p className="text-sm text-content-tertiary">{t('noApprovedCv')}</p>
           ) : (
             <GatedField reason={t('dataLockedUntilPayment')} />
           )}

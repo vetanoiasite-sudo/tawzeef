@@ -3,6 +3,7 @@ export const advertiserDashboardAr = {
   dashboardGreeting: 'أهلًا بيك، {{name}}',
   pageTitle: 'إعلاناتي التجارية',
   createAction: 'إعلان جديد',
+  saveDraftAction: 'حفظ كمسودة',
   emptyList: 'لسه معملتش أي إعلان تجاري.',
   backToDashboard: 'عودة للوحة التحكم',
   officeLabel: 'مكتب التوظيف',

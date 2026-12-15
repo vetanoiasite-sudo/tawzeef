@@ -71,6 +71,7 @@ export const officeEmployerReviewAr = {
   cityLabel: 'المدينة',
   phoneLabel: 'رقم الهاتف',
   representativeLabel: 'ممثل الشركة',
+  representativeMobileLabel: 'موبايل الممثل',
   businessActivityLabel: 'النشاط التجاري',
   complaintThresholdWarning:
     'عدد الشكاوى الصحيحة المؤكدة ضد الشركة دي وصل {{count}} — شوف لو محتاج تاخد قرار إداري.',

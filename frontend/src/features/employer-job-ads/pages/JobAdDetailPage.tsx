@@ -109,7 +109,7 @@ export default function JobAdDetailPage() {
             </div>
             {ad.createdByName && (
               <div>
-                <p className="text-text-muted">نزّله</p>
+                <p className="text-text-muted">اللي عمل الإعلان</p>
                 <p className="text-text">{ad.createdByName}</p>
               </div>
             )}

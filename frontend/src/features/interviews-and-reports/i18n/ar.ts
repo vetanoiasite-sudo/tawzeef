@@ -66,7 +66,7 @@ export const interviewsAndReportsAr = {
   no: 'لا',
   unspecified: 'غير محدد',
 
-  dueFollowUpsTitle: 'متابعات التوظيف المستحقة',
+  dueFollowUpsTitle: 'متابعات التوظيف',
   emptyDueFollowUps: 'مفيش متابعات مستحقة دلوقتي',
   columnApplicant: 'المتقدم',
   columnEmployer: 'الشركة',

@@ -18,6 +18,17 @@ export default function JobAdCreatePage() {
   // Needs at least one Approved office to pick from (confirmed 2026-11-24: an employer may post
   // through any office it's Approved at, chosen per ad — JobAdForm's own office picker).
   const hasApprovedOffice = (offices ?? []).some((o) => o.verificationStatus === 'Approved')
+  // 2026-12-15 (E2E): a company that already sent its profile was told to "complete and send it"
+  // — say where it actually stands instead.
+  const statuses = (offices ?? []).map((o) => o.verificationStatus)
+  const blockedMessage = statuses.some((s) => s === 'Submitted' || s === 'UnderReview')
+    ? t('profileWaitingForOffice')
+    : statuses.includes('Suspended')
+      ? t('cooperationStoppedByOffice')
+      : statuses.includes('Rejected')
+        ? t('profileRejectedByOffice')
+        : t('profileIncompleteWarning')
+  const isWaiting = blockedMessage === t('profileWaitingForOffice')
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -32,10 +43,10 @@ export default function JobAdCreatePage() {
       {officesLoading && <LoadingState />}
 
       {!officesLoading && !hasApprovedOffice && (
-        <Card className="flex flex-col gap-3 border-danger/30 bg-danger/5">
-          <p className="text-sm font-medium text-danger">{t('profileIncompleteWarning')}</p>
+        <Card className={isWaiting ? 'flex flex-col gap-3 border-warning bg-warning/10' : 'flex flex-col gap-3 border-danger/30 bg-danger/5'}>
+          <p className={isWaiting ? 'text-sm font-medium text-text' : 'text-sm font-medium text-danger'}>{blockedMessage}</p>
           <Link to="/company-profile" className="self-start">
-            <Button variant="primary">{t('completeProfileAction')}</Button>
+            <Button variant="primary">{isWaiting ? t('viewProfileStatusAction') : t('completeProfileAction')}</Button>
           </Link>
         </Card>
       )}

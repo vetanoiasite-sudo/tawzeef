@@ -10,6 +10,8 @@ export function OfficeUserRow({
   user,
   catalogue,
   callerIsAdmin,
+  canEdit,
+  canDeactivate,
   isSavingPermissions,
   permissionsError,
   isRevoking,
@@ -19,6 +21,10 @@ export function OfficeUserRow({
   user: OfficeUser
   catalogue?: OfficePermissionCatalogue
   callerIsAdmin: boolean
+  /** 2026-12-15 (E2E): the caller's own officeusers.edit / officeusers.deactivate — user.canManage
+   * only says the target is below them, so view-only roles saw both buttons. */
+  canEdit: boolean
+  canDeactivate: boolean
   isSavingPermissions: boolean
   permissionsError?: string
   isRevoking: boolean
@@ -82,9 +88,9 @@ export function OfficeUserRow({
         </div>
       )}
 
-      {user.canManage && !editing && (
+      {user.canManage && (canEdit || canDeactivate) && !editing && (
         <div className="flex flex-wrap gap-2">
-          {!isAdmin && catalogue && (
+          {canEdit && !isAdmin && catalogue && (
             <Button
               variant="secondary"
               onClick={() => {
@@ -95,6 +101,7 @@ export function OfficeUserRow({
               {t('editPermissions')}
             </Button>
           )}
+          {canDeactivate && (
           <Button
             variant="danger"
             disabled={isRevoking}
@@ -104,6 +111,7 @@ export function OfficeUserRow({
           >
             {t('revoke')}
           </Button>
+          )}
         </div>
       )}
 

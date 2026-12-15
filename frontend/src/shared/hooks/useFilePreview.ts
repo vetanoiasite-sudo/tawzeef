@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { httpClient } from '@/shared/api/httpClient'
+import { ApiError } from '@/shared/api/types'
 
 export type FilePreviewState = {
   url: string
@@ -24,8 +25,10 @@ export function useFilePreview() {
       const { blob, fileName } = await httpClient.getBlob(path)
       const url = URL.createObjectURL(blob)
       setPreview({ url, fileName, contentType: blob.type })
-    } catch {
-      setError('تعذّر فتح الملف. حاول مرة أخرى.')
+    } catch (e) {
+      // 2026-12-15 (E2E): the server says why ("المتقدم ده معهوش سيرة ذاتية…", CV limit reached…)
+      // — show that instead of a generic "try again" that can never work.
+      setError(e instanceof ApiError && e.messages[0] ? e.messages[0] : 'مقدرناش نفتح الملف — جرّب تاني.')
     } finally {
       setIsLoading(false)
     }

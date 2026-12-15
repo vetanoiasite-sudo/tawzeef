@@ -125,6 +125,7 @@ export default function ComplaintDetailPage() {
             ) : (
               <DecideControl
                 subjectType={complaint.subjectType}
+                subjectIsBlocked={complaint.subjectIsBlocked}
                 isSubmitting={decide.isPending}
                 error={errorMessage(decide.error)}
                 onDecide={(decisionType, reason) =>

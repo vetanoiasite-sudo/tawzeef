@@ -3,6 +3,10 @@ export const employerJobAdsAr = {
   createAction: 'إعلان وظيفة جديدة',
   profileIncompleteWarning: 'لازم تكمل ملف الشركة وترسله للمراجعة الأول قبل ما تقدر تنشر إعلان وظيفة.',
   completeProfileAction: 'إكمال ملف الشركة',
+  profileWaitingForOffice: 'ملف شركتك عند المكتب بيتراجع دلوقتي — أول ما يتوافق عليه تقدر تعمل إعلان وظيفة.',
+  profileRejectedByOffice: 'المكتب رفض ملف الشركة — شوف السبب، عدّل المطلوب وابعته تاني.',
+  cooperationStoppedByOffice: 'المكتب موقف التعاون مع شركتك — مش هتقدر تعمل إعلانات دلوقتي. كلّم المكتب لو محتاج تستفسر.',
+  viewProfileStatusAction: 'شوف حالة ملف الشركة',
   emptyList: 'لسه مفيش إعلانات وظيفية',
   columnTitle: 'العنوان',
   columnCity: 'المدينة',
@@ -76,6 +80,7 @@ export const employerJobAdsAr = {
   payBeforeShort: 'لازم السداد قبل {{date}} وإلا هيتوقف',
   stoppedUnpaidShort: 'متوقف لعدم السداد — هيرجع يتنشر أول ما السداد يتأكد',
   viewCv: 'عرض السيرة الذاتية',
+  noApprovedCv: 'معهوش سيرة ذاتية معتمدة',
   interviewAndReports: 'المقابلة والتقارير',
   outcome: {
     NotYetContacted: 'جديد — مستني قرارك',

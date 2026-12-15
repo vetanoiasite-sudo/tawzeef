@@ -64,11 +64,12 @@ export function ApplicantRow({ applicant }: { applicant: ApplicantListItem }) {
         <Link to={href}>
           <Button>{t('openApplicant')}</Button>
         </Link>
-        {isGated && (
+        {isGated && applicant.hasApprovedCv && (
           <Button variant="secondary" disabled={isLoadingPreview} onClick={() => applicant.cvDownloadUrl && void openPreview(applicant.cvDownloadUrl)}>
             {t('viewCv')}
           </Button>
         )}
+        {isGated && !applicant.hasApprovedCv && <span className="text-sm text-text-muted">{t('noApprovedCv')}</span>}
       </div>
 
       {/* e.g. CV view limit reached / no approved CV — used to fail silently (2026-12-03). */}

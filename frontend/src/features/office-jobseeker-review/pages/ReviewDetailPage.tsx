@@ -149,6 +149,7 @@ export default function ReviewDetailPage() {
             key={document.id}
             document={document}
             profileId={profileId}
+            canReview={hasPermission('jobseekers.review')}
             // Both mutations are shared across every document row (confirmed 2026-12-02, same
             // bug class as MyApplicationsPage's withdraw button) — scope to this row's own
             // document the same way `rejectError` below already does, or approving/rejecting one

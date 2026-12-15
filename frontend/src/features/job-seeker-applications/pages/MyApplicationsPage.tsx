@@ -65,7 +65,7 @@ export default function MyApplicationsPage() {
                     label={t(`status.${row.jobSeekerFacingStatus}`)}
                   />
                 )}
-                {!row.withdrawnAt && (
+                {!row.withdrawnAt && row.jobSeekerFacingStatus !== 'Hired' && (
                   <Button
                     variant="danger"
                     // One withdraw mutation is shared across every row (confirmed 2026-12-02,

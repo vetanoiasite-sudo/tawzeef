@@ -11,12 +11,15 @@ import { FilePreviewModal } from '@/shared/ui/FilePreviewModal'
 export function DocumentReviewRow({
   document,
   profileId,
+  canReview,
   isApproving,
   isRejecting,
   rejectError,
   onApprove,
   onReject,
 }: {
+  /** 2026-12-15 (E2E): false for view-only roles (أبونا) — no approve/reject buttons then. */
+  canReview: boolean
   document: OfficeJobSeekerDocument
   profileId: string
   isApproving: boolean
@@ -59,7 +62,7 @@ export function DocumentReviewRow({
         {t('viewDocumentAction')}
       </Button>
 
-      {!showReject && (
+      {canReview && !showReject && (
         <div className="flex gap-2">
           <Button
             disabled={isApproving || document.reviewStatus === 'Approved'}
@@ -78,7 +81,7 @@ export function DocumentReviewRow({
         </div>
       )}
 
-      {showReject && (
+      {canReview && showReject && (
         <ReasonForm
           confirmLabel={t('reject')}
           isSubmitting={isRejecting}

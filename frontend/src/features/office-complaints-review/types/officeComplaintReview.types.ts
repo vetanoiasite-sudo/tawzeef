@@ -23,6 +23,8 @@ export type OfficeComplaint = {
   validityDecision: ComplaintValidityDecisionCode
   resolutionNotes: string | null
   createdAt: string
+  /** 2026-12-15 (E2E): detail view only — the other party is already suspended / stopped here. */
+  subjectIsBlocked?: boolean | null
 }
 
 export type ComplaintQueueFilter = {

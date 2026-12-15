@@ -148,6 +148,8 @@ export type ApplicantListItem = {
   phone?: string | null
   email?: string | null
   cvDownloadUrl?: string | null
+  /** 2026-12-15 (E2E): the office approved a CV for them — the CV button shows only then. */
+  hasApprovedCv?: boolean
   /** 2026-12-09: how well the applicant fits the ad (server JobMatchCalculator); lists are sorted by it. */
   matchPercent: number | null
   matchedConditions: number | null
@@ -181,6 +183,8 @@ export type ApplicantProfile = JobSeekerBackground & {
   phone?: string | null
   email?: string | null
   cvDownloadUrl?: string | null
+  /** 2026-12-15 (E2E): the office approved a CV for them — the CV button shows only then. */
+  hasApprovedCv?: boolean
   /** 2026-12-09: how well the applicant fits the ad (server JobMatchCalculator); lists are sorted by it. */
   matchPercent: number | null
   matchedConditions: number | null
