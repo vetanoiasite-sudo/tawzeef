@@ -325,7 +325,8 @@ export default function ReviewDetailPage() {
               {t('resumeAction')}
             </Button>
           )}
-          {hasPermission('jobapplications.view') && (
+          {/* 2026-12-16: only once the ad was published — an ad still under review has no applicants. */}
+          {hasPermission('jobapplications.view') && ad.publishedAt && (
             <Link to={`/office/job-advertisements/${ad.id}/applicants`}>
               <Button variant="secondary">{t('applicantsAction')}</Button>
             </Link>

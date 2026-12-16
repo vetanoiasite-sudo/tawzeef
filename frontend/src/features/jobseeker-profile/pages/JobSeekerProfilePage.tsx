@@ -214,7 +214,7 @@ export default function JobSeekerProfilePage() {
           onPhotoSelected={(file) => uploadPhoto.mutate(file)}
           isUploadingPhoto={uploadPhoto.isPending}
           photoLabel={profile.hasPhoto ? t('replacePhoto') : t('uploadPhoto')}
-          photoHint={profile.hasPhoto ? undefined : t('photoCameraHint')}
+          photoHint={profile.hasPhoto ? undefined : t(embedded ? 'photoCameraHintWorker' : 'photoCameraHint')}
           photoError={errorMessage(uploadPhoto.error)}
         />
       }

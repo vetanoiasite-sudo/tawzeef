@@ -54,6 +54,8 @@ export type OfficeEmployerApplication = {
 
 export type OfficeEmployerDetail = {
   id: string
+  /** 2026-12-16: required company data still empty — the office can't approve until it's filled. */
+  missingRequiredFields?: string[]
   legalName: string
   displayName: string
   businessActivity: string | null

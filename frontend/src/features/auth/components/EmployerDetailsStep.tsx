@@ -1,9 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { employerDetailsSchema, type EmployerDetailsFormValues } from '../schemas/auth.schemas'
 import { TextInput } from '@/shared/ui/TextInput'
+import { Select } from '@/shared/ui/Select'
+import { useGovernorates } from '@/features/governorates'
+import { useCities } from '@/features/cities'
+import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { Button } from '@/shared/ui/Button'
 import { OfficeMultiSelect } from '@/shared/ui/OfficeMultiSelect'
 
@@ -31,6 +35,7 @@ export function EmployerDetailsStep({
     handleSubmit,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<EmployerDetailsFormValues>({
     resolver: zodResolver(employerDetailsSchema),
@@ -40,6 +45,10 @@ export function EmployerDetailsStep({
       legalName: '',
       displayName: '',
       website: '',
+      businessActivity: '',
+      governorate: '',
+      city: '',
+      address: '',
       hiringContactName: '',
       hiringContactPhone: '',
       hiringContactEmail: '',
@@ -62,6 +71,22 @@ export function EmployerDetailsStep({
   }, [watch, onDraftChange])
   const officeIds = watch('officeIds')
   const allOffices = watch('allOffices')
+
+  // 2026-12-16: the city list follows the chosen governorate — same as the company profile form.
+  const { data: governorates } = useGovernorates()
+  const governorateName = watch('governorate')
+  const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const { data: cities } = useCities(selectedGovernorateId)
+  useReapplySelectValue('governorate', governorates, getValues, setValue)
+  useReapplySelectValue('city', cities, getValues, setValue)
+  const previousGovernorateNameRef = useRef(governorateName)
+  useEffect(() => {
+    if (previousGovernorateNameRef.current !== governorateName) {
+      const hadGovernorate = !!previousGovernorateNameRef.current
+      previousGovernorateNameRef.current = governorateName
+      if (hadGovernorate) setValue('city', '')
+    }
+  }, [governorateName, setValue])
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
@@ -120,6 +145,51 @@ export function EmployerDetailsStep({
         label={t('employerProfile:websiteLabel')}
         error={errors.website ? t(errors.website.message ?? '') : undefined}
         {...register('website')}
+      />
+
+      <TextInput
+        id="businessActivity"
+        type="text"
+        label={t('employerProfile:businessActivityLabel')}
+        error={errors.businessActivity ? t(errors.businessActivity.message ?? '') : undefined}
+        {...register('businessActivity')}
+      />
+
+      <Select
+        id="governorate"
+        label={t('employerProfile:governorateLabel')}
+        error={errors.governorate ? t(errors.governorate.message ?? '') : undefined}
+        {...register('governorate')}
+      >
+        <option value="">—</option>
+        {(governorates ?? []).map((g) => (
+          <option key={g.id} value={g.name}>
+            {g.name}
+          </option>
+        ))}
+      </Select>
+
+      <Select
+        id="city"
+        label={t('employerProfile:cityLabel')}
+        error={errors.city ? t(errors.city.message ?? '') : undefined}
+        disabled={!selectedGovernorateId}
+        {...register('city')}
+      >
+        <option value="">—</option>
+        {(cities ?? []).map((c) => (
+          <option key={c.id} value={c.name}>
+            {c.name}
+          </option>
+        ))}
+      </Select>
+
+      <TextInput
+        id="address"
+        type="text"
+        label={t('employerProfile:addressLabel')}
+        error={errors.address ? t(errors.address.message ?? '') : undefined}
+        {...register('address')}
       />
 
       <fieldset className="flex flex-col gap-4 rounded-200 border border-border-primary p-4">

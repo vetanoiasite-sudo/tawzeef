@@ -49,6 +49,16 @@ export function useUpdateEmployerProfile(employerId: string) {
   })
 }
 
+// 2026-12-16: approving the whole profile by hand — for when every document is already approved
+// but the profile is still under review (an edit after approval, or data filled in afterwards).
+export function useApproveProfile(employerId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => officeEmployerReviewApi.approveProfile(employerId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: officeEmployerReviewKeys.all }),
+  })
+}
+
 export function useRejectProfile(employerId: string) {
   const queryClient = useQueryClient()
   return useMutation({

@@ -156,6 +156,11 @@ export const employerDetailsSchema = z
     displayName: z.string().trim().min(2, 'validation:required').max(250, 'validation:tooLong'),
     // 2026-12-03: optional website/page; recruitment officer name + phone required, email optional.
     website: z.string().trim().max(300, 'validation:tooLong'),
+    // 2026-12-16 (product owner): the company's place and activity are required.
+    businessActivity: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
+    governorate: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
+    city: z.string().trim().min(1, 'validation:required').max(100, 'validation:tooLong'),
+    address: z.string().trim().min(3, 'validation:required').max(300, 'validation:tooLong'),
     hiringContactName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
     hiringContactPhone: phoneSchema,
     hiringContactEmail: z.union([z.literal(''), z.email('validation:emailFormat')]),

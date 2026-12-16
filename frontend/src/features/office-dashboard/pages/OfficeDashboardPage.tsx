@@ -50,6 +50,11 @@ export default function OfficeDashboardPage() {
   const canManageJobAdPackages = hasPermission('jobadvertisementpackages.view')
   const canManageCommercialAdPackages = hasPermission('commercialadpackages.view')
   const canViewOfficeSettings = hasPermission('offices.view')
+  // 2026-12-16: the smaller roles (data entry) had an empty
+  // dashboard — the same links their menu already has, with the menu's own permissions.
+  const canUseDataEntry = hasPermission('dataentry.view')
+  const canViewReports = hasPermission('reports.view')
+  const canViewMyProfile = hasPermission('officeuserprofile.view')
 
   // Hooks can't be called conditionally, so every queue is always queried with pageSize: 1 (just
   // enough for the totalCount header) — a tile whose permission check above is false never uses
@@ -235,6 +240,21 @@ export default function OfficeDashboardPage() {
       label: t('officeDashboard:quickNav.officeSettings'),
       to: '/office/profile',
       icon: <GearIcon />,
+    },
+    canUseDataEntry && {
+      label: t('officeDashboard:quickNav.dataEntry'),
+      to: '/office/data-entry',
+      icon: <PersonIcon />,
+    },
+    canViewReports && {
+      label: t('officeDashboard:quickNav.reports'),
+      to: '/office/reports',
+      icon: <DocumentIcon />,
+    },
+    canViewMyProfile && {
+      label: t('officeDashboard:quickNav.myProfile'),
+      to: '/office/my-profile',
+      icon: <UsersIcon />,
     },
   ].filter(Boolean) as { label: string; to: string; icon: ReactNode }[]
 

@@ -75,6 +75,10 @@ export type RegisterEmployerPayload = {
   hiringContactName: string
   hiringContactPhone: string
   hiringContactEmail?: string
+  governorate: string
+  city: string
+  address: string
+  businessActivity: string
   /** At least one, or allOffices — confirmed 2026-11-24 (same as RegisterJobSeekerPayload). */
   officeIds: string[]
   allOffices: boolean

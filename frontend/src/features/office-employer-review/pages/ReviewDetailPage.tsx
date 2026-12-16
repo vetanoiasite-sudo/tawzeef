@@ -8,6 +8,7 @@ import { OfficeEmployerEditForm } from '../components/OfficeEmployerEditForm'
 import { ReasonForm } from '../components/ReasonForm'
 import {
   useApproveDocument,
+  useApproveProfile,
   useOfficeEmployerDetail,
   useRejectDocument,
   useRejectProfile,
@@ -39,6 +40,7 @@ export default function ReviewDetailPage() {
   const approveDocument = useApproveDocument(employerId)
   const rejectDocument = useRejectDocument(employerId)
   const rejectProfile = useRejectProfile(employerId)
+  const approveProfile = useApproveProfile(employerId)
   const stopCooperation = useStopCooperation(employerId)
   const resumeCooperation = useResumeCooperation(employerId)
   const updateProfile = useUpdateEmployerProfile(employerId)
@@ -61,6 +63,12 @@ export default function ReviewDetailPage() {
   const missingDocuments = employer.requiredDocumentTypes.filter(
     (type) => !employer.documents.some((d) => d.documentType === type),
   )
+  const missingData = employer.missingRequiredFields ?? []
+  const allRequiredApproved = employer.requiredDocumentTypes.every((type) =>
+    employer.documents.some((d) => d.documentType === type && d.reviewStatus === 'Approved'),
+  )
+  const canApproveProfile =
+    canDecideProfile && canEdit && allRequiredApproved && missingData.length === 0
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -233,11 +241,40 @@ export default function ReviewDetailPage() {
         ))}
       </section>
 
+      {missingData.length > 0 && (
+        <div className="rounded-md border border-warning/30 bg-warning/5 p-3 text-sm">
+          <p className="font-semibold text-content-primary">
+            {t('missingDataTitle')} {missingData.join('، ')}
+          </p>
+          <p className="text-content-secondary">{t('missingDataHint')}</p>
+        </div>
+      )}
+
       {canDecideProfile && (
         <section className="flex flex-col gap-2">
           {!showRejectProfile ? (
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-content-tertiary">{t('autoApproveHint')}</p>
+              {canApproveProfile ? (
+                <>
+                  <p className="text-sm text-content-tertiary">{t('approveProfileHint')}</p>
+                  <Button
+                    variant="primary"
+                    className="self-start"
+                    loading={approveProfile.isPending}
+                    disabled={approveProfile.isPending}
+                    onClick={() => approveProfile.mutate()}
+                  >
+                    {t('approveProfile')}
+                  </Button>
+                  {approveProfile.error && (
+                    <p className="text-sm text-danger">{errorMessage(approveProfile.error)}</p>
+                  )}
+                </>
+              ) : (
+                !allRequiredApproved && (
+                  <p className="text-sm text-content-tertiary">{t('autoApproveHint')}</p>
+                )
+              )}
               <Button
                 variant="danger"
                 className="self-start"
