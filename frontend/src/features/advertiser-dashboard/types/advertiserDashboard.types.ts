@@ -95,6 +95,8 @@ export type CommercialAdDetail = {
   /** The office's own number for ad-payment inquiries (confirmed 2026-12-01) — null until the
    * office sets one on their own profile. Shown once the ad is approved but not yet paid. */
   officePaymentContactPhone: string | null
+  /** 2026-12-16: shown with "call the office to change it" once the ad can't be edited. */
+  officePhone?: string | null
 }
 
 export type CreateCommercialAdPayload = {

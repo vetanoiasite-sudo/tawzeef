@@ -2,6 +2,7 @@ import { lazy } from 'react'
 
 export { jobSeekerProfileRoutes } from './jobseeker-profile.routes'
 export { DocumentUploadCard } from './components/DocumentUploadCard'
+export { ReReviewNotice } from './components/ReReviewNotice'
 export {
   JobSeekerBackgroundDetails,
   type JobSeekerBackground,

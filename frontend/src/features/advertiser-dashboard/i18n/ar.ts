@@ -34,6 +34,8 @@ export const advertiserDashboardAr = {
   cancelAction: 'إلغاء',
   editSuccess: 'التعديلات اتحفظت',
   rejectedEditHint: 'عدّل الإعلان حسب سبب الرفض، وبعدها ابعته للمراجعة تاني.',
+  lockedEditHint: 'الإعلان مينفعش يتعدّل بعد ما اتبعت للمكتب. لو محتاج تغيّر حاجة فيه، كلّم المكتب.',
+  lockedEditHintWithPhone: 'الإعلان مينفعش يتعدّل بعد ما اتبعت للمكتب. لو محتاج تغيّر حاجة فيه، كلّم المكتب على',
   submitSuccess: 'الإعلان اتبعت للمراجعة',
   status: {
     Draft: 'مسودة',

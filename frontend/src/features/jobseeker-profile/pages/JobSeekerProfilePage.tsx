@@ -6,6 +6,7 @@ import { DocumentUploadCard } from '../components/DocumentUploadCard'
 import { JobSeekerBackgroundDetails } from '../components/JobSeekerBackgroundDetails'
 import { MyOfficesCard } from '../components/MyOfficesCard'
 import { ProfileCompletionForm } from '../components/ProfileCompletionForm'
+import { ReReviewNotice } from '../components/ReReviewNotice'
 import { useJobSeekerPhotoUrl } from '../components/useJobSeekerPhotoUrl'
 import {
   useMyJobSeekerOffices,
@@ -232,6 +233,7 @@ export default function JobSeekerProfilePage() {
     >
       {isEditing ? (
         <ProfileCard icon="person" title={t('profileSection')}>
+          <ReReviewNotice about="profile" />
           <ProfileCompletionForm
             profile={profile}
             isSubmitting={updateProfile.isPending}
@@ -252,6 +254,7 @@ export default function JobSeekerProfilePage() {
           </span>
           {t('documentsUploadSection')}
         </h2>
+        <ReReviewNotice about="documents" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {ALL_DOCUMENT_TYPES.map((type) => (
             <DocumentUploadCard

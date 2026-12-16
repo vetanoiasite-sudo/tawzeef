@@ -13,6 +13,7 @@ import { toLanguagePayload } from '../api/jobSeekerLanguage.api'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { PageHeader } from '@/shared/ui/PageHeader'
+import { ReReviewNotice } from '@/features/jobseeker-profile'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -47,6 +48,8 @@ export default function MyLanguagesPage() {
           )
         }
       />
+
+      <ReReviewNotice about="list" />
 
       {showForm && (
         <LanguageForm

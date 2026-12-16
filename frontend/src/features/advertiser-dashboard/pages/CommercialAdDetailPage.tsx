@@ -40,6 +40,11 @@ export default function CommercialAdDetailPage() {
     return <LoadingState />
   }
   const canEdit = ad.status === 'Draft' || ad.status === 'Rejected'
+  // 2026-12-16 (product owner): once the ad went to the office it stays locked (the backend only
+  // edits Draft/Rejected) — say so, and who to call, instead of a page with no edit and no reason.
+  // Not on Expired/Closed: there's nothing left to change.
+  const isLocked = !canEdit && ad.status !== 'Expired' && ad.status !== 'Closed'
+  const contactPhone = ad.officePhone || ad.officePaymentContactPhone
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -115,6 +120,22 @@ export default function CommercialAdDetailPage() {
               </p>
             )}
           </section>
+        )}
+
+        {isLocked && (
+          <p className="border-t border-surface-muted pt-5 text-sm text-content-tertiary">
+            {contactPhone ? (
+              <>
+                {t('lockedEditHintWithPhone')}{' '}
+                <bdi dir="ltr" className="font-semibold">
+                  {contactPhone}
+                </bdi>
+                .
+              </>
+            ) : (
+              t('lockedEditHint')
+            )}
+          </p>
         )}
 
         {canEdit && isEditing && (

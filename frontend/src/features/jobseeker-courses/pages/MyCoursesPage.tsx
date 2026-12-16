@@ -15,6 +15,7 @@ import type { CreateJobSeekerCoursePayload, JobSeekerCourse } from '../types/job
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { PageHeader } from '@/shared/ui/PageHeader'
+import { ReReviewNotice } from '@/features/jobseeker-profile'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { LoadingState } from '@/shared/ui/LoadingState'
@@ -74,6 +75,8 @@ export default function MyCoursesPage() {
           )
         }
       />
+
+      <ReReviewNotice about="list" />
 
       {showForm && (
         <CourseForm
