@@ -64,9 +64,20 @@ export default function JobSeekerDashboardPage() {
                     : t(`jobSeekerProfile:status.${best}`)
                 return <StatusTag domain="jobSeekerReview" value={best ?? 'NotSubmitted'} label={label} />
               })()}
+              {/* 2026-12-16: the rejection reason right on the dashboard, not only on the profile page. */}
+              {offices
+                .filter((o) => o.reviewStatus === 'Rejected' && o.rejectionReason)
+                .map((o) => (
+                  <p key={o.officeId} className="text-sm text-danger">
+                    {t('jobSeekerProfile:rejectionReasonLabel')}
+                    {offices.length > 1 ? ` (${o.officeName})` : ''}: {o.rejectionReason}
+                  </p>
+                ))}
               <Link to="/profile" className="self-start">
                 <Button variant="secondary" size="sm">
-                  {offices.every((o) => o.reviewStatus === 'NotSubmitted')
+                  {offices.some((o) => o.reviewStatus === 'Rejected')
+                    ? t('jobSeekerProfile:fixAndResubmitAction')
+                    : offices.every((o) => o.reviewStatus === 'NotSubmitted')
                     ? t('jobSeekerProfile:completeProfileAction')
                     : t('jobSeekerProfile:viewProfileAction')}
                 </Button>

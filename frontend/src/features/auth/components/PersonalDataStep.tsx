@@ -311,6 +311,7 @@ export function PersonalDataStep({
       <TextInput
         id="password"
         type="password"
+        helperText={t('auth:passwordRulesHint')}
         autoComplete="new-password"
         label={t('auth:passwordLabel')}
         error={errors.password ? t(errors.password.message ?? '') : undefined}

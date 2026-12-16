@@ -12,6 +12,14 @@ import {
 // The backend applies the same rule and stores the number as "01XXXXXXXXX".
 const phoneSchema = egyptianMobileSchema
 
+/** 2026-12-16: the same rule the backend enforces (InfrastructureDI's Identity options + the
+ * letter validator) — at least 8 characters with a letter and a digit, Arabic or English. */
+export const newPasswordSchema = z
+  .string()
+  .min(8, 'validation:passwordTooShort')
+  .regex(/\p{L}/u, 'validation:passwordNeedsLetter')
+  .regex(/\p{Nd}/u, 'validation:passwordNeedsDigit')
+
 export const requestOtpSchema = z.object({
   phoneNumber: phoneSchema,
 })
@@ -50,7 +58,7 @@ export const jobSeekerPersonalDataSchema = z
     fullName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
     nationalId: nationalIdSchema,
     mobileNumber: phoneSchema,
-    password: z.string().min(8, 'validation:passwordTooShort'),
+    password: newPasswordSchema,
     confirmPassword: z.string().min(1, 'validation:required'),
     // No Zod .default() here — RHF's own defaultValues already seeds these as []/false, and a
     // Zod-level default would make the schema's input/output types diverge (officeIds optional on
@@ -151,7 +159,7 @@ export const employerDetailsSchema = z
     hiringContactName: z.string().trim().min(2, 'validation:required').max(200, 'validation:tooLong'),
     hiringContactPhone: phoneSchema,
     hiringContactEmail: z.union([z.literal(''), z.email('validation:emailFormat')]),
-    password: z.string().min(8, 'validation:passwordTooShort'),
+    password: newPasswordSchema,
     confirmPassword: z.string().min(1, 'validation:required'),
     officeIds: z.array(z.string()),
     allOffices: z.boolean(),
@@ -173,7 +181,7 @@ export const advertiserDetailsSchema = z
     displayName: z.string().trim().min(2, 'validation:required').max(250, 'validation:tooLong'),
     representativeName: z.string().trim().max(200, 'validation:tooLong').optional(),
     mobileNumber: phoneSchema,
-    password: z.string().min(8, 'validation:passwordTooShort'),
+    password: newPasswordSchema,
     confirmPassword: z.string().min(1, 'validation:required'),
     officeIds: z.array(z.string()),
     allOffices: z.boolean(),
@@ -189,7 +197,7 @@ export const advertiserDetailsSchema = z
 export type AdvertiserDetailsFormValues = z.infer<typeof advertiserDetailsSchema>
 
 export const acceptInvitePasswordSchema = z.object({
-  password: z.string().min(8, 'validation:passwordTooShort'),
+  password: newPasswordSchema,
 })
 export type AcceptInvitePasswordFormValues = z.infer<typeof acceptInvitePasswordSchema>
 
@@ -206,7 +214,7 @@ export type LoginFormValues = z.infer<typeof loginSchema>
 // (verify it) reuses verifyOtpSchema; this is just the final new-password step.
 export const resetPasswordSchema = z
   .object({
-    newPassword: z.string().min(8, 'validation:passwordTooShort'),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string().min(1, 'validation:required'),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {

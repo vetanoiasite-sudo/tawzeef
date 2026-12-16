@@ -6,6 +6,7 @@ export const jobSeekerProfileAr = {
   profileStatusCard: 'حالة ملفك الشخصي',
   completeProfileAction: 'استكمال الملف الشخصي',
   viewProfileAction: 'عرض الملف الشخصي',
+  fixAndResubmitAction: 'عدّل وابعت تاني',
   applicationsCountLabel: 'عدد طلباتك',
   viewApplicationsAction: 'عرض كل طلباتي',
   latestJobsSection: 'أحدث الوظائف المتاحة',

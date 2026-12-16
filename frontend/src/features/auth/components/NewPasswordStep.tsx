@@ -31,6 +31,7 @@ export function NewPasswordStep({
       <TextInput
         id="newPassword"
         type="password"
+        helperText={t('auth:passwordRulesHint')}
         autoComplete="new-password"
         label={t('auth:newPasswordLabel')}
         error={errors.newPassword ? t(errors.newPassword.message ?? '') : undefined}

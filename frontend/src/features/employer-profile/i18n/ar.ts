@@ -11,6 +11,7 @@ export const employerProfileAr = {
   profileStatusCard: 'حالة توثيق الشركة',
   completeProfileAction: 'استكمال ملف الشركة',
   viewProfileAction: 'عرض ملف الشركة',
+  fixAndResubmitAction: 'عدّل وابعت تاني',
   activeAdsCountLabel: 'عدد إعلاناتك النشطة',
   totalAdsCountLabel: 'إجمالي الإعلانات',
   myJobAdsSection: 'إعلاناتك الوظيفية',

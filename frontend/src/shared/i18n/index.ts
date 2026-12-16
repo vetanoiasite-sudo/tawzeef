@@ -30,6 +30,8 @@ void i18n.use(initReactI18next).init({
         otpCodeFormat: 'اكتب الرمز اللي من 6 أرقام',
         emailFormat: 'البريد الإلكتروني مش صحيح',
         passwordTooShort: 'كلمة المرور لازم تكون 8 حروف على الأقل',
+        passwordNeedsLetter: 'كلمة المرور لازم يكون فيها حرف واحد على الأقل',
+        passwordNeedsDigit: 'كلمة المرور لازم يكون فيها رقم واحد على الأقل',
         passwordMismatch: 'كلمة المرور وتأكيدها مش زي بعض',
         tooLong: 'النص ده طويل أوي',
         invalidNumber: 'اكتب رقم صحيح',

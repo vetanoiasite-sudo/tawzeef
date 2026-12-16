@@ -61,11 +61,22 @@ export default function EmployerDashboardPage() {
                     : t(`employerProfile:status.${best}`)
                 return <StatusTag domain="employerVerification" value={best ?? 'NotSubmitted'} label={label} />
               })()}
+              {/* 2026-12-16: the rejection reason right on the dashboard, not only on the profile page. */}
+              {offices
+                .filter((o) => o.verificationStatus === 'Rejected' && o.rejectionReason)
+                .map((o) => (
+                  <p key={o.officeId} className="text-sm text-danger">
+                    {t('employerProfile:rejectionReasonLabel')}
+                    {offices.length > 1 ? ` (${o.officeName})` : ''}: {o.rejectionReason}
+                  </p>
+                ))}
               {/* The company profile is the owner's only (2026-12-08 — company staff don't see it). */}
               {hasPermission('employers.viewown') && (
                 <Link to="/company-profile" className="self-start">
                   <Button variant="secondary" size="sm">
-                    {offices.every((o) => o.verificationStatus === 'NotSubmitted')
+                    {offices.some((o) => o.verificationStatus === 'Rejected')
+                      ? t('employerProfile:fixAndResubmitAction')
+                      : offices.every((o) => o.verificationStatus === 'NotSubmitted')
                       ? t('employerProfile:completeProfileAction')
                       : t('employerProfile:viewProfileAction')}
                   </Button>
