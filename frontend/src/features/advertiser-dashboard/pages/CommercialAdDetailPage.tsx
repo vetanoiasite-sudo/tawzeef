@@ -100,6 +100,15 @@ export default function CommercialAdDetailPage() {
             <p className="text-sm text-text">
               {t('paymentAmount')}: {ad.payment.amount} {ad.payment.currency}
             </p>
+            {ad.payment.refund && (
+              <p className="text-sm font-semibold text-danger">
+                {t('refundLine', {
+                  amount: ad.payment.refund.amount,
+                  currency: ad.payment.refund.currency,
+                  date: formatDate(ad.payment.refund.refundedAt),
+                })}
+              </p>
+            )}
             {ad.expiresAt && (
               <p className="text-sm text-text">
                 {t('expiresAtLabel')}: {formatDate(ad.expiresAt)}

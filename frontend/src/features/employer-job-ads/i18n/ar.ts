@@ -60,6 +60,8 @@ export const employerJobAdsAr = {
   paymentStatus: 'حالة السداد',
   paymentStatusValue: { Paid: 'تم السداد', Pending: 'مستني التأكيد', Refunded: 'اترد', Failed: 'فشل' },
   paymentPaidAt: 'تاريخ السداد',
+  // 2026-12-16: the refund on a closed ad, so "paid" isn't the last word.
+  refundLine: 'المكتب رجّعلك {{amount}} {{currency}} يوم {{date}}، والإعلان اتقفل.',
   cvQuotaLabel: 'الـCVs المستخدمة',
   cvQuotaUnlimited: 'غير محدود',
   applicantsAction: 'عرض المتقدمين',

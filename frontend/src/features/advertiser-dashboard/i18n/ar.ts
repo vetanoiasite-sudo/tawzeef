@@ -25,6 +25,8 @@ export const advertiserDashboardAr = {
   paymentDueBannerBody: 'للتواصل: {{phone}}',
   paymentSection: 'بيانات السداد',
   paymentAmount: 'المبلغ',
+  // 2026-12-16: the refund on a closed ad, so "paid" isn't the last word.
+  refundLine: 'المكتب رجّعلك {{amount}} {{currency}} يوم {{date}}، والإعلان اتقفل.',
   expiresAtLabel: 'تاريخ الانتهاء',
   submitAction: 'إرسال للمراجعة',
   editAction: 'تعديل الإعلان',

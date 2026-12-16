@@ -28,12 +28,21 @@ export type RequiredCareerLevelCode = 'Student' | 'Experienced' | 'Manager' | 'S
 export type RequiredDetailedCareerLevelCode =
   'Intern' | 'Junior' | 'MidLevel' | 'Senior' | 'TeamLead' | 'SectionHead' | 'Manager' | 'Consultant'
 
+/** The office's refund on this payment as the payer sees it (2026-12-16) — no transfer image. */
+export type PayerRefund = {
+  amount: number
+  currency: string
+  percent: number | null
+  refundedAt: string
+}
+
 export type AdvertisementPayment = {
   paymentStatus: 'Pending' | 'Paid' | 'Failed' | 'Refunded'
   amount: number
   currency: string
   paymentMethod: string
   paidAt: string | null
+  refund: PayerRefund | null
 }
 
 /** What the create/edit-ad form's package picker shows — active packages for whichever office

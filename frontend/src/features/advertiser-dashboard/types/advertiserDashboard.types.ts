@@ -46,6 +46,8 @@ export type CommercialAdPaymentInfo = {
   paymentMethod: string
   paidAt: string | null
   receiptUrl: string
+  /** 2026-12-16: the office's refund on this payment — no transfer image for the advertiser. */
+  refund: { amount: number; currency: string; percent: number | null; refundedAt: string } | null
 }
 
 /** What the create/edit-ad form's package picker shows — active packages for whichever office
