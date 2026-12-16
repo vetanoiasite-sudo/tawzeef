@@ -19,6 +19,7 @@ export const jobSeekerCoursesAr = {
   certificateLabel: 'شهادة الكورس (اختياري)',
   save: 'حفظ',
   cancel: 'إلغاء',
+  edit: 'تعديل',
   delete: 'حذف',
   deleteConfirm: 'متأكد إنك عايز تمسح الكورس ده؟',
   noCertificateUploaded: 'لسه مفيش شهادة مرفوعة',

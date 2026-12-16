@@ -76,7 +76,11 @@ export default function MyApplicationsPage() {
                     loading={withdraw.isPending && withdraw.variables === row.id}
                     loadingText="جارِ السحب..."
                     onClick={() => {
-                      if (window.confirm(t('withdrawConfirm'))) withdraw.mutate(row.id)
+                      const confirmKey =
+                        row.jobSeekerFacingStatus === 'ContactedInterviewScheduled'
+                          ? 'withdrawConfirmWithInterview'
+                          : 'withdrawConfirm'
+                      if (window.confirm(t(confirmKey))) withdraw.mutate(row.id)
                     }}
                   >
                     {t('withdrawAction')}

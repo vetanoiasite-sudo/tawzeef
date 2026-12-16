@@ -31,7 +31,12 @@ export function CommercialAdPackageEditForm({
     })
   }
 
-  const isValid = Number(price) > 0 && Number.isInteger(Number(durationDays)) && Number(durationDays) >= 1
+  // Same limits as the backend DTO — each one says what's wrong under its field.
+  const days = Number(durationDays)
+  const priceError = price.trim() === '' || !(Number(price) > 0) ? t('priceInvalid') : undefined
+  const durationError =
+    durationDays.trim() === '' || !Number.isInteger(days) || days < 1 || days > 365 ? t('durationInvalid') : undefined
+  const isValid = !priceError && !durationError
 
   return (
     <div className="flex flex-col gap-3 border-t border-surface-muted pt-3">
@@ -43,6 +48,7 @@ export function CommercialAdPackageEditForm({
           min={0}
           step="0.01"
           value={price}
+          error={priceError}
           onChange={(e) => setPrice(e.target.value)}
         />
         <TextInput
@@ -51,6 +57,7 @@ export function CommercialAdPackageEditForm({
           type="number"
           min={1}
           value={durationDays}
+          error={durationError}
           onChange={(e) => setDurationDays(e.target.value)}
         />
       </div>

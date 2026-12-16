@@ -13,6 +13,7 @@ export function CourseCard({
   certificateError,
   isDeleting,
   onUploadCertificate,
+  onEdit,
   onDelete,
 }: {
   course: JobSeekerCourse
@@ -20,12 +21,19 @@ export function CourseCard({
   certificateError?: string
   isDeleting: boolean
   onUploadCertificate: (file: File) => void
+  onEdit: () => void
   onDelete: () => void
 }) {
   const { t } = useTranslation('jobSeekerCourses')
   const subject = useJobSeekerSubject()
   const inputRef = useRef<HTMLInputElement>(null)
-  const { preview, isLoading: isLoadingPreview, error: previewError, open: openPreview, close: closePreview } = useFilePreview()
+  const {
+    preview,
+    isLoading: isLoadingPreview,
+    error: previewError,
+    open: openPreview,
+    close: closePreview,
+  } = useFilePreview()
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -84,6 +92,9 @@ export function CourseCard({
             {t('viewCertificate')}
           </Button>
         )}
+        <Button variant="secondary" onClick={onEdit}>
+          {t('edit')}
+        </Button>
         <Button variant="danger" disabled={isDeleting} onClick={onDelete}>
           {t('delete')}
         </Button>

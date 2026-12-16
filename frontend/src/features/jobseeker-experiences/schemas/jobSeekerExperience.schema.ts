@@ -33,6 +33,24 @@ export const createJobSeekerExperienceSchema = z
   })
 export type CreateJobSeekerExperienceFormValues = z.infer<typeof createJobSeekerExperienceSchema>
 
+/** A saved experience → the form's values, for editing it. */
+export function toExperienceFormValues(experience: {
+  companyName: string
+  jobTitle: string
+  responsibilities: string | null
+  startDate: string
+  endDate: string | null
+}): CreateJobSeekerExperienceFormValues {
+  return {
+    companyName: experience.companyName,
+    jobTitle: experience.jobTitle,
+    responsibilities: experience.responsibilities ?? '',
+    startDate: experience.startDate.slice(0, 10),
+    isCurrent: !experience.endDate,
+    endDate: experience.endDate ? experience.endDate.slice(0, 10) : '',
+  }
+}
+
 /** Form values → API payload: an ongoing job sends no end date at all. */
 export function toExperiencePayload(values: CreateJobSeekerExperienceFormValues) {
   return {

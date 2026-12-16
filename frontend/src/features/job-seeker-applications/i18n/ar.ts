@@ -15,6 +15,8 @@ export const jobSeekerApplicationsAr = {
   withdrawn: 'تم الانسحاب',
   withdrawAction: 'انسحاب من التقديم',
   withdrawConfirm: 'عايز تنسحب من التقديم ده؟',
+  // 2026-12-16: withdrawing cancels the booked interview too — say so before it happens.
+  withdrawConfirmWithInterview: 'عايز تنسحب من التقديم ده؟ المقابلة اللي اتحددتلك هتتلغي، والشركة هيوصلها إنك انسحبت.',
   withdrawSuccess: 'انسحبت من التقديم',
   prevPage: 'السابق',
   nextPage: 'التالي',

@@ -12,11 +12,14 @@ import { TextInput, TextArea } from '@/shared/ui/TextInput'
 /** A past employer's own job title (free text) — not the seeker's own categorized job title
  * (job-titles feature's category->option cascade), so this stays a plain TextInput. */
 export function ExperienceForm({
+  initialValues,
   isSubmitting,
   submitError,
   onSubmit,
   onCancel,
 }: {
+  /** Set when editing a saved experience (2026-12-16: the list only had "delete" before). */
+  initialValues?: CreateJobSeekerExperienceFormValues
   isSubmitting: boolean
   submitError?: string
   onSubmit: (values: CreateJobSeekerExperienceFormValues) => void
@@ -30,7 +33,7 @@ export function ExperienceForm({
     formState: { errors },
   } = useForm<CreateJobSeekerExperienceFormValues>({
     resolver: zodResolver(createJobSeekerExperienceSchema),
-    defaultValues: {
+    defaultValues: initialValues ?? {
       companyName: '',
       jobTitle: '',
       responsibilities: '',
@@ -96,7 +99,13 @@ export function ExperienceForm({
         {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الحفظ...">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="جارِ الحفظ..."
+          >
             {t('jobSeekerExperiences:save')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

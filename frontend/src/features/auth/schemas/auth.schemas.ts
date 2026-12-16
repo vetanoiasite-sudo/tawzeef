@@ -196,9 +196,16 @@ export const advertiserDetailsSchema = z
   })
 export type AdvertiserDetailsFormValues = z.infer<typeof advertiserDetailsSchema>
 
-export const acceptInvitePasswordSchema = z.object({
-  password: newPasswordSchema,
-})
+// 2026-12-16: confirm field added — a typo here locked a new staff member out on day one.
+export const acceptInvitePasswordSchema = z
+  .object({
+    password: newPasswordSchema,
+    confirmPassword: z.string().min(1, 'validation:required'),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'validation:passwordMismatch',
+    path: ['confirmPassword'],
+  })
 export type AcceptInvitePasswordFormValues = z.infer<typeof acceptInvitePasswordSchema>
 
 // Email for JobSeeker/Employer, phone for OfficeAdmin/OfficeStaff/SuperAdmin — the one login

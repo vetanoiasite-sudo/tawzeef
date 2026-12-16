@@ -28,6 +28,20 @@ export function normalizeEgyptianMobile(raw: string | null | undefined): string 
 
 export const isEgyptianMobile = (value: string) => normalizeEgyptianMobile(value) !== null
 
+/**
+ * 2026-12-16: the office's payment-contact number may be a mobile or a landline (0, an area code
+ * that isn't 1, then 7–8 digits). Same rule as EgyptianMobile.NormalizeMobileOrLandline.
+ */
+export function isEgyptianMobileOrLandline(value: string): boolean {
+  if (isEgyptianMobile(value)) return true
+  const digits = value
+    .trim()
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\s()-]/g, '')
+  return /^0[2-9]\d{7,8}$/.test(digits)
+}
+
 /** Required Egyptian mobile (message key validation:egyptianMobile). */
 export const egyptianMobileSchema = z
   .string()

@@ -68,6 +68,7 @@ const TONE_BY_EVENT_TYPE: Record<string, StatusTone> = {
   'JobApplication.PendingReminder': 'warning',
   'JobApplication.StatusChanged': 'info',
   'JobApplication.Submitted': 'info',
+  'JobApplication.Withdrawn': 'warning',
   'JobSeekerDocument.Approved': 'success',
   'JobSeekerDocument.Rejected': 'danger',
   'JobSeekerEmployment.CheckIn': 'warning',

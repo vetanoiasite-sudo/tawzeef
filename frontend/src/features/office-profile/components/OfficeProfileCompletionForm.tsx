@@ -55,6 +55,7 @@ export function OfficeProfileCompletionForm({
   // was (confusingly) populated from the governorate list itself.
   const governorateName = watch('governorate')
   const selectedGovernorateId = governorates?.find((g) => g.name === governorateName)?.id
+  const cityName = watch('city')
   const { data: cities } = useCities(selectedGovernorateId)
   // Async <option>s — re-show the saved value once they load (useReapplySelectValue's doc).
   useReapplySelectValue('governorate', governorates, getValues, setValue)
@@ -106,6 +107,11 @@ export function OfficeProfileCompletionForm({
           {...register('governorate')}
         >
           <option value="">—</option>
+          {/* 2026-12-16: older offices may hold a value outside the list (e.g. the governorate
+              saved as the city) — show it instead of "—", same as the super admin's OfficeForm. */}
+          {governorateName && governorates && !governorates.some((g) => g.name === governorateName) && (
+            <option value={governorateName}>{governorateName}</option>
+          )}
           {(governorates ?? []).map((g) => (
             <option key={g.id} value={g.name}>
               {g.name}
@@ -117,10 +123,11 @@ export function OfficeProfileCompletionForm({
           id="city"
           label={t('officeProfile:cityLabel')}
           error={errors.city ? t(errors.city.message ?? '') : undefined}
-          disabled={!selectedGovernorateId}
+          disabled={!selectedGovernorateId && !cityName}
           {...register('city')}
         >
           <option value="">—</option>
+          {cityName && !(cities ?? []).some((c) => c.name === cityName) && <option value={cityName}>{cityName}</option>}
           {(cities ?? []).map((c) => (
             <option key={c.id} value={c.name}>
               {c.name}

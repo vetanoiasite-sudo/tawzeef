@@ -13,6 +13,7 @@ export const jobSeekerLanguagesAr = {
   speakingLevelLabel: 'التحدث',
   save: 'حفظ',
   cancel: 'إلغاء',
+  edit: 'تعديل',
   delete: 'حذف',
   deleteConfirm: 'متأكد إنك عايز تمسح اللغة دي؟',
   level: {

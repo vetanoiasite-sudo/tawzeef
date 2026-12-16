@@ -13,11 +13,18 @@ import { Select } from '@/shared/ui/Select'
 import { getYearOptions } from '@/shared/lib/yearOptions'
 
 export function CourseForm({
+  initialValues,
+  existingCertificateName,
   isSubmitting,
   submitError,
   onSubmit,
   onCancel,
 }: {
+  /** Set when editing a saved course (2026-12-16: the list only had "delete" before). Its
+   * certificate stays as is unless a new file is picked here. */
+  initialValues?: CreateJobSeekerCourseFormValues
+  /** The certificate already saved on the course being edited, shown until a new one is picked. */
+  existingCertificateName?: string | null
   isSubmitting: boolean
   submitError?: string
   /** The certificate file (if the user picked one) goes along with the same submit — no separate
@@ -34,7 +41,7 @@ export function CourseForm({
     formState: { errors },
   } = useForm<CreateJobSeekerCourseFormValues>({
     resolver: zodResolver(createJobSeekerCourseSchema),
-    defaultValues: {
+    defaultValues: initialValues ?? {
       title: '',
       institution: '',
       whatLearned: '',
@@ -81,7 +88,11 @@ export function CourseForm({
 
         <TextInput
           id="title"
-          label={kind === 'Certificate' ? t('jobSeekerCourses:certificateTitleLabel') : t('jobSeekerCourses:trainingTitleLabel')}
+          label={
+            kind === 'Certificate'
+              ? t('jobSeekerCourses:certificateTitleLabel')
+              : t('jobSeekerCourses:trainingTitleLabel')
+          }
           error={errors.title ? t(errors.title.message ?? '') : undefined}
           {...register('title')}
         />
@@ -174,17 +185,27 @@ export function CourseForm({
             className="self-start"
             onClick={() => inputRef.current?.click()}
           >
-            {certificateFile ? t('jobSeekerCourses:replaceCertificate') : t('jobSeekerCourses:uploadCertificate')}
+            {certificateFile || existingCertificateName
+              ? t('jobSeekerCourses:replaceCertificate')
+              : t('jobSeekerCourses:uploadCertificate')}
           </Button>
           <p className="text-xs text-text-muted">
-            {certificateFile ? certificateFile.name : t('jobSeekerCourses:noCertificateUploaded')}
+            {certificateFile?.name ??
+              existingCertificateName ??
+              t('jobSeekerCourses:noCertificateUploaded')}
           </p>
         </div>
 
         {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الحفظ...">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="جارِ الحفظ..."
+          >
             {t('jobSeekerCourses:save')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

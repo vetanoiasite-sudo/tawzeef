@@ -10,4 +10,8 @@ export const officeJobAdPackagesAr = {
   editAction: 'تعديل',
   saveChanges: 'حفظ التعديلات',
   cancel: 'إلغاء',
+  // 2026-12-16: the save button used to just grey out with no reason shown.
+  priceInvalid: 'السعر لازم يكون أكبر من صفر.',
+  durationInvalid: 'المدة لازم تكون رقم صحيح من يوم لـ 365 يوم.',
+  cvViewLimitInvalid: 'عدد الـCVs لازم يكون رقم صحيح أكبر من صفر — أو سيبه فاضي لو غير محدود.',
 }

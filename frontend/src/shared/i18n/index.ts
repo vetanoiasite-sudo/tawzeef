@@ -26,6 +26,7 @@ void i18n.use(initReactI18next).init({
         required: 'الخانة دي مطلوبة',
         phoneFormat: 'رقم الهاتف مش صحيح',
         egyptianMobile: 'اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015',
+        egyptianPhone: 'اكتب رقم موبايل أو أرضي مصري صحيح، زي 01012345678 أو 0235551234',
         nationalIdFormat: 'الرقم القومي لازم يكون 14 رقم',
         otpCodeFormat: 'اكتب الرمز اللي من 6 أرقام',
         emailFormat: 'البريد الإلكتروني مش صحيح',

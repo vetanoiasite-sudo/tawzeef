@@ -11,7 +11,9 @@ export function formatExperienceRange(
   t: (key: string) => string,
 ): string {
   const from = formatMonthYear(experience.startDate) ?? experience.startDate
-  const to = experience.endDate ? (formatMonthYear(experience.endDate) ?? experience.endDate) : t('jobSeekerExperiences:present')
+  const to = experience.endDate
+    ? (formatMonthYear(experience.endDate) ?? experience.endDate)
+    : t('jobSeekerExperiences:present')
   const duration = formatDuration(experience.startDate, experience.endDate)
   return duration ? `${from} – ${to} (${duration})` : `${from} – ${to}`
 }
@@ -19,10 +21,12 @@ export function formatExperienceRange(
 export function ExperienceCard({
   experience,
   isDeleting,
+  onEdit,
   onDelete,
 }: {
   experience: JobSeekerExperience
   isDeleting: boolean
+  onEdit: () => void
   onDelete: () => void
 }) {
   const { t } = useTranslation('jobSeekerExperiences')
@@ -33,13 +37,16 @@ export function ExperienceCard({
         <span className="font-medium text-text">
           {experience.companyName} — {experience.jobTitle}
         </span>
-        <Button variant="danger" disabled={isDeleting} onClick={onDelete}>
-          {t('delete')}
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button variant="secondary" onClick={onEdit}>
+            {t('edit')}
+          </Button>
+          <Button variant="danger" disabled={isDeleting} onClick={onDelete}>
+            {t('delete')}
+          </Button>
+        </div>
       </div>
-      <span className="text-sm text-text-muted">
-        {formatExperienceRange(experience, t)}
-      </span>
+      <span className="text-sm text-text-muted">{formatExperienceRange(experience, t)}</span>
       {experience.responsibilities && (
         <p className="text-sm text-text">{experience.responsibilities}</p>
       )}

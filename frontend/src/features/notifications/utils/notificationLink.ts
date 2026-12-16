@@ -46,6 +46,7 @@ export function getNotificationLink(
       return relatedType === 'JobApplication' ? `/employer/applications/${relatedId}` : '/employer/dashboard'
     case 'JobApplication.PendingReminder':
     case 'JobApplication.Submitted':
+    case 'JobApplication.Withdrawn': // 2026-12-16
       return `/employer/job-advertisements/${relatedId}/applicants`
     case 'JobAdvertisement.ExpiringSoon':
     case 'JobAdvertisement.Approved':

@@ -7,8 +7,11 @@ import {
   useCreateCourse,
   useDeleteCourse,
   useMyCourses,
+  useUpdateCourse,
   useUploadCourseCertificate,
 } from '../api/jobSeekerCourse.queries'
+import type { CreateJobSeekerCourseFormValues } from '../schemas/jobSeekerCourse.schema'
+import type { CreateJobSeekerCoursePayload, JobSeekerCourse } from '../types/jobSeekerCourse.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -20,17 +23,43 @@ function errorMessage(error: unknown): string | undefined {
   return error instanceof ApiError ? error.messages[0] : undefined
 }
 
+function toCoursePayload(values: CreateJobSeekerCourseFormValues): CreateJobSeekerCoursePayload {
+  return {
+    title: values.title,
+    institution: values.institution,
+    whatLearned: values.whatLearned || undefined,
+    kind: values.kind,
+    achievedMonth: values.achievedMonth ? Number(values.achievedMonth) : undefined,
+    achievedYear: values.achievedYear ? Number(values.achievedYear) : undefined,
+    grade: values.grade || undefined,
+  }
+}
+
+function toCourseFormValues(course: JobSeekerCourse): CreateJobSeekerCourseFormValues {
+  return {
+    title: course.title,
+    institution: course.institution,
+    whatLearned: course.whatLearned ?? '',
+    kind: course.kind,
+    achievedMonth: course.achievedMonth ? String(course.achievedMonth) : '',
+    achievedYear: course.achievedYear ? String(course.achievedYear) : '',
+    grade: course.grade ?? '',
+  }
+}
+
 export default function MyCoursesPage() {
   const { t } = useTranslation('jobSeekerCourses')
   // Office data entry renders this same page for a worker (JobSeekerSubject) — no "back home"
   // link and a neutral title there, since it's one tab of the worker's page.
   const embedded = !!useJobSeekerSubject().workerId
   const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const { data: courses, isLoading } = useMyCourses()
   const createCourse = useCreateCourse()
   const uploadCertificate = useUploadCourseCertificate()
   const deleteCourse = useDeleteCourse()
+  const updateCourse = useUpdateCourse()
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -51,26 +80,16 @@ export default function MyCoursesPage() {
           isSubmitting={createCourse.isPending || uploadCertificate.isPending}
           submitError={errorMessage(createCourse.error)}
           onSubmit={(values, certificateFile) =>
-            createCourse.mutate(
-              {
-                title: values.title,
-                institution: values.institution,
-                whatLearned: values.whatLearned || undefined,
-                kind: values.kind,
-                achievedMonth: values.achievedMonth ? Number(values.achievedMonth) : undefined,
-                achievedYear: values.achievedYear ? Number(values.achievedYear) : undefined,
-                grade: values.grade || undefined,
+            createCourse.mutate(toCoursePayload(values), {
+              onSuccess: (newCourse) => {
+                setShowForm(false)
+                // Same submit, no separate step (confirmed 2026-11-25 user report) — the
+                // certificate can only go up once the course exists, so this chains right
+                // after create succeeds instead of making the user come back for it.
+                if (certificateFile)
+                  uploadCertificate.mutate({ id: newCourse.id, file: certificateFile })
               },
-              {
-                onSuccess: (newCourse) => {
-                  setShowForm(false)
-                  // Same submit, no separate step (confirmed 2026-11-25 user report) — the
-                  // certificate can only go up once the course exists, so this chains right
-                  // after create succeeds instead of making the user come back for it.
-                  if (certificateFile) uploadCertificate.mutate({ id: newCourse.id, file: certificateFile })
-                },
-              },
-            )
+            })
           }
           onCancel={() => setShowForm(false)}
         />
@@ -82,27 +101,56 @@ export default function MyCoursesPage() {
 
       {!isLoading && courses && courses.length > 0 && (
         <div className="flex flex-col gap-3">
-          {courses.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              // Each mutation is shared across every course card (confirmed 2026-12-02, same bug
-              // class as MyApplicationsPage's withdraw button) — scope to this card's own course
-              // the same way `certificateError` below already does, or acting on one course would
-              // show every other card as busy too.
-              isUploadingCertificate={uploadCertificate.isPending && uploadCertificate.variables?.id === course.id}
-              certificateError={
-                uploadCertificate.variables?.id === course.id
-                  ? errorMessage(uploadCertificate.error)
-                  : undefined
-              }
-              isDeleting={deleteCourse.isPending && deleteCourse.variables === course.id}
-              onUploadCertificate={(file) => uploadCertificate.mutate({ id: course.id, file })}
-              onDelete={() => {
-                if (window.confirm(t('deleteConfirm'))) deleteCourse.mutate(course.id)
-              }}
-            />
-          ))}
+          {courses.map((course) =>
+            editingId === course.id ? (
+              <CourseForm
+                key={course.id}
+                initialValues={toCourseFormValues(course)}
+                existingCertificateName={course.hasCertificate ? course.certificateFileName : null}
+                isSubmitting={updateCourse.isPending || uploadCertificate.isPending}
+                submitError={errorMessage(updateCourse.error)}
+                onSubmit={(values, certificateFile) =>
+                  updateCourse.mutate(
+                    { id: course.id, payload: toCoursePayload(values) },
+                    {
+                      onSuccess: () => {
+                        setEditingId(null)
+                        if (certificateFile)
+                          uploadCertificate.mutate({ id: course.id, file: certificateFile })
+                      },
+                    },
+                  )
+                }
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <CourseCard
+                key={course.id}
+                course={course}
+                // Each mutation is shared across every course card (confirmed 2026-12-02, same bug
+                // class as MyApplicationsPage's withdraw button) — scope to this card's own course
+                // the same way `certificateError` below already does, or acting on one course would
+                // show every other card as busy too.
+                isUploadingCertificate={
+                  uploadCertificate.isPending && uploadCertificate.variables?.id === course.id
+                }
+                certificateError={
+                  uploadCertificate.variables?.id === course.id
+                    ? errorMessage(uploadCertificate.error)
+                    : undefined
+                }
+                isDeleting={deleteCourse.isPending && deleteCourse.variables === course.id}
+                onUploadCertificate={(file) => uploadCertificate.mutate({ id: course.id, file })}
+                onEdit={() => {
+                  updateCourse.reset()
+                  setEditingId(course.id)
+                }}
+                onDelete={() => {
+                  if (window.confirm(t('deleteConfirm'))) deleteCourse.mutate(course.id)
+                }}
+              />
+            ),
+          )}
         </div>
       )}
     </div>

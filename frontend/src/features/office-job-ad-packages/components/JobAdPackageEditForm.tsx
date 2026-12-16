@@ -33,7 +33,15 @@ export function JobAdPackageEditForm({
     })
   }
 
-  const isValid = Number(price) > 0 && Number.isInteger(Number(durationDays)) && Number(durationDays) >= 1
+  // Same limits as UpdateJobAdvertisementPackageDto — each one says what's wrong under its field.
+  const days = Number(durationDays)
+  const cvs = Number(cvViewLimit)
+  const priceError = price.trim() === '' || !(Number(price) > 0) ? t('priceInvalid') : undefined
+  const durationError =
+    durationDays.trim() === '' || !Number.isInteger(days) || days < 1 || days > 365 ? t('durationInvalid') : undefined
+  const cvViewLimitError =
+    cvViewLimit.trim() !== '' && (!Number.isInteger(cvs) || cvs < 1) ? t('cvViewLimitInvalid') : undefined
+  const isValid = !priceError && !durationError && !cvViewLimitError
 
   return (
     <div className="flex flex-col gap-3 border-t border-surface-muted pt-3">
@@ -45,6 +53,7 @@ export function JobAdPackageEditForm({
           min={0}
           step="0.01"
           value={price}
+          error={priceError}
           onChange={(e) => setPrice(e.target.value)}
         />
         <TextInput
@@ -54,6 +63,7 @@ export function JobAdPackageEditForm({
           min={1}
           placeholder={t('unlimitedCv')}
           value={cvViewLimit}
+          error={cvViewLimitError}
           onChange={(e) => setCvViewLimit(e.target.value)}
         />
         <TextInput
@@ -62,6 +72,7 @@ export function JobAdPackageEditForm({
           type="number"
           min={1}
           value={durationDays}
+          error={durationError}
           onChange={(e) => setDurationDays(e.target.value)}
         />
       </div>

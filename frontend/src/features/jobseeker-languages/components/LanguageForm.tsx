@@ -16,12 +16,15 @@ import { Select } from '@/shared/ui/Select'
  * standalone "My Languages" page and the registration wizard's job-data step (staged locally
  * there, same pattern as DocumentsStageStep/CourseForm during registration). */
 export function LanguageForm({
+  initialValues,
   isSubmitting,
   submitError,
   existingLanguages = [],
   onSubmit,
   onCancel,
 }: {
+  /** Set when editing a saved language (2026-12-16: the list only had "delete" before). */
+  initialValues?: CreateJobSeekerLanguageFormValues
   isSubmitting: boolean
   submitError?: string
   /** Languages the seeker already has (saved, or staged during registration) — hidden from the
@@ -33,7 +36,9 @@ export function LanguageForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation(['jobSeekerLanguages', 'jobRequirements', 'validation'])
-  const usedCodes = new Set(existingLanguages.filter((l) => l.languageCode !== 'Other').map((l) => l.languageCode))
+  const usedCodes = new Set(
+    existingLanguages.filter((l) => l.languageCode !== 'Other').map((l) => l.languageCode),
+  )
   const {
     register,
     handleSubmit,
@@ -43,7 +48,7 @@ export function LanguageForm({
     formState: { errors },
   } = useForm<CreateJobSeekerLanguageFormValues>({
     resolver: zodResolver(createJobSeekerLanguageSchema),
-    defaultValues: {
+    defaultValues: initialValues ?? {
       languageCode: '',
       otherLanguageName: '',
       readingLevel: 'Good',
@@ -62,7 +67,9 @@ export function LanguageForm({
           const isDuplicateOther =
             values.languageCode === 'Other' &&
             existingLanguages.some(
-              (l) => l.languageCode === 'Other' && l.otherLanguageName?.trim().toLowerCase() === otherName,
+              (l) =>
+                l.languageCode === 'Other' &&
+                l.otherLanguageName?.trim().toLowerCase() === otherName,
             )
           if (isDuplicateOther) {
             setError('otherLanguageName', { message: 'jobSeekerLanguages:duplicateLanguage' })
@@ -97,35 +104,53 @@ export function LanguageForm({
             <TextInput
               id="otherLanguageName"
               label={t('jobSeekerLanguages:otherLanguageNameLabel')}
-              error={errors.otherLanguageName ? t(errors.otherLanguageName.message ?? '') : undefined}
+              error={
+                errors.otherLanguageName ? t(errors.otherLanguageName.message ?? '') : undefined
+              }
               {...register('otherLanguageName')}
             />
           )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Select id="readingLevel" label={t('jobSeekerLanguages:readingLevelLabel')} {...register('readingLevel')}>
+          <Select
+            id="readingLevel"
+            label={t('jobSeekerLanguages:readingLevelLabel')}
+            {...register('readingLevel')}
+          >
             {LANGUAGE_PROFICIENCY_LEVELS.map((v) => (
               <option key={v} value={v}>
                 {t(`jobSeekerLanguages:level.${v}`)}
               </option>
             ))}
           </Select>
-          <Select id="writingLevel" label={t('jobSeekerLanguages:writingLevelLabel')} {...register('writingLevel')}>
+          <Select
+            id="writingLevel"
+            label={t('jobSeekerLanguages:writingLevelLabel')}
+            {...register('writingLevel')}
+          >
             {LANGUAGE_PROFICIENCY_LEVELS.map((v) => (
               <option key={v} value={v}>
                 {t(`jobSeekerLanguages:level.${v}`)}
               </option>
             ))}
           </Select>
-          <Select id="listeningLevel" label={t('jobSeekerLanguages:listeningLevelLabel')} {...register('listeningLevel')}>
+          <Select
+            id="listeningLevel"
+            label={t('jobSeekerLanguages:listeningLevelLabel')}
+            {...register('listeningLevel')}
+          >
             {LANGUAGE_PROFICIENCY_LEVELS.map((v) => (
               <option key={v} value={v}>
                 {t(`jobSeekerLanguages:level.${v}`)}
               </option>
             ))}
           </Select>
-          <Select id="speakingLevel" label={t('jobSeekerLanguages:speakingLevelLabel')} {...register('speakingLevel')}>
+          <Select
+            id="speakingLevel"
+            label={t('jobSeekerLanguages:speakingLevelLabel')}
+            {...register('speakingLevel')}
+          >
             {LANGUAGE_PROFICIENCY_LEVELS.map((v) => (
               <option key={v} value={v}>
                 {t(`jobSeekerLanguages:level.${v}`)}
@@ -137,7 +162,13 @@ export function LanguageForm({
         {submitError && <p className="text-sm text-danger">{submitError}</p>}
 
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={isSubmitting} loading={isSubmitting} loadingText="جارِ الحفظ...">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isSubmitting}
+            loading={isSubmitting}
+            loadingText="جارِ الحفظ..."
+          >
             {t('jobSeekerLanguages:save')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>

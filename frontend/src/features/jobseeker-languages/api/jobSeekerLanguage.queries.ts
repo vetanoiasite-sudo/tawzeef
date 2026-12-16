@@ -21,6 +21,15 @@ export function useCreateLanguage() {
   })
 }
 
+export function useUpdateLanguage() {
+  const { api, scope } = useSubject()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: api.update,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: jobSeekerLanguageKeys.mine(scope) }),
+  })
+}
+
 export function useDeleteLanguage() {
   const { api, scope } = useSubject()
   const queryClient = useQueryClient()
