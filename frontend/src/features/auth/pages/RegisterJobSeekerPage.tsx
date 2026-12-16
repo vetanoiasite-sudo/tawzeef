@@ -25,6 +25,7 @@ import {
   useCreateExperience,
   type CreateJobSeekerExperienceFormValues,
 } from '@/features/jobseeker-experiences'
+import { useReadCvForRegistration, type CvRead } from '@/features/cv-reading'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useCheckRegistrationAvailability,
@@ -104,6 +105,22 @@ export default function RegisterJobSeekerPage() {
     [],
   )
   const [isFinishing, setIsFinishing] = useState(false)
+  // 2026-12-16: the CV read through OCR (kept in memory only — not in the browser draft).
+  const readCv = useReadCvForRegistration()
+  const [cvResult, setCvResult] = useState<CvRead | null>(null)
+  function handleReadCv(file: File) {
+    readCv.mutate(
+      { email, otpToken, file },
+      {
+        onSuccess: (result) => {
+          setCvResult(result)
+          // Skills go to the next step — only when not typed there already.
+          if (result.skills)
+            setJobDataDraft((prev) => (prev?.skills ? prev : { ...(prev ?? {}), skills: result.skills ?? '' }))
+        },
+      },
+    )
+  }
   // Confirmed 2026-12-02: validate per step (email here, mobile/national-ID in
   // handlePersonalDataSubmit) instead of only finding out at the very last step's final submit.
   const [emailCheckError, setEmailCheckError] = useState<string | undefined>()
@@ -480,6 +497,18 @@ export default function RegisterJobSeekerPage() {
             setRestoredWithoutPassword(false)
             void handlePersonalDataSubmit(values)
           }}
+          cv={{
+            hasStagedCv: Boolean(stagedDocuments.Cv),
+            reading: readCv.isPending,
+            error: errorMessage(readCv.error),
+            result: cvResult,
+            onReadStaged: () => stagedDocuments.Cv && handleReadCv(stagedDocuments.Cv),
+            onReadFile: (file) => {
+              // A CV uploaded here is also kept as the CV document (uploaded when the account is made).
+              setStagedDocuments((prev) => ({ ...prev, Cv: file }))
+              handleReadCv(file)
+            },
+          }}
           onBack={(values) => {
             setPersonalData(values)
             setStep('documents')
@@ -508,6 +537,7 @@ export default function RegisterJobSeekerPage() {
           onRemoveExperience={(index) =>
             setStagedExperiences((prev) => prev.filter((_, i) => i !== index))
           }
+          cvText={cvResult?.text}
           onSubmit={handleFinish}
           onBack={(values) => {
             setJobDataDraft(values)

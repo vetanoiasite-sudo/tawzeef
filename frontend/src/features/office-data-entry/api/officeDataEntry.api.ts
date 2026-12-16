@@ -20,6 +20,13 @@ export const officeDataEntryApi = {
       pageSize: filter.pageSize,
     }),
   create: (payload: CreateWorkerPayload) => httpClient.post<CreatedWorker>(`${BASE}/workers`, payload),
+  /** 2026-12-16: the CV read while creating the worker becomes their CV document. */
+  uploadCv: (workerId: string, file: File) => {
+    const form = new FormData()
+    form.append('DocumentType', 'Cv')
+    form.append('File', file)
+    return httpClient.post<unknown>(`${BASE}/workers/${workerId}/documents`, form)
+  },
   get: (id: string) => httpClient.get<DataEntryWorkerDetail>(`${BASE}/workers/${id}`),
   recommendedJobs: (id: string, pageIndex: number, pageSize: number) =>
     httpClient.getPaged<JobListItem[]>(`${BASE}/workers/${id}/recommended-jobs`, { pageIndex, pageSize }),

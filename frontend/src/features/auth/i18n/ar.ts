@@ -87,4 +87,11 @@ export const authAr = {
   termsStepCheckboxLabel: 'قرأت الشروط والأحكام وسياسة الخصوصية وأوافق عليها',
   termsStepAgree: 'أوافق وأكمل',
   termsStepBack: 'رجوع',
+  // 2026-12-16: reading the CV (OCR) to fill the personal data step.
+  cvCardTitle: 'املا بياناتك من الـ CV',
+  cvCardHintStaged: 'رفعت CV في خطوة المستندات — نقدر نقرا منه الموبايل وتاريخ الميلاد والعنوان ونملاهم لك.',
+  cvCardHintUpload: 'عندك CV؟ ارفعه (صورة أو PDF) ونملالك منه الموبايل وتاريخ الميلاد والعنوان. وهيتحفظ كمان مع مستنداتك.',
+  cvCardReadStaged: 'املا من الـ CV',
+  cvCardUpload: 'ارفع الـ CV',
+  cvCardReading: 'جارِ قراية الـ CV...',
 }

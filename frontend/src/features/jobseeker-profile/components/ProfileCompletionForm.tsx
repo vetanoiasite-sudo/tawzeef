@@ -10,6 +10,8 @@ import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { MissingItemsDialog } from '@/shared/ui/MissingItemsDialog'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
+import { CvReaderCard, fillFromCv, pendingCv, useReadCvForDataEntry, type CvRead } from '@/features/cv-reading'
+import { ApiError } from '@/shared/api/types'
 import { todayIso } from '@/shared/lib/jobSeekerRequiredFields'
 import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
@@ -40,7 +42,8 @@ export function ProfileCompletionForm({
   const { t } = useTranslation(['jobSeekerProfile', 'jobRequirements', 'validation'])
   const { data: governorates } = useGovernorates()
   // Office data entry edits a worker through this same form — a worker may have no email.
-  const isOfficeEntered = useJobSeekerSubject().workerId !== null
+  const workerId = useJobSeekerSubject().workerId
+  const isOfficeEntered = workerId !== null
   const {
     register,
     handleSubmit,
@@ -228,6 +231,30 @@ export function ProfileCompletionForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cvSuggestions])
 
+  // 2026-12-16 (data entry only): read the worker's CV (OCR) and fill the still-empty email /
+  // birth date / address / skills. A CV already read while creating the worker is used first.
+  const readCv = useReadCvForDataEntry()
+  const [cvResult, setCvResult] = useState<CvRead | null>(null)
+  const [cvNotice, setCvNotice] = useState<{ filled: string[]; missing: string[] } | null>(null)
+  function applyCv(result: CvRead) {
+    setCvResult(result)
+    setCvNotice(
+      fillFromCv(result, ['email', 'dateOfBirth', 'address', 'skills'] as const, (f) => getValues(f), (f, v) =>
+        setValue(f, v, { shouldDirty: true, shouldValidate: true }),
+      ),
+    )
+  }
+  useEffect(() => {
+    if (!workerId) return
+    const pending = pendingCv.peek(workerId)
+    if (pending) {
+      pendingCv.drop(workerId)
+      applyCv(pending)
+    }
+    // Once, when the form opens for this worker.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workerId])
+
   // Re-baseline the form once a save actually lands, so the Save button goes back to disabled
   // until the next real edit — isSubmitting going true→false with no error is the only signal
   // available here that the save succeeded (the mutation itself lives in the parent page).
@@ -241,6 +268,16 @@ export function ProfileCompletionForm({
 
   return (
     <form onSubmit={(e) => void handleSubmit(handleSave)(e)} className="flex flex-col gap-4">
+      {isOfficeEntered && (
+        <CvReaderCard
+          hint={t('cvReading:workerHint')}
+          reading={readCv.isPending}
+          error={readCv.error instanceof ApiError ? readCv.error.messages.join(' ') : undefined}
+          result={cvResult}
+          notice={cvNotice}
+          onFile={(file) => readCv.mutate(file, { onSuccess: applyCv })}
+        />
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextInput
           id="email"

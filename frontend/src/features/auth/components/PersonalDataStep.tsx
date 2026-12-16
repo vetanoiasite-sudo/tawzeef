@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,6 +11,7 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { OfficeMultiSelect } from '@/shared/ui/OfficeMultiSelect'
 import { useGovernorates } from '@/features/governorates'
+import { CvFillNotice, CvTextPanel, fillFromCv, type CvRead } from '@/features/cv-reading'
 import { useCities } from '@/features/cities'
 import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { GENDERS } from '@/shared/lib/jobRequirements'
@@ -37,6 +38,7 @@ export function PersonalDataStep({
   onSubmit,
   onDraftChange,
   passwordNotice,
+  cv,
   onBack,
 }: {
   /** Already verified in the earlier email-OTP step — shown read-only, not re-collected here. */
@@ -52,6 +54,15 @@ export function PersonalDataStep({
   onDraftChange?: (values: Partial<JobSeekerPersonalDataFormValues>) => void
   /** 2026-12-15: shown when the wizard came back from a reload — the password isn't kept. */
   passwordNotice?: string
+  /** 2026-12-16: read the CV (OCR) to fill mobile / birth date / address — only empty fields. */
+  cv?: {
+    hasStagedCv: boolean
+    reading: boolean
+    error?: string
+    result: CvRead | null
+    onReadStaged: () => void
+    onReadFile: (file: File) => void
+  }
   onBack: (currentValues: JobSeekerPersonalDataFormValues) => void
 }) {
   const { t } = useTranslation(['auth', 'jobSeekerProfile', 'jobRequirements', 'validation'])
@@ -93,6 +104,19 @@ export function PersonalDataStep({
     const subscription = watch((values) => onDraftChange(values as Partial<JobSeekerPersonalDataFormValues>))
     return () => subscription.unsubscribe()
   }, [watch, onDraftChange])
+  // A new CV result fills the still-empty fields once (never what was typed) and says which.
+  const cvResult = cv?.result ?? null
+  const [cvNotice, setCvNotice] = useState<{ filled: string[]; missing: string[] } | null>(null)
+  useEffect(() => {
+    if (!cvResult) return
+    setCvNotice(
+      fillFromCv(cvResult, ['mobileNumber', 'dateOfBirth', 'address'] as const, (f) => getValues(f), (f, v) =>
+        setValue(f, v, { shouldDirty: true, shouldValidate: true }),
+      ),
+    )
+  }, [cvResult, getValues, setValue])
+  const cvInputRef = useRef<HTMLInputElement>(null)
+
   const officeIds = watch('officeIds')
   const allOffices = watch('allOffices')
   const conscriptionStatus = watch('conscriptionStatus')
@@ -132,6 +156,42 @@ export function PersonalDataStep({
         <p role="status" className="rounded-200 border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm font-medium text-content-primary">
           {passwordNotice}
         </p>
+      )}
+      {cv && (
+        <div className="flex flex-col gap-3 rounded-300 border border-brand/30 bg-brand-soft/30 p-4">
+          <p className="font-bold text-content-primary">{t('auth:cvCardTitle')}</p>
+          {!cv.result && (
+            <>
+              <p className="text-sm text-content-secondary">
+                {cv.hasStagedCv ? t('auth:cvCardHintStaged') : t('auth:cvCardHintUpload')}
+              </p>
+              <input
+                ref={cvInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (file) cv.onReadFile(file)
+                }}
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                className="self-start"
+                loading={cv.reading}
+                loadingText={t('auth:cvCardReading')}
+                onClick={() => (cv.hasStagedCv ? cv.onReadStaged() : cvInputRef.current?.click())}
+              >
+                {cv.hasStagedCv ? t('auth:cvCardReadStaged') : t('auth:cvCardUpload')}
+              </Button>
+            </>
+          )}
+          {cv.error && <p className="text-sm text-danger">{cv.error}</p>}
+          {cv.result && cvNotice && <CvFillNotice filled={cvNotice.filled} missing={cvNotice.missing} />}
+          {cv.result && <CvTextPanel text={cv.result.text} />}
+        </div>
       )}
       <TextInput
         id="confirmedEmail"

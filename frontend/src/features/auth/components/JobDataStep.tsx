@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { CvTextPanel } from '@/features/cv-reading'
 import {
   jobSeekerJobDataSchema,
   type JobSeekerJobDataFormValues,
@@ -52,6 +53,7 @@ export function JobDataStep({
   onSubmit,
   onDraftChange,
   onBack,
+  cvText,
 }: {
   defaultValues?: Partial<JobSeekerJobDataFormValues>
   isSubmitting: boolean
@@ -72,6 +74,8 @@ export function JobDataStep({
   /** 2026-12-15: reports every change, for the wizard's browser draft. */
   onDraftChange?: (values: Partial<JobSeekerJobDataFormValues>) => void
   onBack: (currentValues: JobSeekerJobDataFormValues) => void
+  /** 2026-12-16: the CV text read in the personal-data step, to copy education/experience from. */
+  cvText?: string
 }) {
   const { t } = useTranslation([
     'auth',
@@ -190,6 +194,7 @@ export function JobDataStep({
     // native GET submit on nested-form's own submit, resetting the whole wizard back to step 1).
     // The final submit button calls handleSubmit directly instead of relying on a form element.
     <div className="flex flex-col gap-4">
+      {cvText && <CvTextPanel text={cvText} />}
       {currentJobTitle && !jobTitleCategoryId && (
         <p className="text-xs text-content-tertiary">
           {t('jobSeekerProfile:currentJobTitleHint', { jobTitle: currentJobTitle })}
