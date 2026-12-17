@@ -4,21 +4,24 @@ import { Button } from '@/shared/ui/Button'
 import { CvTextPanel } from './CvTextPanel'
 import { CvFillNotice } from './CvFillNotice'
 import type { CvRead } from '../types/cvReading.types'
+import type { CvSummary } from '../lib/fillFromCv'
 
-/** The data-entry "read the CV" box: a file button, then which fields were filled + the text. */
+/** The data-entry "read the CV" box: a file button, then what was filled + the text. */
 export function CvReaderCard({
   hint,
   reading,
   error,
   result,
-  notice,
+  summary,
+  note,
   onFile,
 }: {
   hint: string
   reading: boolean
   error?: string
   result: CvRead | null
-  notice: { filled: string[]; missing: string[] } | null
+  summary: CvSummary | null
+  note?: string
   onFile: (file: File) => void
 }) {
   const { t } = useTranslation('cvReading')
@@ -51,7 +54,7 @@ export function CvReaderCard({
         </Button>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
-      {result && notice && <CvFillNotice filled={notice.filled} missing={notice.missing} />}
+      {result && summary && <CvFillNotice summary={summary} note={note} />}
       {result && <CvTextPanel text={result.text} />}
     </div>
   )

@@ -73,7 +73,7 @@ export default function JobSeekerProfilePage() {
     return <LoadingState />
   }
 
-  function handleSaveProfile(values: JobSeekerProfileFormValues) {
+  function handleSaveProfile(values: JobSeekerProfileFormValues, afterSave?: () => void) {
     const isFemale = values.gender === 'Female'
     updateProfile.mutate(
       {
@@ -116,6 +116,7 @@ export default function JobSeekerProfilePage() {
           }
           setIsEditing(false)
           toast.success(t('saveSuccess'))
+          afterSave?.()
         },
       },
     )

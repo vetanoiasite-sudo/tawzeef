@@ -25,7 +25,17 @@ import {
   useCreateExperience,
   type CreateJobSeekerExperienceFormValues,
 } from '@/features/jobseeker-experiences'
-import { useReadCvForRegistration, type CvRead } from '@/features/cv-reading'
+import {
+  cvCourses,
+  cvExperiences,
+  cvFormValues,
+  cvLanguages,
+  mergeByKey,
+  mergeLanguages,
+  pickCvValues,
+  useReadCvForRegistration,
+  type CvRead,
+} from '@/features/cv-reading'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useCheckRegistrationAvailability,
@@ -56,6 +66,25 @@ function errorMessage(error: unknown): string | undefined {
 }
 
 const STEPS = ['email', 'otp', 'terms', 'documents', 'personal-data', 'job-data'] as const
+/** The "البيانات الوظيفية" fields a CV can fill. */
+const JOB_DATA_CV_KEYS = [
+  'jobTitleCategoryId',
+  'jobTitle',
+  'careerLevel',
+  'educationLevel',
+  'basicEducationStage',
+  'intermediateEducationTrack',
+  'postIntermediateType',
+  'postIntermediateDetail',
+  'facultyName',
+  'specialization',
+  'university',
+  'graduationYear',
+  'hasComputerSkills',
+  'computerSkillsDetail',
+  'skills',
+  'careerSummary',
+] as const
 type Step = (typeof STEPS)[number]
 type PersonalDraft = Partial<Omit<JobSeekerPersonalDataFormValues, 'password' | 'confirmPassword'>>
 
@@ -114,9 +143,22 @@ export default function RegisterJobSeekerPage() {
       {
         onSuccess: (result) => {
           setCvResult(result)
-          // Skills go to the next step — only when not typed there already.
-          if (result.skills)
-            setJobDataDraft((prev) => (prev?.skills ? prev : { ...(prev ?? {}), skills: result.skills ?? '' }))
+          // 2026-12-17: the next step's fields the CV has replace what's there; the CV's languages,
+          // courses and experiences join the staged lists (a language replaces the same language).
+          const job = pickCvValues(cvFormValues(result), JOB_DATA_CV_KEYS)
+          if (Object.keys(job).length > 0)
+            setJobDataDraft((prev) => ({ ...(prev ?? {}), ...job }) as Partial<JobSeekerJobDataFormValues>)
+          setStagedLanguages((prev) => mergeLanguages(prev, cvLanguages(result)))
+          setStagedExperiences((prev) =>
+            mergeByKey(prev, cvExperiences(result), (e) => `${e.companyName}|${e.jobTitle}|${e.startDate}`),
+          )
+          setStagedCourses((prev) =>
+            mergeByKey(
+              prev,
+              cvCourses(result).map((values) => ({ values, certificateFile: null })),
+              (c) => c.values.title.trim(),
+            ),
+          )
         },
       },
     )
@@ -523,20 +565,11 @@ export default function RegisterJobSeekerPage() {
           isSubmitting={registerJobSeeker.isPending || isFinishing}
           submitError={errorMessage(registerJobSeeker.error)}
           stagedLanguages={stagedLanguages}
-          onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
-          onRemoveLanguage={(index) =>
-            setStagedLanguages((prev) => prev.filter((_, i) => i !== index))
-          }
+          onLanguagesChange={setStagedLanguages}
           stagedCourses={stagedCourses}
-          onAddCourse={(values, certificateFile) =>
-            setStagedCourses((prev) => [...prev, { values, certificateFile }])
-          }
-          onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
+          onCoursesChange={setStagedCourses}
           stagedExperiences={stagedExperiences}
-          onAddExperience={(values) => setStagedExperiences((prev) => [...prev, values])}
-          onRemoveExperience={(index) =>
-            setStagedExperiences((prev) => prev.filter((_, i) => i !== index))
-          }
+          onExperiencesChange={setStagedExperiences}
           cvText={cvResult?.text}
           onSubmit={handleFinish}
           onBack={(values) => {

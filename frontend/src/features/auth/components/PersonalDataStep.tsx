@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +11,7 @@ import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { OfficeMultiSelect } from '@/shared/ui/OfficeMultiSelect'
 import { useGovernorates } from '@/features/governorates'
-import { CvFillNotice, CvTextPanel, fillFromCv, type CvRead } from '@/features/cv-reading'
+import { CvFillNotice, CvTextPanel, cvFormValues, cvSummary, pickCvValues, type CvRead } from '@/features/cv-reading'
 import { useCities } from '@/features/cities'
 import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { GENDERS } from '@/shared/lib/jobRequirements'
@@ -30,6 +30,42 @@ import { todayIso } from '@/shared/lib/jobSeekerRequiredFields'
  * form's current values (via `getValues()`, not `onSubmit`'s validated output) so even a
  * half-filled, not-yet-valid draft survives leaving the step.
  */
+/** CV readings already put into this step (the step remounts when the user goes back to it). */
+const appliedCvResults = new WeakSet<CvRead>()
+
+/** What a CV fills in this step. */
+const PERSONAL_CV_KEYS = [
+  'fullName',
+  'mobileNumber',
+  'dateOfBirth',
+  'gender',
+  'socialStatus',
+  'conscriptionStatus',
+  'conscriptionServiceRating',
+  'conscriptionExemptionReason',
+  'governorate',
+  'city',
+  'address',
+] as const
+/** What a CV fills in the next step ("البيانات الوظيفية") — listed here only for the notice. */
+const JOB_CV_KEYS = [
+  'jobTitle',
+  'careerLevel',
+  'educationLevel',
+  'basicEducationStage',
+  'intermediateEducationTrack',
+  'postIntermediateType',
+  'postIntermediateDetail',
+  'facultyName',
+  'specialization',
+  'university',
+  'graduationYear',
+  'hasComputerSkills',
+  'computerSkillsDetail',
+  'skills',
+  'careerSummary',
+] as const
+
 export function PersonalDataStep({
   email,
   defaultValues,
@@ -54,7 +90,8 @@ export function PersonalDataStep({
   onDraftChange?: (values: Partial<JobSeekerPersonalDataFormValues>) => void
   /** 2026-12-15: shown when the wizard came back from a reload — the password isn't kept. */
   passwordNotice?: string
-  /** 2026-12-16: read the CV (OCR) to fill mobile / birth date / address — only empty fields. */
+  /** 2026-12-16: read the CV (OCR). 2026-12-17: it fills every field it finds here, replacing what
+      was typed (the wizard page puts the job data, languages, courses and experiences in the next step). */
   cv?: {
     hasStagedCv: boolean
     reading: boolean
@@ -104,17 +141,7 @@ export function PersonalDataStep({
     const subscription = watch((values) => onDraftChange(values as Partial<JobSeekerPersonalDataFormValues>))
     return () => subscription.unsubscribe()
   }, [watch, onDraftChange])
-  // A new CV result fills the still-empty fields once (never what was typed) and says which.
   const cvResult = cv?.result ?? null
-  const [cvNotice, setCvNotice] = useState<{ filled: string[]; missing: string[] } | null>(null)
-  useEffect(() => {
-    if (!cvResult) return
-    setCvNotice(
-      fillFromCv(cvResult, ['mobileNumber', 'dateOfBirth', 'address'] as const, (f) => getValues(f), (f, v) =>
-        setValue(f, v, { shouldDirty: true, shouldValidate: true }),
-      ),
-    )
-  }, [cvResult, getValues, setValue])
   const cvInputRef = useRef<HTMLInputElement>(null)
 
   const officeIds = watch('officeIds')
@@ -149,6 +176,33 @@ export function PersonalDataStep({
       if (hadGovernorate) setValue('city', '', { shouldDirty: true })
     }
   }, [governorateName, setValue])
+
+  // 2026-12-17 (product owner): a new CV reading puts in every field it found — replacing what was
+  // there — once; the person reviews and edits. Fields it didn't find keep what was typed.
+  useEffect(() => {
+    // Once per reading — coming back to this step must not undo what was edited after it.
+    if (!cvResult || appliedCvResults.has(cvResult)) return
+    appliedCvResults.add(cvResult)
+    const v = pickCvValues(cvFormValues(cvResult), PERSONAL_CV_KEYS)
+    const opts = { shouldDirty: true, shouldValidate: true }
+    const set = (key: keyof JobSeekerPersonalDataFormValues, value: unknown) => setValue(key, value as never, opts)
+    for (const key of ['fullName', 'mobileNumber', 'dateOfBirth', 'socialStatus', 'address'] as const)
+      if (v[key] !== undefined) set(key, v[key])
+    if (v.gender) handleGenderChange(v.gender)
+    if ((v.gender ?? getValues('gender')) !== 'Female')
+      for (const key of ['conscriptionStatus', 'conscriptionServiceRating', 'conscriptionExemptionReason'] as const)
+        if (v[key] !== undefined) set(key, v[key])
+    if (v.governorate) {
+      const sameGovernorate = getValues('governorate') === v.governorate
+      // Marked as already seen, so the governorate→city reset above doesn't wipe the CV's city.
+      previousGovernorateNameRef.current = v.governorate
+      set('governorate', v.governorate)
+      if (v.city) set('city', v.city)
+      else if (!sameGovernorate) set('city', '')
+    }
+    // Only on a new reading — not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cvResult])
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="flex flex-col gap-4">
@@ -189,7 +243,15 @@ export function PersonalDataStep({
             </>
           )}
           {cv.error && <p className="text-sm text-danger">{cv.error}</p>}
-          {cv.result && cvNotice && <CvFillNotice filled={cvNotice.filled} missing={cvNotice.missing} />}
+          {cv.result && (
+            <CvFillNotice
+              summary={cvSummary(cv.result, [...PERSONAL_CV_KEYS, ...JOB_CV_KEYS])}
+              note={JOB_CV_KEYS.some((k) => cvFormValues(cv.result!)[k] !== undefined) ||
+                cv.result.languages.length + cv.result.experiences.length + cv.result.courses.length > 0
+                ? t('auth:cvNextStepNote')
+                : undefined}
+            />
+          )}
           {cv.result && <CvTextPanel text={cv.result.text} />}
         </div>
       )}

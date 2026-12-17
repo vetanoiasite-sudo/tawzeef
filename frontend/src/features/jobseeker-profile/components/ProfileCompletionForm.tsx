@@ -10,7 +10,31 @@ import type { JobSeekerProfile } from '../types/jobSeekerProfile.types'
 import { TextInput, TextArea } from '@/shared/ui/TextInput'
 import { MissingItemsDialog } from '@/shared/ui/MissingItemsDialog'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
-import { CvReaderCard, fillFromCv, pendingCv, useReadCvForDataEntry, type CvRead } from '@/features/cv-reading'
+import {
+  CvReaderCard,
+  StagedListsEditor,
+  cvCourses,
+  cvExperiences,
+  cvFormValues,
+  cvLanguages,
+  cvSummary,
+  hasIncompleteItems,
+  mergeByKey,
+  mergeLanguages,
+  pendingCv,
+  pickCvValues,
+  useReadCvForDataEntry,
+  type CvRead,
+  type StagedCourse,
+} from '@/features/cv-reading'
+import { useCreateLanguage, type CreateJobSeekerLanguageFormValues } from '@/features/jobseeker-languages'
+import { useCreateCourse } from '@/features/jobseeker-courses'
+import {
+  toExperiencePayload,
+  useCreateExperience,
+  type CreateJobSeekerExperienceFormValues,
+} from '@/features/jobseeker-experiences'
+import { useToast } from '@/shared/ui/useToast'
 import { ApiError } from '@/shared/api/types'
 import { todayIso } from '@/shared/lib/jobSeekerRequiredFields'
 import { Select } from '@/shared/ui/Select'
@@ -22,6 +46,37 @@ import { useJobCategories } from '@/features/job-categories'
 import { getYearOptions } from '@/shared/lib/yearOptions'
 import { useReapplySelectValue } from '@/shared/lib/useReapplySelectValue'
 import { ENGINEERING_CATEGORY_NAME, GENDERS } from '@/shared/lib/jobRequirements'
+
+/** What a worker's CV fills in this form (data entry). */
+const PROFILE_CV_KEYS = [
+  'email',
+  'dateOfBirth',
+  'gender',
+  'socialStatus',
+  'conscriptionStatus',
+  'conscriptionServiceRating',
+  'conscriptionExemptionReason',
+  'governorate',
+  'city',
+  'address',
+  'jobTitleCategoryId',
+  'jobTitle',
+  'careerLevel',
+  'yearsOfExperience',
+  'educationLevel',
+  'basicEducationStage',
+  'intermediateEducationTrack',
+  'postIntermediateType',
+  'postIntermediateDetail',
+  'facultyName',
+  'specialization',
+  'university',
+  'graduationYear',
+  'hasComputerSkills',
+  'computerSkillsDetail',
+  'skills',
+  'careerSummary',
+] as const
 
 export function ProfileCompletionForm({
   profile,
@@ -37,7 +92,9 @@ export function ProfileCompletionForm({
    * those fields are currently empty, and shows a hint the job seeker can review/edit before
    * saving. Never written to the server by this component itself. */
   cvSuggestions?: { jobTitle?: string | null; yearsOfExperience?: number | null }
-  onSubmit: (values: JobSeekerProfileFormValues) => void
+  /** `afterSave` (2026-12-17): adds the CV's languages / courses / experiences — the page calls it
+      once the profile itself saved (this form closes right then, so it can't wait for that itself). */
+  onSubmit: (values: JobSeekerProfileFormValues, afterSave?: () => void) => void
 }) {
   const { t } = useTranslation(['jobSeekerProfile', 'jobRequirements', 'validation'])
   const { data: governorates } = useGovernorates()
@@ -126,18 +183,27 @@ export function ProfileCompletionForm({
   // Skills / summary left empty → warn before saving (both optional).
   const [pendingSave, setPendingSave] = useState<{ values: JobSeekerProfileFormValues; missing: string[] } | null>(null)
   function handleSave(values: JobSeekerProfileFormValues) {
+    // A CV language/course/experience still missing something would fail to save.
+    if (hasIncompleteItems({ languages: cvLangs, courses: cvCourseItems, experiences: cvExps })) {
+      setCvListsError(t('cvReading:incompleteBlock'))
+      return
+    }
+    setCvListsError(undefined)
     const missing = [
       !values.skills.trim() && t('jobSeekerProfile:optionalItem.skills'),
       !values.careerSummary.trim() && t('jobSeekerProfile:optionalItem.careerSummary'),
     ].filter((x): x is string => !!x)
     if (missing.length > 0) setPendingSave({ values, missing })
-    else onSubmit(values)
+    else onSubmit(values, cvListsSaver())
   }
   const err = (key: keyof JobSeekerProfileFormValues) => {
     const e = errors[key]
     return e ? t(e.message ?? '') : undefined
   }
 
+  /** A CV's job title / city, put back after the reset for their category / governorate. */
+  const cvTitleAfterResetRef = useRef<{ parent: string; value: string } | null>(null)
+  const cvCityAfterResetRef = useRef<{ parent: string; value: string } | null>(null)
   const previousJobTitleCategoryIdRef = useRef(jobTitleCategoryId)
   // Confirmed 2026-12-02: `watch('jobTitleCategoryId')` can still report '' on this effect's very
   // first run even though defaultValues (profile.desiredCategoryId) already pre-selected it —
@@ -153,6 +219,11 @@ export function ProfileCompletionForm({
     if (previousJobTitleCategoryIdRef.current !== jobTitleCategoryId) {
       previousJobTitleCategoryIdRef.current = jobTitleCategoryId
       setValue('jobTitle', '', { shouldValidate: true, shouldDirty: true })
+      const cvTitle = cvTitleAfterResetRef.current
+      if (cvTitle && cvTitle.parent === jobTitleCategoryId) {
+        setValue('jobTitle', cvTitle.value, { shouldValidate: true, shouldDirty: true })
+        cvTitleAfterResetRef.current = null
+      }
       const nowSelected = jobTitleCategories?.find((c) => c.id === jobTitleCategoryId)
       if (nowSelected?.name !== ENGINEERING_CATEGORY_NAME) {
         setValue('detailedCareerLevel', '')
@@ -202,6 +273,11 @@ export function ProfileCompletionForm({
       const hadGovernorate = !!previousGovernorateNameRef.current
       previousGovernorateNameRef.current = governorateName
       if (hadGovernorate) setValue('city', '', { shouldDirty: true })
+      const cvCity = cvCityAfterResetRef.current
+      if (cvCity && cvCity.parent === governorateName) {
+        setValue('city', cvCity.value, { shouldDirty: true, shouldValidate: true })
+        cvCityAfterResetRef.current = null
+      }
     }
   }, [governorateName, setValue])
 
@@ -231,18 +307,113 @@ export function ProfileCompletionForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cvSuggestions])
 
-  // 2026-12-16 (data entry only): read the worker's CV (OCR) and fill the still-empty email /
-  // birth date / address / skills. A CV already read while creating the worker is used first.
+  // 2026-12-16 (data entry only): read the worker's CV (OCR). 2026-12-17 (product owner): every
+  // field it finds replaces what's in the form; its languages / courses / experiences are held
+  // below the form (editable) and added to the worker when the profile is saved. A CV already
+  // read while creating the worker is used first.
+  const toast = useToast()
   const readCv = useReadCvForDataEntry()
+  const createLanguage = useCreateLanguage()
+  const createCourse = useCreateCourse()
+  const createExperience = useCreateExperience()
   const [cvResult, setCvResult] = useState<CvRead | null>(null)
-  const [cvNotice, setCvNotice] = useState<{ filled: string[]; missing: string[] } | null>(null)
+  const [cvLangs, setCvLangs] = useState<CreateJobSeekerLanguageFormValues[]>([])
+  const [cvCourseItems, setCvCourseItems] = useState<StagedCourse[]>([])
+  const [cvExps, setCvExps] = useState<CreateJobSeekerExperienceFormValues[]>([])
+  const [cvListsError, setCvListsError] = useState<string | undefined>()
+  const hasCvLists = cvLangs.length + cvCourseItems.length + cvExps.length > 0
   function applyCv(result: CvRead) {
     setCvResult(result)
-    setCvNotice(
-      fillFromCv(result, ['email', 'dateOfBirth', 'address', 'skills'] as const, (f) => getValues(f), (f, v) =>
-        setValue(f, v, { shouldDirty: true, shouldValidate: true }),
-      ),
+    const v = pickCvValues(cvFormValues(result), PROFILE_CV_KEYS)
+    const opts = { shouldDirty: true, shouldValidate: true }
+    const set = (key: keyof JobSeekerProfileFormValues, value: unknown) => setValue(key, value as never, opts)
+    for (const key of PROFILE_CV_KEYS) {
+      if (v[key] === undefined) continue
+      if (key === 'governorate' || key === 'city' || key === 'jobTitleCategoryId' || key === 'jobTitle') continue
+      if (key.startsWith('conscription') && (v.gender ?? getValues('gender')) === 'Female') continue
+      set(key, v[key])
+    }
+    if (v.gender === 'Female') {
+      set('conscriptionStatus', '')
+      set('conscriptionServiceRating', '')
+      set('conscriptionExemptionReason', '')
+    }
+    // The governorate→city and category→title resets above run after these values land (and run
+    // twice when the page opens with a CV read on the new-worker page) — so the CV's city / title
+    // wait in a ref and go back in right after the reset for that governorate / category.
+    if (v.governorate) {
+      const sameGovernorate = getValues('governorate') === v.governorate
+      set('governorate', v.governorate)
+      if (v.city) set('city', v.city)
+      else if (!sameGovernorate) set('city', '')
+      cvCityAfterResetRef.current = v.city && !sameGovernorate ? { parent: v.governorate, value: v.city } : null
+    }
+    if (v.jobTitleCategoryId && v.jobTitle) {
+      const sameCategory = getValues('jobTitleCategoryId') === v.jobTitleCategoryId
+      set('jobTitleCategoryId', v.jobTitleCategoryId)
+      set('jobTitle', v.jobTitle)
+      cvTitleAfterResetRef.current = sameCategory ? null : { parent: v.jobTitleCategoryId, value: v.jobTitle }
+    }
+    setCvLangs((prev) => mergeLanguages(prev, cvLanguages(result)))
+    setCvExps((prev) => mergeByKey(prev, cvExperiences(result), (e) => `${e.companyName}|${e.jobTitle}|${e.startDate}`))
+    setCvCourseItems((prev) =>
+      mergeByKey(prev, cvCourses(result).map((values) => ({ values, certificateFile: null })), (c) => c.values.title.trim()),
     )
+  }
+
+  /** The lists as they are now, to add once the profile saved — none when there's nothing to add. */
+  function cvListsSaver() {
+    if (!hasCvLists) return undefined
+    const lists = { languages: cvLangs, courses: cvCourseItems, experiences: cvExps }
+    return () => void saveCvLists(lists)
+  }
+
+  /** After the profile saved: add the CV's lists to the worker, one by one; say what didn't go. */
+  async function saveCvLists({
+    languages: cvLangs,
+    courses: cvCourseItems,
+    experiences: cvExps,
+  }: {
+    languages: CreateJobSeekerLanguageFormValues[]
+    courses: StagedCourse[]
+    experiences: CreateJobSeekerExperienceFormValues[]
+  }) {
+    const failed: string[] = []
+    let added = 0
+    for (const language of cvLangs) {
+      try {
+        await createLanguage.mutateAsync(language)
+        added++
+      } catch {
+        failed.push(language.languageCode === 'Other' ? language.otherLanguageName : t(`jobRequirements:language.${language.languageCode}`))
+      }
+    }
+    for (const course of cvCourseItems) {
+      try {
+        await createCourse.mutateAsync({
+          title: course.values.title,
+          institution: course.values.institution,
+          whatLearned: course.values.whatLearned || undefined,
+          kind: course.values.kind,
+          achievedMonth: course.values.achievedMonth ? Number(course.values.achievedMonth) : undefined,
+          achievedYear: course.values.achievedYear ? Number(course.values.achievedYear) : undefined,
+          grade: course.values.grade || undefined,
+        })
+        added++
+      } catch {
+        failed.push(course.values.title)
+      }
+    }
+    for (const experience of cvExps) {
+      try {
+        await createExperience.mutateAsync(toExperiencePayload(experience))
+        added++
+      } catch {
+        failed.push(`${experience.companyName} — ${experience.jobTitle}`)
+      }
+    }
+    if (added > 0) toast.success(t('cvReading:workerListsSaved', { count: added }))
+    if (failed.length > 0) toast.error(t('cvReading:workerListsFailed', { items: failed.join('، ') }))
   }
   useEffect(() => {
     if (!workerId) return
@@ -267,17 +438,35 @@ export function ProfileCompletionForm({
   }, [isSubmitting, submitError, reset, getValues])
 
   return (
-    <form onSubmit={(e) => void handleSubmit(handleSave)(e)} className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {isOfficeEntered && (
         <CvReaderCard
           hint={t('cvReading:workerHint')}
           reading={readCv.isPending}
           error={readCv.error instanceof ApiError ? readCv.error.messages.join(' ') : undefined}
           result={cvResult}
-          notice={cvNotice}
+          summary={cvResult ? cvSummary(cvResult, PROFILE_CV_KEYS) : null}
           onFile={(file) => readCv.mutate(file, { onSuccess: applyCv })}
         />
       )}
+      {/* Outside the <form>: these lists' own forms can't be nested inside it. */}
+      {isOfficeEntered && hasCvLists && (
+        <div className="flex flex-col gap-2 rounded-300 border border-brand/30 p-4">
+          <p className="font-bold text-content-primary">{t('cvReading:workerListsTitle')}</p>
+          <p className="text-sm text-content-secondary">{t('cvReading:workerListsHint')}</p>
+          <StagedListsEditor
+            languages={cvLangs}
+            onLanguagesChange={setCvLangs}
+            courses={cvCourseItems}
+            onCoursesChange={setCvCourseItems}
+            experiences={cvExps}
+            onExperiencesChange={setCvExps}
+            hideEmpty
+          />
+          {cvListsError && <p className="text-sm text-danger">{cvListsError}</p>}
+        </div>
+      )}
+    <form onSubmit={(e) => void handleSubmit(handleSave)(e)} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextInput
           id="email"
@@ -738,7 +927,7 @@ export function ProfileCompletionForm({
 
       <Button
         type="submit"
-        disabled={isSubmitting || !isDirty}
+        disabled={isSubmitting || (!isDirty && !hasCvLists)}
         loading={isSubmitting}
         loadingText="جارِ الحفظ..."
         className="self-start"
@@ -756,11 +945,12 @@ export function ProfileCompletionForm({
           onConfirm={() => {
             const { values } = pendingSave
             setPendingSave(null)
-            onSubmit(values)
+            onSubmit(values, cvListsSaver())
           }}
           onCancel={() => setPendingSave(null)}
         />
       )}
     </form>
+    </div>
   )
 }

@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/Button'
 import { TextInput } from '@/shared/ui/TextInput'
 import { isEgyptianMobile } from '@/shared/lib/egyptianMobile'
 import { useToast } from '@/shared/ui/useToast'
-import { CvReaderCard, pendingCv, useReadCvForDataEntry, type CvRead } from '@/features/cv-reading'
+import { CvReaderCard, cvSummary, pendingCv, useReadCvForDataEntry, type CvRead } from '@/features/cv-reading'
 import { officeDataEntryApi } from '../api/officeDataEntry.api'
 
 /** Step one of registering a worker (2026-12-08): the account itself — name, national ID (their
@@ -23,20 +23,18 @@ export default function NewWorkerPage() {
   const [nationalId, setNationalId] = useState('')
   const [mobileNumber, setMobileNumber] = useState('')
   const [created, setCreated] = useState<{ worker: CreatedWorker; nationalId: string; fullName: string } | null>(null)
-  // 2026-12-16: read the CV (OCR) — fills the mobile here; after creation the file becomes the
-  // worker's CV document and the same reading fills their profile form (pendingCv).
+  // 2026-12-16: read the CV (OCR) — fills the name and mobile here (2026-12-17: replacing what was
+  // typed); after creation the file becomes the worker's CV document and the same reading fills
+  // the rest on their page (pendingCv).
   const toast = useToast()
   const readCv = useReadCvForDataEntry()
   const [cv, setCv] = useState<{ file: File; result: CvRead } | null>(null)
-  const [cvNotice, setCvNotice] = useState<{ filled: string[]; missing: string[] } | null>(null)
   function handleCvFile(file: File) {
     readCv.mutate(file, {
       onSuccess: (result) => {
         setCv({ file, result })
-        if (result.mobileNumber && mobileNumber.trim() === '') {
-          setMobileNumber(result.mobileNumber)
-          setCvNotice({ filled: ['mobileNumber'], missing: [] })
-        } else setCvNotice({ filled: [], missing: result.mobileNumber ? [] : ['mobileNumber'] })
+        if (result.fullName) setFullName(result.fullName)
+        if (result.mobileNumber) setMobileNumber(result.mobileNumber)
       },
     })
   }
@@ -78,7 +76,8 @@ export default function NewWorkerPage() {
               reading={readCv.isPending}
               error={readCv.error instanceof ApiError ? readCv.error.messages.join(' ') : undefined}
               result={cv?.result ?? null}
-              notice={cvNotice}
+              summary={cv ? { ...cvSummary(cv.result, ['fullName', 'mobileNumber']), languages: 0, experiences: 0, courses: 0 } : null}
+              note={t('cvReading:newWorkerRestNote')}
               onFile={handleCvFile}
             />
             <TextInput id="fullName" label={t('fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} />
