@@ -25,7 +25,6 @@ import {
 } from '../types/jobSeekerProfile.types'
 import { BackToHomeLink } from '@/shared/ui/BackToHomeLink'
 import { useJobSeekerSubject } from '@/shared/jobSeekerSubject'
-import { pendingCv } from '@/features/cv-reading'
 import { StatusTag } from '@/shared/ui/StatusTag'
 import { yearsWord } from '@/shared/lib/arabicDates'
 import {
@@ -48,8 +47,7 @@ export default function JobSeekerProfilePage() {
   const { t } = useTranslation('jobSeekerProfile')
   // Office data entry renders this same page for a worker (JobSeekerSubject) — no "back home"
   // link and a neutral title there, since it's one tab of the worker's page.
-  const subjectWorkerId = useJobSeekerSubject().workerId
-  const embedded = !!subjectWorkerId
+  const embedded = !!useJobSeekerSubject().workerId
   const toast = useToast()
   const { data: profile, isLoading, error: loadError } = useMyJobSeekerProfile()
   const { data: offices } = useMyJobSeekerOffices()
@@ -63,8 +61,7 @@ export default function JobSeekerProfilePage() {
   >()
   // View-first, edit-on-demand (confirmed 2026-11-25 user report — there was no read-only
   // profile page at all before this, only the edit form shown straight away).
-  // 2026-12-16: a worker just created from a read CV opens straight on the form, to review what it filled.
-  const [isEditing, setIsEditing] = useState(() => !!subjectWorkerId && pendingCv.peek(subjectWorkerId) !== null)
+  const [isEditing, setIsEditing] = useState(false)
   const photoUrl = useJobSeekerPhotoUrl(profile?.hasPhoto ?? false, profile?.photoVersion)
 
   if (loadError) return <QueryErrorState error={loadError} />
@@ -73,7 +70,7 @@ export default function JobSeekerProfilePage() {
     return <LoadingState />
   }
 
-  function handleSaveProfile(values: JobSeekerProfileFormValues, afterSave?: () => void) {
+  function handleSaveProfile(values: JobSeekerProfileFormValues) {
     const isFemale = values.gender === 'Female'
     updateProfile.mutate(
       {
@@ -116,7 +113,6 @@ export default function JobSeekerProfilePage() {
           }
           setIsEditing(false)
           toast.success(t('saveSuccess'))
-          afterSave?.()
         },
       },
     )

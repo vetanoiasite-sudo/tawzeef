@@ -25,17 +25,6 @@ import {
   useCreateExperience,
   type CreateJobSeekerExperienceFormValues,
 } from '@/features/jobseeker-experiences'
-import {
-  cvCourses,
-  cvExperiences,
-  cvFormValues,
-  cvLanguages,
-  mergeByKey,
-  mergeLanguages,
-  pickCvValues,
-  useReadCvForRegistration,
-  type CvRead,
-} from '@/features/cv-reading'
 import { toSessionUser } from '../api/auth.mapper'
 import {
   useCheckRegistrationAvailability,
@@ -66,25 +55,6 @@ function errorMessage(error: unknown): string | undefined {
 }
 
 const STEPS = ['email', 'otp', 'terms', 'documents', 'personal-data', 'job-data'] as const
-/** The "البيانات الوظيفية" fields a CV can fill. */
-const JOB_DATA_CV_KEYS = [
-  'jobTitleCategoryId',
-  'jobTitle',
-  'careerLevel',
-  'educationLevel',
-  'basicEducationStage',
-  'intermediateEducationTrack',
-  'postIntermediateType',
-  'postIntermediateDetail',
-  'facultyName',
-  'specialization',
-  'university',
-  'graduationYear',
-  'hasComputerSkills',
-  'computerSkillsDetail',
-  'skills',
-  'careerSummary',
-] as const
 type Step = (typeof STEPS)[number]
 type PersonalDraft = Partial<Omit<JobSeekerPersonalDataFormValues, 'password' | 'confirmPassword'>>
 
@@ -134,35 +104,6 @@ export default function RegisterJobSeekerPage() {
     [],
   )
   const [isFinishing, setIsFinishing] = useState(false)
-  // 2026-12-16: the CV read through OCR (kept in memory only — not in the browser draft).
-  const readCv = useReadCvForRegistration()
-  const [cvResult, setCvResult] = useState<CvRead | null>(null)
-  function handleReadCv(file: File) {
-    readCv.mutate(
-      { email, otpToken, file },
-      {
-        onSuccess: (result) => {
-          setCvResult(result)
-          // 2026-12-17: the next step's fields the CV has replace what's there; the CV's languages,
-          // courses and experiences join the staged lists (a language replaces the same language).
-          const job = pickCvValues(cvFormValues(result), JOB_DATA_CV_KEYS)
-          if (Object.keys(job).length > 0)
-            setJobDataDraft((prev) => ({ ...(prev ?? {}), ...job }) as Partial<JobSeekerJobDataFormValues>)
-          setStagedLanguages((prev) => mergeLanguages(prev, cvLanguages(result)))
-          setStagedExperiences((prev) =>
-            mergeByKey(prev, cvExperiences(result), (e) => `${e.companyName}|${e.jobTitle}|${e.startDate}`),
-          )
-          setStagedCourses((prev) =>
-            mergeByKey(
-              prev,
-              cvCourses(result).map((values) => ({ values, certificateFile: null })),
-              (c) => c.values.title.trim(),
-            ),
-          )
-        },
-      },
-    )
-  }
   // Confirmed 2026-12-02: validate per step (email here, mobile/national-ID in
   // handlePersonalDataSubmit) instead of only finding out at the very last step's final submit.
   const [emailCheckError, setEmailCheckError] = useState<string | undefined>()
@@ -539,18 +480,6 @@ export default function RegisterJobSeekerPage() {
             setRestoredWithoutPassword(false)
             void handlePersonalDataSubmit(values)
           }}
-          cv={{
-            hasStagedCv: Boolean(stagedDocuments.Cv),
-            reading: readCv.isPending,
-            error: errorMessage(readCv.error),
-            result: cvResult,
-            onReadStaged: () => stagedDocuments.Cv && handleReadCv(stagedDocuments.Cv),
-            onReadFile: (file) => {
-              // A CV uploaded here is also kept as the CV document (uploaded when the account is made).
-              setStagedDocuments((prev) => ({ ...prev, Cv: file }))
-              handleReadCv(file)
-            },
-          }}
           onBack={(values) => {
             setPersonalData(values)
             setStep('documents')
@@ -565,12 +494,20 @@ export default function RegisterJobSeekerPage() {
           isSubmitting={registerJobSeeker.isPending || isFinishing}
           submitError={errorMessage(registerJobSeeker.error)}
           stagedLanguages={stagedLanguages}
-          onLanguagesChange={setStagedLanguages}
+          onAddLanguage={(values) => setStagedLanguages((prev) => [...prev, values])}
+          onRemoveLanguage={(index) =>
+            setStagedLanguages((prev) => prev.filter((_, i) => i !== index))
+          }
           stagedCourses={stagedCourses}
-          onCoursesChange={setStagedCourses}
+          onAddCourse={(values, certificateFile) =>
+            setStagedCourses((prev) => [...prev, { values, certificateFile }])
+          }
+          onRemoveCourse={(index) => setStagedCourses((prev) => prev.filter((_, i) => i !== index))}
           stagedExperiences={stagedExperiences}
-          onExperiencesChange={setStagedExperiences}
-          cvText={cvResult?.text}
+          onAddExperience={(values) => setStagedExperiences((prev) => [...prev, values])}
+          onRemoveExperience={(index) =>
+            setStagedExperiences((prev) => prev.filter((_, i) => i !== index))
+          }
           onSubmit={handleFinish}
           onBack={(values) => {
             setJobDataDraft(values)
